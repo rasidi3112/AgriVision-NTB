@@ -3,7 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
@@ -28,7 +27,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Scaffold(
       body: Consumer<AppProvider>(
         builder: (context, provider, child) {
-          final schedules = provider.schedules;
+          final schedules = provider.schedules
+              .where((s) => !s.isCompleted)
+              .toList();
           final selectedDaySchedules = schedules.where((s) {
             return s.scheduledDate.year == _selectedDate.year &&
                 s.scheduledDate.month == _selectedDate.month &&
@@ -401,8 +402,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child:
           Dismissible(
                 key: Key(schedule.id),
-                direction: DismissDirection.endToStart,
+                // Left completes the schedule, right deletes it.
+                direction: DismissDirection.horizontal,
                 background: Container(
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.only(left: 20),
+                  decoration: BoxDecoration(
+                    color: AppTheme.dangerRed,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.delete,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                ),
+                secondaryBackground: Container(
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 20),
                   decoration: BoxDecoration(
@@ -412,11 +427,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: const Icon(Icons.check, color: Colors.white, size: 32),
                 ),
                 confirmDismiss: (direction) async {
+                  final deleting = direction == DismissDirection.startToEnd;
                   return await showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: Text('calendar.complete_confirm'.tr()),
-                      content: Text('calendar.complete_question'.tr()),
+                      title: Text(
+                        deleting
+                            ? 'calendar.delete_question'.tr()
+                            : 'calendar.complete_confirm'.tr(),
+                      ),
+                      content: Text(
+                        deleting
+                            ? schedule.treatmentName
+                            : 'calendar.complete_question'.tr(),
+                      ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context, false),
@@ -425,15 +449,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ElevatedButton(
                           onPressed: () => Navigator.pop(context, true),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.successGreen,
+                            backgroundColor: deleting
+                                ? AppTheme.dangerRed
+                                : AppTheme.successGreen,
+                            foregroundColor: Colors.white,
                           ),
-                          child: Text('calendar.completed'.tr()),
+                          child: Text(
+                            deleting
+                                ? 'common.delete'.tr()
+                                : 'calendar.completed'.tr(),
+                          ),
                         ),
                       ],
                     ),
                   );
                 },
                 onDismissed: (direction) {
+                  if (direction == DismissDirection.startToEnd) {
+                    provider.deleteSchedule(schedule.id);
+                    return;
+                  }
                   provider.completeSchedule(schedule.id);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -705,6 +740,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     String selectedType = 'pestisida';
     DateTime selectedDate = _selectedDate;
     TimeOfDay selectedTime = TimeOfDay.now();
+    var selectedRecurrence = RecurrenceType.none;
 
     final types = [
       {
@@ -1252,6 +1288,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 16),
+
+                      DropdownButtonFormField<RecurrenceType>(
+                        value: selectedRecurrence,
+                        decoration: InputDecoration(
+                          labelText: 'calendar.repeat'.tr(),
+                          prefixIcon: const Icon(Icons.repeat),
+                        ),
+                        items: [
+                          for (final recurrence in RecurrenceType.values)
+                            DropdownMenuItem(
+                              value: recurrence,
+                              child: Text(
+                                'calendar.repeat_${recurrence.name}'.tr(),
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setSheetState(() => selectedRecurrence = value!),
+                      ),
                       const SizedBox(height: 24),
 
                       // Save Button
@@ -1293,6 +1349,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               description: '',
                               dosage: dosageController.text.trim(),
                               scheduledDate: scheduledDateTime,
+                              recurrence: selectedRecurrence,
                             );
 
                             provider.addTreatmentSchedule(schedule);
