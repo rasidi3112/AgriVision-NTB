@@ -1,3 +1,10 @@
+> **Catatan proyek** — AgriVision NTB sebelumnya adalah proyek **Microsoft Imagine Cup 2026**
+> (repositori `IMAGINE-CUP-MICROSOFT-2026`). Sekarang proyek ini dikembangkan secara mandiri
+> sebagai **AgriVision NTB**.
+>
+> **Project note** — AgriVision NTB started as a **Microsoft Imagine Cup 2026** entry and is now
+> developed independently under its own name.
+
 <p align="center">
   <img src="assets/images/app_icon.png" alt="AgriVision NTB Logo" width="120"/>
 </p>
@@ -147,8 +154,8 @@ agrivision_ntb/
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/agrivision-ntb.git
-cd agrivision-ntb
+git clone https://github.com/rasidi3112/AgriVision-NTB.git
+cd AgriVision-NTB
 
 # Install Flutter dependencies
 flutter pub get
@@ -242,7 +249,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Team
 
-**AgriVision NTB Team** — Microsoft Imagine Cup 2026
+**AgriVision NTB Team**
 
 ---
 
