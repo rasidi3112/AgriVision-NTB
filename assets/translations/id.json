@@ -175,7 +175,14 @@
             "Kam",
             "Jum",
             "Sab"
-        ]
+        ],
+        "repeat": "Ulangi",
+        "repeat_none": "Tidak diulang",
+        "repeat_daily": "Setiap hari",
+        "repeat_weekly": "Setiap minggu",
+        "repeat_biweekly": "Setiap 2 minggu",
+        "repeat_monthly": "Setiap bulan",
+        "delete_question": "Hapus jadwal ini?"
     },
     "history": {
         "title": "Riwayat Scan",
@@ -359,7 +366,9 @@
         "prediction": "Prediksi Wabah",
         "prediction_desc": "Peringatan dini AI",
         "farm": "Lahan Saya",
-        "farm_desc": "Kelola lahan"
+        "farm_desc": "Kelola lahan",
+        "calculator": "Kalkulator",
+        "calculator_desc": "Pupuk & semprot"
     },
     "encyclopedia": {
         "title": "Ensiklopedia Penyakit",
@@ -1134,5 +1143,50 @@
         "cucumber_powdery_mildew": "Embun Tepung Mentimun",
         "cabbage_black_rot": "Busuk Hitam Kubis",
         "cabbage_clubroot": "Akar Gada Kubis"
+    },
+    "calculator": {
+        "title": "Kalkulator Tani",
+        "fertilizer": "Pupuk",
+        "spray": "Semprot",
+        "plant": "Tanaman",
+        "trees": "Jumlah pohon",
+        "area_hectares": "Luas lahan (hektar)",
+        "area_hint": "1 are = 0,01 hektar",
+        "enter_number": "Isi semua kolom dengan angka di atas nol.",
+        "sacks": "{count} karung (50 kg)",
+        "fertilizer_note": "Total untuk satu musim tanam menurut panduan tanaman di aplikasi. Bagi menjadi beberapa kali pemupukan dan sesuaikan dengan hasil uji tanah.",
+        "fertilizer_note_tree": "Total untuk satu tahun menurut panduan tanaman di aplikasi. Bagi menjadi beberapa kali pemupukan.",
+        "dose": "Dosis ({unit} per liter)",
+        "dose_hint": "Lihat label kemasan",
+        "volume": "Volume semprot (liter per hektar)",
+        "tank": "Isi tangki (liter)",
+        "product_per_tank": "Produk per tangki",
+        "tanks": "Jumlah tangki",
+        "product_total": "Total produk",
+        "spray_note": "Dosis pada label kemasan selalu diutamakan. Pakai masker, sarung tangan, dan baju lengan panjang."
+    },
+    "search": {
+        "hint": "Cari penyakit, tanaman, atau obat",
+        "start": "Ketik minimal dua huruf. Pencarian bekerja tanpa internet.",
+        "empty": "Tidak ada hasil untuk \"{query}\".",
+        "plants": "Tanaman",
+        "diseases": "Penyakit",
+        "pesticides": "Pestisida",
+        "mentioned": "Disebut dalam penjelasan"
+    },
+    "activity": {
+        "title": "Catatan",
+        "total_cost": "Total biaya",
+        "per_hectare": "{cost} per hektar",
+        "empty": "Belum ada catatan kegiatan.",
+        "add": "Tambah Catatan",
+        "type": "Jenis kegiatan",
+        "note": "Keterangan",
+        "cost": "Biaya (boleh kosong)",
+        "delete_question": "Hapus catatan ini?"
+    },
+    "shop": {
+        "sample_notice": "Daftar di bawah ini hanya contoh dan belum diverifikasi. Gunakan peta untuk menemukan toko yang sebenarnya.",
+        "find_on_maps": "Cari toko pertanian di peta"
     }
 }

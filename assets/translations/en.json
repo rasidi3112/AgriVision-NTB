@@ -175,7 +175,14 @@
             "Thu",
             "Fri",
             "Sat"
-        ]
+        ],
+        "repeat": "Repeat",
+        "repeat_none": "Does not repeat",
+        "repeat_daily": "Every day",
+        "repeat_weekly": "Every week",
+        "repeat_biweekly": "Every 2 weeks",
+        "repeat_monthly": "Every month",
+        "delete_question": "Delete this schedule?"
     },
     "history": {
         "title": "Scan History",
@@ -359,7 +366,9 @@
         "prediction": "Outbreak Prediction",
         "prediction_desc": "AI early warning",
         "farm": "My Farms",
-        "farm_desc": "Manage farms"
+        "farm_desc": "Manage farms",
+        "calculator": "Calculator",
+        "calculator_desc": "Fertilizer & spray"
     },
     "encyclopedia": {
         "title": "Disease Encyclopedia",
@@ -1134,5 +1143,50 @@
         "cucumber_powdery_mildew": "Powdery Mildew",
         "cabbage_black_rot": "Black Rot",
         "cabbage_clubroot": "Clubroot"
+    },
+    "calculator": {
+        "title": "Farm Calculator",
+        "fertilizer": "Fertilizer",
+        "spray": "Spray",
+        "plant": "Crop",
+        "trees": "Number of trees",
+        "area_hectares": "Field area (hectares)",
+        "area_hint": "1 are = 0.01 hectare",
+        "enter_number": "Fill every field with a number above zero.",
+        "sacks": "{count} sacks (50 kg)",
+        "fertilizer_note": "Total for one season according to the plant guide in this app. Split it over several applications and adjust it to a soil test.",
+        "fertilizer_note_tree": "Total for one year according to the plant guide in this app. Split it over several applications.",
+        "dose": "Dose ({unit} per litre)",
+        "dose_hint": "See the product label",
+        "volume": "Spray volume (litres per hectare)",
+        "tank": "Tank size (litres)",
+        "product_per_tank": "Product per tank",
+        "tanks": "Number of tanks",
+        "product_total": "Total product",
+        "spray_note": "The dose on the product label always comes first. Wear a mask, gloves, and long sleeves."
+    },
+    "search": {
+        "hint": "Search diseases, crops, or products",
+        "start": "Type at least two letters. Search works without internet.",
+        "empty": "No results for \"{query}\".",
+        "plants": "Crops",
+        "diseases": "Diseases",
+        "pesticides": "Pesticides",
+        "mentioned": "Mentioned in the description"
+    },
+    "activity": {
+        "title": "Records",
+        "total_cost": "Total cost",
+        "per_hectare": "{cost} per hectare",
+        "empty": "No activities recorded yet.",
+        "add": "Add Record",
+        "type": "Activity",
+        "note": "Note",
+        "cost": "Cost (optional)",
+        "delete_question": "Delete this record?"
+    },
+    "shop": {
+        "sample_notice": "The list below is only an example and has not been verified. Use the map to find real shops.",
+        "find_on_maps": "Find farm shops on the map"
     }
 }
