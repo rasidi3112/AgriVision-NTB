@@ -8,9 +8,11 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:io';
 import '../../config/app_theme.dart';
+import '../../models/scan_result.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/common_widgets.dart';
 import '../../utils/helpers.dart';
+import '../../utils/scan_text.dart';
 import '../scan/scan_result_screen.dart';
 import '../scan/scan_screen.dart';
 
@@ -30,19 +32,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       body: Consumer<AppProvider>(
         builder: (context, provider, child) {
-          var scanResults = provider.scanResults;
+          var scanResults = provider.scanResults.toList();
 
           // Apply filter
           if (_selectedFilter == 'disease') {
-            scanResults = scanResults
-                .where((r) => r.detectedDisease != null)
-                .toList();
+            scanResults = scanResults.where((r) => r.isDiseased).toList();
           } else if (_selectedFilter == 'healthy') {
-            scanResults = scanResults
-                .where((r) => r.detectedDisease == null)
-                .toList();
+            scanResults = scanResults.where((r) => r.isHealthy).toList();
           } else if (_selectedFilter == 'unsynced') {
-            scanResults = scanResults.where((r) => !r.isSynced).toList();
+            scanResults = scanResults
+                .where((r) => r.isPending || r.isUncertain)
+                .toList();
           }
 
           // Sort
@@ -93,13 +93,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 _buildStatBubble(
-                                  '${provider.scanResults.where((r) => r.detectedDisease != null).length}',
+                                  '${provider.scanResults.where((r) => r.isDiseased).length}',
                                   'home.diseased'.tr(),
                                   Icons.bug_report,
                                 ),
                                 const SizedBox(width: 12),
                                 _buildStatBubble(
-                                  '${provider.scanResults.where((r) => !r.isSynced).length}',
+                                  '${provider.scanResults.where((r) => r.isPending).length}',
                                   'status.pending'.tr(),
                                   Icons.cloud_upload,
                                 ),
@@ -112,14 +112,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                 ),
                 actions: [
-                  if (provider.scanResults.any((r) => !r.isSynced))
+                  if (provider.scanResults.any((r) => r.isPending))
                     IconButton(
                       onPressed: () async {
                         final result = await provider.syncPendingData();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(result.message),
+                              content: Text(syncMessage(result)),
                               backgroundColor: result.success
                                   ? AppTheme.successGreen
                                   : AppTheme.warningOrange,
@@ -301,8 +301,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  Widget _buildHistoryCard(dynamic result, AppProvider provider, int index) {
-    final hasDisease = result.detectedDisease != null;
+  Widget _buildHistoryCard(ScanResult result, AppProvider provider, int index) {
+    final hasDisease = result.isDiseased;
 
     return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -346,9 +346,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              hasDisease
-                                  ? result.detectedDisease!.nameIndonesia
-                                  : 'scan.healthy_plant'.tr(),
+                              scanTitle(result),
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
@@ -357,7 +355,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (!result.isSynced)
+                          if (result.isPending)
                             const Icon(
                               Icons.cloud_off,
                               size: 16,
@@ -431,17 +429,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 Column(
                   children: [
                     SeverityIndicator(
-                      percentage: hasDisease ? result.severityPercentage : 0,
+                      percentage: result.isHealthy
+                          ? 0
+                          : result.severityPercentage,
                       size: 50,
                     ),
                     const SizedBox(height: 4),
                     StatusBadge(
-                      text: hasDisease
-                          ? result.severityText
-                          : 'common.healthy'.tr(),
+                      text: scanStatusText(result),
                       color: hasDisease
                           ? _getSeverityColor(result.severityLevel)
-                          : AppTheme.successGreen,
+                          : result.isHealthy
+                          ? AppTheme.successGreen
+                          : AppTheme.warningOrange,
                     ),
                   ],
                 ),

@@ -1,5 +1,5 @@
-/// AgriVision NTB - Scan Result Screen
-/// Layar hasil scan daun
+// AgriVision NTB - Scan Result Screen
+// Layar hasil scan daun
 
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../../config/app_theme.dart';
 import '../../models/scan_result.dart';
 import '../../providers/app_provider.dart';
+import '../../utils/scan_text.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/gamification_widgets.dart';
 import '../../services/voice_output_service.dart';
@@ -23,6 +24,9 @@ class ScanResultScreen extends StatelessWidget {
   const ScanResultScreen({super.key, required this.scanResult});
 
   Color _getSeverityColor() {
+    if (scanResult.isPending || scanResult.isUncertain) {
+      return AppTheme.warningOrange;
+    }
     switch (scanResult.severityLevel) {
       case SeverityLevel.healthy:
         return AppTheme.successGreen;
@@ -38,6 +42,8 @@ class ScanResultScreen extends StatelessWidget {
   }
 
   IconData _getSeverityIcon() {
+    if (scanResult.isPending) return Icons.hourglass_top;
+    if (scanResult.isUncertain) return Icons.help_outline;
     switch (scanResult.severityLevel) {
       case SeverityLevel.healthy:
         return Icons.check_circle;
@@ -52,9 +58,23 @@ class ScanResultScreen extends StatelessWidget {
     }
   }
 
+  Widget _buildNotice(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.warningOrange.withAlpha(25),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.warningOrange.withAlpha(90)),
+      ),
+      child: Text(message, style: const TextStyle(height: 1.5)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isHealthy = scanResult.detectedDisease == null;
+    final isHealthy = scanResult.isHealthy;
+    final disease = scanResult.detectedDisease;
 
     return Scaffold(
       body: CustomScrollView(
@@ -130,9 +150,7 @@ class ScanResultScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                isHealthy
-                                    ? 'common.healthy'.tr()
-                                    : scanResult.severityText,
+                                scanStatusText(scanResult),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -141,36 +159,6 @@ class ScanResultScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        if (!scanResult.isSynced)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.warningOrange,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.cloud_off,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'profile.offline'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -188,24 +176,30 @@ class ScanResultScreen extends StatelessWidget {
                 children: [
                   // Disease Name or Healthy status
                   Text(
-                    isHealthy
-                        ? 'scan.healthy_plant'.tr()
-                        : scanResult.detectedDisease!.nameIndonesia,
+                    scanTitle(scanResult),
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
                   ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.2),
 
-                  if (!isHealthy) ...[
+                  if (disease != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      scanResult.detectedDisease!.name,
+                      disease.name,
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade600,
                         fontStyle: FontStyle.italic,
                       ),
+                    ),
+                  ],
+                  if (scanResult.isPending || scanResult.isUncertain) ...[
+                    const SizedBox(height: 16),
+                    _buildNotice(
+                      scanResult.isPending
+                          ? 'scan.pending_message'.tr()
+                          : 'scan.uncertain_message'.tr(),
                     ),
                   ],
 
@@ -217,8 +211,9 @@ class ScanResultScreen extends StatelessWidget {
                       Expanded(
                         child: _buildInfoCard(
                           title: 'scan.confidence'.tr(),
-                          value:
-                              '${scanResult.confidenceScore.toStringAsFixed(1)}%',
+                          value: scanResult.isPending
+                              ? '-'
+                              : '${scanResult.confidenceScore.toStringAsFixed(1)}%',
                           icon: Icons.analytics,
                           color: AppTheme.infoBlue,
                         ),
@@ -262,13 +257,13 @@ class ScanResultScreen extends StatelessWidget {
                     ],
                   ).animate().fadeIn(delay: 300.ms, duration: 500.ms),
 
-                  if (!isHealthy) ...[
+                  if (disease != null) ...[
                     const SizedBox(height: 32),
 
                     // Disease Description
                     _buildSection(
                       title: 'disease_section.about_disease'.tr(),
-                      content: scanResult.detectedDisease!.description,
+                      content: disease.description,
                     ).animate().fadeIn(delay: 400.ms, duration: 500.ms),
 
                     const SizedBox(height: 24),
@@ -276,7 +271,7 @@ class ScanResultScreen extends StatelessWidget {
                     // Symptoms
                     _buildSection(
                       title: 'disease.symptoms'.tr(),
-                      content: scanResult.detectedDisease!.symptoms,
+                      content: disease.symptoms,
                     ).animate().fadeIn(delay: 500.ms, duration: 500.ms),
 
                     const SizedBox(height: 24),
@@ -284,17 +279,17 @@ class ScanResultScreen extends StatelessWidget {
                     // Causes
                     _buildSection(
                       title: 'disease.causes'.tr(),
-                      content: scanResult.detectedDisease!.causes,
+                      content: disease.causes,
                     ).animate().fadeIn(delay: 600.ms, duration: 500.ms),
 
                     const SizedBox(height: 24),
 
                     // Affected Plants
-                    if (scanResult.detectedDisease!.affectedPlants.isNotEmpty)
+                    if (disease.affectedPlants.isNotEmpty)
                       _buildAffectedPlants(
-                        scanResult.detectedDisease!.affectedPlants,
+                        disease.affectedPlants,
                       ).animate().fadeIn(delay: 700.ms, duration: 500.ms),
-                  ] else ...[
+                  ] else if (isHealthy) ...[
                     const SizedBox(height: 32),
                     // Healthy plant message
                     GlassCard(
@@ -336,7 +331,8 @@ class ScanResultScreen extends StatelessWidget {
                       final voiceService = VoiceOutputService();
 
                       // Hide button if voice feature is disabled
-                      if (!voiceService.isEnabled) {
+                      if (!voiceService.isEnabled ||
+                          !(isHealthy || scanResult.isDiseased)) {
                         return const SizedBox.shrink();
                       }
 
@@ -423,22 +419,20 @@ class ScanResultScreen extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () async {
                             // Share result with image
-                            final diseaseText =
-                                scanResult.detectedDisease?.nameIndonesia ??
-                                'Tidak terdeteksi';
+                            final diseaseText = scanTitle(scanResult);
                             final severityText =
-                                '${(scanResult.severityPercentage * 100).toStringAsFixed(0)}%';
+                                '${scanResult.severityPercentage.toStringAsFixed(0)}%';
                             final shareText =
                                 '''
 🌿 Hasil Scan AgriVision NTB
 
 📋 Penyakit: $diseaseText
 📊 Tingkat Keparahan: $severityText
-📅 Tanggal: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}
+📅 Tanggal: ${scanResult.scanDate.day}/${scanResult.scanDate.month}/${scanResult.scanDate.year}
 
 ${scanResult.detectedDisease?.description ?? ''}
 
-Download AgriVision NTB untuk deteksi penyakit tanaman dengan AI!
+Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
 ''';
 
                             // Copy to clipboard

@@ -8,9 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
-import '../../models/scan_result.dart';
+import '../../models/plant.dart';
 import '../../providers/app_provider.dart';
-import '../../services/custom_vision_service.dart';
+import '../../services/diagnosis_service.dart';
 import '../../services/local_storage_service.dart';
 import '../../services/location_service.dart';
 import '../../services/gamification_service.dart';
@@ -34,7 +34,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   bool _isFlashOn = false;
   String _selectedPlant = 'Jagung';
 
-  final CustomVisionService _customVision = CustomVisionService();
+  final DiagnosisService _diagnosis = DiagnosisService();
   final LocalStorageService _localStorage = LocalStorageService();
   final LocationService _locationService = LocationService();
   final GamificationService _gamificationService = GamificationService();
@@ -42,12 +42,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final ImagePicker _imagePicker = ImagePicker();
 
   final List<String> _plantTypes = [
-    'Jagung',
-    'Padi',
-    'Cabai',
-    'Tomat',
-    'Kedelai',
-    'Kacang',
+    for (final plant in Plant.ntbPlants) plant.name,
   ];
 
   @override
@@ -66,14 +61,22 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _cameraController == null) {
+      _initCamera();
+      return;
+    }
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       return;
     }
 
     if (state == AppLifecycleState.inactive) {
-      _cameraController?.dispose();
-    } else if (state == AppLifecycleState.resumed) {
-      _initCamera();
+      // Drop the preview first: a disposed controller must not be drawn.
+      final controller = _cameraController;
+      setState(() {
+        _isInitialized = false;
+        _cameraController = null;
+      });
+      controller?.dispose();
     }
   }
 
@@ -96,7 +99,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         }
       }
     } catch (e) {
-      print('Error initializing camera: $e');
+      debugPrint('Error initializing camera: $e');
     }
   }
 
@@ -113,7 +116,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         _isFlashOn = !_isFlashOn;
       });
     } catch (e) {
-      print('Error toggling flash: $e');
+      debugPrint('Error toggling flash: $e');
     }
   }
 
@@ -128,7 +131,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       final XFile image = await _cameraController!.takePicture();
       await _processImage(File(image.path));
     } catch (e) {
-      print('Error capturing image: $e');
+      debugPrint('Error capturing image: $e');
       _showError('scan.failed_capture'.tr());
     } finally {
       if (mounted) {
@@ -155,7 +158,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         await _processImage(File(image.path));
       }
     } catch (e) {
-      print('Error picking image: $e');
+      debugPrint('Error picking image: $e');
       _showError('scan.failed_gallery'.tr());
     } finally {
       if (mounted) {
@@ -169,56 +172,24 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Future<void> _processImage(File imageFile) async {
     final provider = Provider.of<AppProvider>(context, listen: false);
 
-    // Get current location
-    double lat = -8.5833; // Default Mataram
-    double lng = 116.1167;
-    String? locationName;
-
+    // Without GPS the position stays empty. A default place would put the scan
+    // at the wrong spot on the outbreak map.
     final position = await _locationService.getCurrentLocation();
-    if (position != null) {
-      lat = position.latitude;
-      lng = position.longitude;
-      locationName = await _locationService.getAddressFromCoordinates(lat, lng);
-    }
+    final locationName = position == null
+        ? null
+        : await _locationService.getAddressFromCoordinates(
+            position.latitude,
+            position.longitude,
+          );
 
-    // Save image locally first (for offline mode)
     final savedPath = await _localStorage.saveImageLocally(imageFile);
-
-    ScanResult? result;
-
-    // Send to Azure Custom Vision for real AI analysis
-    if (provider.isOnline) {
-      // Online mode: Send to Azure Custom Vision
-      final prediction = await _customVision.analyzeImage(imageFile);
-
-      if (prediction != null) {
-        result = _customVision.predictionToScanResult(
-          prediction: prediction,
-          imagePath: savedPath,
-          latitude: lat,
-          longitude: lng,
-          plantType: _selectedPlant,
-        );
-
-        if (result != null) {
-          result = result.copyWith(locationName: locationName);
-        }
-      }
-    }
-
-    // If offline or API failed, create placeholder result
-    result ??= ScanResult(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    final result = await _diagnosis.scan(
       imagePath: savedPath,
-      scanDate: DateTime.now(),
-      latitude: lat,
-      longitude: lng,
-      locationName: locationName,
       plantType: _selectedPlant,
-      confidenceScore: 0,
-      severityLevel: SeverityLevel.healthy,
-      severityPercentage: 0,
-      isSynced: false,
+      latitude: position?.latitude,
+      longitude: position?.longitude,
+      locationName: locationName,
+      classify: provider.isOnline,
     );
 
     // Save result
@@ -231,9 +202,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     if (mounted) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => ScanResultScreen(scanResult: result!),
-        ),
+        MaterialPageRoute(builder: (_) => ScanResultScreen(scanResult: result)),
       );
 
       // Show badge popup if new badges unlocked

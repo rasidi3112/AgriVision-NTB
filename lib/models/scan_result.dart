@@ -1,6 +1,22 @@
+import '../config/app_config.dart';
 import 'disease.dart';
 
 enum SeverityLevel { healthy, low, medium, high, critical }
+
+/// What is known about a scan. A scan without an answer is never "healthy".
+enum DiagnosisStatus {
+  /// Not classified yet: offline, or the server did not answer.
+  pending,
+
+  /// The classifier found no disease.
+  healthy,
+
+  /// The classifier found a disease with enough confidence.
+  diseased,
+
+  /// The classifier answered, but not clearly enough to rely on.
+  uncertain,
+}
 
 class ScanResult {
   final String id;
@@ -11,6 +27,7 @@ class ScanResult {
   final double longitude;
   final String? locationName;
   final String plantType;
+  final DiagnosisStatus status;
   final Disease? detectedDisease;
   final double confidenceScore;
   final SeverityLevel severityLevel;
@@ -28,6 +45,7 @@ class ScanResult {
     required this.longitude,
     this.locationName,
     required this.plantType,
+    required this.status,
     this.detectedDisease,
     required this.confidenceScore,
     required this.severityLevel,
@@ -36,6 +54,23 @@ class ScanResult {
     this.aiConsultationResponse,
     this.recommendedTreatments,
   });
+
+  bool get isPending => status == DiagnosisStatus.pending;
+  bool get isHealthy => status == DiagnosisStatus.healthy;
+  bool get isDiseased => status == DiagnosisStatus.diseased;
+  bool get isUncertain => status == DiagnosisStatus.uncertain;
+
+  /// False when the phone had no GPS position for this scan.
+  bool get hasLocation => latitude != 0 || longitude != 0;
+
+  bool get isInNTB =>
+      latitude >= AppConfig.ntbMinLat &&
+      latitude <= AppConfig.ntbMaxLat &&
+      longitude >= AppConfig.ntbMinLng &&
+      longitude <= AppConfig.ntbMaxLng;
+
+  /// Only a clear finding inside NTB belongs on the outbreak map.
+  bool get canBeReported => isDiseased && detectedDisease != null && isInNTB;
 
   String get severityText {
     switch (severityLevel) {
@@ -79,6 +114,7 @@ class ScanResult {
       longitude: (json['longitude'] ?? 0).toDouble(),
       locationName: json['location_name'],
       plantType: json['plant_type'] ?? '',
+      status: _parseStatus(json),
       detectedDisease: json['disease'] != null
           ? Disease.fromJson(json['disease'])
           : null,
@@ -93,6 +129,17 @@ class ScanResult {
                 .toList()
           : null,
     );
+  }
+
+  /// Scans saved by version 1 have no status. A score of zero meant that the
+  /// photo was never analyzed.
+  static DiagnosisStatus _parseStatus(Map<String, dynamic> json) {
+    final saved = DiagnosisStatus.values.asNameMap()[json['diagnosis_status']];
+    if (saved != null) return saved;
+    if ((json['confidence_score'] ?? 0) == 0) return DiagnosisStatus.pending;
+    return json['disease'] != null
+        ? DiagnosisStatus.diseased
+        : DiagnosisStatus.healthy;
   }
 
   static bool _parseBool(dynamic value, bool defaultValue) {
@@ -112,6 +159,7 @@ class ScanResult {
       'longitude': longitude,
       'location_name': locationName,
       'plant_type': plantType,
+      'diagnosis_status': status.name,
       'disease': detectedDisease?.toJson(),
       'confidence_score': confidenceScore,
       'severity_level': severityLevel.index,
@@ -131,6 +179,7 @@ class ScanResult {
     double? longitude,
     String? locationName,
     String? plantType,
+    DiagnosisStatus? status,
     Disease? detectedDisease,
     double? confidenceScore,
     SeverityLevel? severityLevel,
@@ -148,6 +197,7 @@ class ScanResult {
       longitude: longitude ?? this.longitude,
       locationName: locationName ?? this.locationName,
       plantType: plantType ?? this.plantType,
+      status: status ?? this.status,
       detectedDisease: detectedDisease ?? this.detectedDisease,
       confidenceScore: confidenceScore ?? this.confidenceScore,
       severityLevel: severityLevel ?? this.severityLevel,
