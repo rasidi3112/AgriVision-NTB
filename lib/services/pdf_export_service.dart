@@ -176,7 +176,7 @@ class PdfExportService {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            '© ${DateTime.now().year} AgriVision NTB - IMAGE CUP Microsoft 2025',
+            '© ${DateTime.now().year} AgriVision NTB',
             style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
           ),
           pw.Text(

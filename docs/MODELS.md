@@ -272,9 +272,9 @@ final shops = AgroShop.getNearby(-8.72, 116.27, radiusKm: 10);
 
 ---
 
-## 🎯 For Imagine Cup 2025
+## 🎯 Tujuan Rancangan
 
-Model-model ini dirancang untuk menunjukkan:
+Model-model ini dirancang untuk:
 
 1. **AI & Machine Learning**: Prediksi penyakit berbasis cuaca dan pola historis
 2. **Social Impact**: Membantu petani kecil di NTB

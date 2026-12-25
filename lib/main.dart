@@ -340,15 +340,6 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'IMAGE CUP 2025',
-                        style: TextStyle(
-                          color: Colors.white.withAlpha(100),
-                          fontSize: 10,
-                          letterSpacing: 2,
-                        ),
-                      ),
                     ],
                   ),
                 ),
