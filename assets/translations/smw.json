@@ -364,7 +364,8 @@
         "tab_horticulture": "Hortikultura",
         "growth_duration": "Lama Nanam",
         "days": "hari",
-        "view_guide": "Liat Panduan"
+        "view_guide": "Liat Panduan",
+        "filter_all": "Semua"
     },
     "plant_detail": {
         "growth_phases": "Fase Pertumbuhan",

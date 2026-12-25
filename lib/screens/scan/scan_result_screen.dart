@@ -252,7 +252,7 @@ class ScanResultScreen extends StatelessWidget {
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildInfoCard(
-                          title: 'Lokasi', // TODO: Add key 'common.location'
+                          title: 'common.location'.tr(),
                           value: scanResult.locationName ?? 'NTB',
                           icon: Icons.location_on,
                           color: AppTheme.warningOrange,

@@ -364,7 +364,8 @@
         "tab_horticulture": "Hortikultura",
         "growth_duration": "Durasi Tanam",
         "days": "hari",
-        "view_guide": "Lihat Panduan"
+        "view_guide": "Lihat Panduan",
+        "filter_all": "Semua"
     },
     "plant_detail": {
         "growth_phases": "Fase Pertumbuhan",

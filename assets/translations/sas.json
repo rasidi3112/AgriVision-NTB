@@ -364,7 +364,8 @@
         "tab_horticulture": "Hortikultura",
         "growth_duration": "Laman Nanam",
         "days": "jelo",
-        "view_guide": "Ita Panduan"
+        "view_guide": "Ita Panduan",
+        "filter_all": "Selapuq"
     },
     "plant_detail": {
         "growth_phases": "Fase Penumbuhan",

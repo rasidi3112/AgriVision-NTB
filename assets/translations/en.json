@@ -364,7 +364,8 @@
         "tab_horticulture": "Horticulture",
         "growth_duration": "Growth Duration",
         "days": "days",
-        "view_guide": "View Guide"
+        "view_guide": "View Guide",
+        "filter_all": "All"
     },
     "plant_detail": {
         "growth_phases": "Growth Phases",
@@ -485,7 +486,8 @@
         "flowering": "Flowering",
         "harvesting": "Harvesting",
         "fallow": "Fallow",
-        "problem": "Problem"
+        "problem": "Problem",
+        "farm_name": "Farm Name"
     },
     "disease_section": {
         "about_disease": "About Disease",
@@ -641,7 +643,8 @@
         "condition_light_rain": "Light rain, outdoor activities still possible.",
         "condition_rain": "Rainy, postpone pesticide spraying.",
         "condition_heavy_rain": "Heavy rain, watch irrigation channels.",
-        "condition_normal": "Normal weather conditions."
+        "condition_normal": "Normal weather conditions.",
+        "select_location": "Select Location"
     },
     "notification": {
         "treatment_reminder": "Treatment Reminder",

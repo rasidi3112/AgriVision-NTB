@@ -364,7 +364,8 @@
         "tab_horticulture": "Hortikultura",
         "growth_duration": "Lama Taho",
         "days": "rani",
-        "view_guide": "Eda Panduan"
+        "view_guide": "Eda Panduan",
+        "filter_all": "Ncara"
     },
     "plant_detail": {
         "growth_phases": "Fase Pertumbuhan",
