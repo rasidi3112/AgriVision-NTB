@@ -1,227 +1,98 @@
-/// AgriVision NTB - Sync Service
-/// Service untuk sinkronisasi data offline ke Azure
+// AgriVision NTB - Sync Service
+// Mendiagnosis scan yang tertunda dan mengirim laporan anonim.
 
-import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import '../config/app_config.dart';
+
 import '../models/scan_result.dart';
-import 'local_storage_service.dart';
-import 'custom_vision_service.dart';
+import 'api_client.dart';
+import 'diagnosis_service.dart';
 
 class SyncService {
-  final LocalStorageService _localStorage = LocalStorageService();
-  final CustomVisionService _customVision = CustomVisionService();
+  SyncService({ApiClient? api, DiagnosisService? diagnosis})
+    : _api = api ?? ApiClient(),
+      _diagnosis = diagnosis ?? DiagnosisService(api: api);
 
-  bool _isSyncing = false;
+  final ApiClient _api;
+  final DiagnosisService _diagnosis;
 
-  /// Check if device is online
-  Future<bool> isOnline() async {
-    final connectivityResult = await Connectivity().checkConnectivity();
-    // connectivity_plus returns List<ConnectivityResult> in newer versions
-    if (connectivityResult is List) {
-      return !(connectivityResult as List).contains(ConnectivityResult.none);
-    }
-    return connectivityResult != ConnectivityResult.none;
-  }
+  bool get isConfigured => _api.isConfigured;
 
-  /// Listen for connectivity changes
-  Stream<bool> get connectivityStream {
-    return Connectivity().onConnectivityChanged.map((result) {
-      if (result is List) {
-        return !(result as List).contains(ConnectivityResult.none);
+  Future<bool> isOnline() async =>
+      await Connectivity().checkConnectivity() != ConnectivityResult.none;
+
+  Stream<bool> get connectivityStream => Connectivity().onConnectivityChanged
+      .map((result) => result != ConnectivityResult.none)
+      .distinct();
+
+  /// Classifies pending scans and, when [shareReports] is on, reports clear
+  /// findings. [save] is called for every scan that changed.
+  Future<SyncResult> sync(
+    List<ScanResult> scans, {
+    required bool shareReports,
+    required Future<void> Function(ScanResult scan) save,
+  }) async {
+    var diagnosed = 0;
+    var reported = 0;
+    var failed = 0;
+
+    for (var scan in scans) {
+      if (scan.isPending) {
+        final updated = await _diagnosis.retry(scan);
+        if (updated == null) {
+          failed++;
+          continue;
+        }
+        scan = updated;
+        await save(scan);
+        diagnosed++;
       }
-      return result != ConnectivityResult.none;
-    });
-  }
-
-  /// Sync all pending data when online
-  Future<SyncResult> syncPendingData() async {
-    if (_isSyncing) {
-      return SyncResult(
-        success: false,
-        message: 'Sinkronisasi sedang berjalan',
-        syncedCount: 0,
-        failedCount: 0,
-      );
-    }
-
-    if (!await isOnline()) {
-      return SyncResult(
-        success: false,
-        message: 'Tidak ada koneksi internet',
-        syncedCount: 0,
-        failedCount: 0,
-      );
-    }
-
-    _isSyncing = true;
-    int syncedCount = 0;
-    int failedCount = 0;
-
-    try {
-      // Get all unsynced scan results
-      final unsyncedResults = await _localStorage.getUnsyncedScanResults();
-
-      for (var result in unsyncedResults) {
+      if (shareReports && scan.canBeReported && !scan.isSynced) {
         try {
-          // Upload image to Azure Blob Storage
-          final cloudUrl = await _uploadImageToBlob(result.imagePath);
-
-          if (cloudUrl != null) {
-            // Update result with cloud URL
-            final updatedResult = result.copyWith(
-              cloudImageUrl: cloudUrl,
-              isSynced: true,
-            );
-
-            // Send data to Azure Function API
-            final apiSuccess = await _sendToApi(updatedResult);
-
-            if (apiSuccess) {
-              await _localStorage.saveScanResult(updatedResult);
-              await _localStorage.markScanResultSynced(result.id);
-              syncedCount++;
-            } else {
-              failedCount++;
-            }
-          } else {
-            failedCount++;
-          }
-        } catch (e) {
-          // Error syncing result
-          failedCount++;
+          await _api.postJson('/api/v1/reports', reportFor(scan));
+          await save(scan.copyWith(isSynced: true));
+          reported++;
+        } on ApiException {
+          failed++;
         }
       }
-
-      // Process pending uploads
-      final pendingUploads = await _localStorage.getPendingUploads();
-      for (var upload in pendingUploads) {
-        try {
-          final cloudUrl = await _uploadImageToBlob(upload['image_path']);
-          if (cloudUrl != null) {
-            await _localStorage.removePendingUpload(upload['id']);
-            syncedCount++;
-          }
-        } catch (e) {
-          await _localStorage.incrementRetryCount(upload['id'], e.toString());
-          failedCount++;
-        }
-      }
-
-      return SyncResult(
-        success: failedCount == 0,
-        message: failedCount == 0
-            ? 'Sinkronisasi berhasil'
-            : 'Beberapa data gagal disinkronkan',
-        syncedCount: syncedCount,
-        failedCount: failedCount,
-      );
-    } finally {
-      _isSyncing = false;
     }
+    return SyncResult(diagnosed: diagnosed, reported: reported, failed: failed);
   }
 
-  /// Upload image to Azure Blob Storage
-  Future<String?> _uploadImageToBlob(String imagePath) async {
-    try {
-      final file = File(imagePath);
-      if (!await file.exists()) {
-        return null;
-      }
+  /// The anonymous report: no name, photo, or exact position. The position is
+  /// rounded to 0.01 degree, about 1 km, before it leaves the phone.
+  static Map<String, dynamic> reportFor(ScanResult scan) => {
+    'id': scan.id,
+    'scanned_at': scan.scanDate.toUtc().toIso8601String(),
+    'latitude': _round(scan.latitude),
+    'longitude': _round(scan.longitude),
+    'plant': scan.plantType,
+    'disease_id': scan.detectedDisease!.id,
+    'disease_name': scan.detectedDisease!.nameIndonesia,
+    'confidence': scan.confidenceScore.clamp(0, 100),
+    'severity': scan.severityPercentage.clamp(0, 100),
+  };
 
-      final bytes = await file.readAsBytes();
-      final fileName = 'leaf_${DateTime.now().millisecondsSinceEpoch}.jpg';
-
-      // In production, use Azure Blob Storage SDK or SAS token
-      final url = Uri.parse(
-        '${AppConfig.azureFunctionsBaseUrl}/api/upload-image',
-      );
-
-      final response = await http
-          .post(
-            url,
-            headers: {
-              'Content-Type': 'application/octet-stream',
-              'x-filename': fileName,
-            },
-            body: bytes,
-          )
-          .timeout(const Duration(seconds: 30));
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return data['url'];
-      }
-
-      return null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  /// Send scan result to Azure Function API
-  Future<bool> _sendToApi(ScanResult result) async {
-    try {
-      final url = Uri.parse(
-        '${AppConfig.azureFunctionsBaseUrl}/api/scan-results',
-      );
-
-      final response = await http
-          .post(
-            url,
-            headers: {'Content-Type': 'application/json'},
-            body: json.encode(result.toJson()),
-          )
-          .timeout(const Duration(seconds: 30));
-
-      return response.statusCode == 200 || response.statusCode == 201;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  /// Process offline scan when back online
-  Future<ScanResult?> processOfflineScan(
-    String imagePath,
-    double lat,
-    double lng,
-    String plantType,
-  ) async {
-    try {
-      final imageFile = File(imagePath);
-
-      // Analyze with Custom Vision
-      final prediction = await _customVision.analyzeImage(imageFile);
-
-      if (prediction != null) {
-        return _customVision.predictionToScanResult(
-          prediction: prediction,
-          imagePath: imagePath,
-          latitude: lat,
-          longitude: lng,
-          plantType: plantType,
-        );
-      }
-
-      return null;
-    } catch (e) {
-      return null;
-    }
-  }
+  static double _round(double value) => (value * 100).round() / 100;
 }
 
 class SyncResult {
-  final bool success;
-  final String message;
-  final int syncedCount;
-  final int failedCount;
+  final int diagnosed;
+  final int reported;
+  final int failed;
 
-  SyncResult({
-    required this.success,
-    required this.message,
-    required this.syncedCount,
-    required this.failedCount,
+  /// Set when nothing was attempted.
+  final SyncSkip? skipped;
+
+  const SyncResult({
+    this.diagnosed = 0,
+    this.reported = 0,
+    this.failed = 0,
+    this.skipped,
   });
+
+  bool get success => skipped == null && failed == 0;
+  int get changed => diagnosed + reported;
 }
+
+enum SyncSkip { alreadyRunning, offline, notConfigured }
