@@ -29,7 +29,7 @@ AgriVision NTB menyimpan datanya dalam model berikut.
 |-------------------|------|
 | `pending` | Belum didiagnosis: offline atau server tidak menjawab |
 | `healthy` | Tidak ada penyakit yang ditemukan |
-| `diseased` | Penyakit ditemukan dengan keyakinan minimal 60% |
+| `diseased` | Penyakit ditemukan dengan keyakinan sedang atau tinggi |
 | `uncertain` | Jawabannya belum cukup jelas |
 
 ---

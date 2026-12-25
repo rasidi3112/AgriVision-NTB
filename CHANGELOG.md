@@ -1,5 +1,15 @@
 # Perubahan
 
+## 2.1.0 — 25 Desember 2026
+
+- Diagnosis foto dan konsultasi memakai Groq dengan satu API key, menggantikan Azure.
+- API key Groq diisi di menu Profil, jadi AI berjalan langsung dari HP tanpa server.
+- Diagnosis hanya memilih dari penyakit tanaman yang di-scan, dan boleh menjawab "tidak tahu".
+- Keyakinan ditampilkan sebagai Rendah, Sedang, atau Tinggi, bukan persentase.
+- Lokasi di dalam foto dibuang sebelum foto dikirim.
+- Backend dapat dipasang di Render lewat `render.yaml`.
+- APK rilis dapat ditandatangani dengan kunci sendiri.
+
 ## 2.0.0 — 25 Desember 2026
 
 Proyek yang sebelumnya diikutkan Microsoft Imagine Cup 2026 dilanjutkan sebagai AgriVision NTB.

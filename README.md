@@ -42,31 +42,32 @@
 
 ## Menjalankan
 
-**Backend** (Python 3.11+)
-
 ```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env    # isi kunci Azure
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
-
-**Aplikasi** (Flutter 3.32), dari folder utama
-
-```bash
-cp config/example.json config/dev.json    # isi alamat backend
+git clone https://github.com/rasidi3112/AgriVision-NTB.git
+cd AgriVision-NTB
 flutter pub get
-flutter run --dart-define-from-file=config/dev.json
+flutter run
 ```
 
-Tanpa backend, aplikasi tetap berjalan, tetapi scan menunggu diagnosis.
+Lalu buka **Profil → API Key Groq** dan tempel kunci dari
+[console.groq.com/keys](https://console.groq.com/keys). Diagnosis foto dan konsultasi langsung aktif,
+tanpa server. Kunci hanya tersimpan di HP itu.
+
+**Membuat APK**
+
+```bash
+flutter build apk --release
+```
+
+**Server bersama (opsional).** Dipakai bila pengguna tidak perlu mengisi kunci sendiri, dan untuk
+peta wabah komunitas. Panduannya ada di [backend/README.md](backend/README.md).
 
 ## Catatan
 
 - Hasil scan adalah perkiraan awal. Pastikan dengan penyuluh pertanian sebelum menyemprot.
-- Foto dikirim hanya untuk diagnosis. Laporan ke peta mati secara bawaan dan tidak memuat nama.
-- Model Azure Custom Vision tidak disertakan, dan daftar toko masih contoh.
+- Foto dikirim ke Groq untuk diagnosis, tanpa data lokasi. Laporan ke peta mati secara bawaan dan tidak memuat nama.
+- Akurasi diagnosis AI belum diuji pada foto lapangan di NTB, dan daftar toko masih contoh.
+- Paket gratis Groq membatasi jumlah permintaan per hari.
 
 Selengkapnya: [Backend](backend/README.md) · [Model data](docs/MODELS.md) ·
 [Layar](docs/SCREENS.md) · [Perubahan](CHANGELOG.md)
