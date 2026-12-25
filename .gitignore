@@ -51,3 +51,18 @@ app.*.map.json
 .env.production
 # Allow .env.example to be tracked
 !.env.example
+
+# Local analyzer output
+analysis_report.txt
+
+# Python backend
+backend/.venv/
+backend/venv/
+backend/data/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# App build configuration
+config/*.json
+!config/example.json
