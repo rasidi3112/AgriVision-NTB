@@ -4,9 +4,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/farm.dart';
+import '../../providers/app_provider.dart';
 import '../../services/local_storage_service.dart';
+import '../../widgets/common_widgets.dart';
 import '../../data/ntb_regions.dart';
 import '../scan/scan_screen.dart';
 import '../calendar/calendar_screen.dart';
@@ -24,55 +27,6 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
   List<Farm> _farms = [];
   bool _isLoading = true;
 
-  // Sample data - langsung muncul
-  final List<Farm> _sampleFarms = [
-    Farm(
-      id: 'farm_1',
-      userId: 'user_1',
-      name: 'Sawah Utama',
-      plantType: 'padi',
-      area: 2.5,
-      latitude: -8.7234,
-      longitude: 116.2847,
-      village: 'Batujai',
-      district: 'Praya Barat',
-      regency: 'Lombok Tengah',
-      plantingDate: DateTime.now().subtract(const Duration(days: 45)),
-      currentGrowthStage: 'Vegetatif',
-      status: FarmStatus.growing,
-    ),
-    Farm(
-      id: 'farm_2',
-      userId: 'user_1',
-      name: 'Kebun Jagung',
-      plantType: 'jagung',
-      area: 1.2,
-      latitude: -8.6123,
-      longitude: 116.4521,
-      village: 'Sukadana',
-      district: 'Terara',
-      regency: 'Lombok Timur',
-      plantingDate: DateTime.now().subtract(const Duration(days: 30)),
-      currentGrowthStage: 'Vegetatif Awal',
-      status: FarmStatus.growing,
-    ),
-    Farm(
-      id: 'farm_3',
-      userId: 'user_1',
-      name: 'Lahan Cabai',
-      plantType: 'cabai',
-      area: 0.8,
-      latitude: -8.5892,
-      longitude: 116.3127,
-      village: 'Mantang',
-      district: 'Batukliang',
-      regency: 'Lombok Tengah',
-      plantingDate: DateTime.now().subtract(const Duration(days: 60)),
-      currentGrowthStage: 'Generatif',
-      status: FarmStatus.flowering,
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -80,9 +34,10 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
   }
 
   Future<void> _loadFarms() async {
-    // Langsung pakai sample data
+    final rows = await _storageService.getFarms();
+    if (!mounted) return;
     setState(() {
-      _farms = List.from(_sampleFarms);
+      _farms = [for (final row in rows) Farm.fromDatabase(row)];
       _isLoading = false;
     });
   }
@@ -248,6 +203,15 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
               ),
             ),
           ),
+
+          if (_farms.isEmpty)
+            SliverToBoxAdapter(
+              child: EmptyStateWidget(
+                icon: Icons.landscape_outlined,
+                title: 'farm.empty_title'.tr(),
+                subtitle: 'farm.empty_subtitle'.tr(),
+              ),
+            ),
 
           // Farms List
           SliverPadding(
@@ -711,8 +675,12 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
     );
 
     String selectedPlantType = existingFarm?.plantType ?? 'padi';
-    String selectedKabupaten = existingFarm?.regency ?? 'Lombok Tengah';
-    String selectedKecamatan = existingFarm?.district ?? '';
+    final place = NTBRegions.resolve(
+      existingFarm?.regency ?? 'Lombok Tengah',
+      existingFarm?.district ?? '',
+    );
+    String selectedKabupaten = place.regency;
+    String selectedKecamatan = place.name;
     DateTime plantingDate = existingFarm?.plantingDate ?? DateTime.now();
     FarmStatus selectedStatus = existingFarm?.status ?? FarmStatus.preparation;
 
@@ -848,7 +816,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           ),
                           prefixIcon: const Icon(Icons.location_city),
                         ),
-                        items: NTBRegions.getKabupatenList()
+                        items: NTBRegions.regencies
                             .map(
                               (kab) => DropdownMenuItem(
                                 value: kab,
@@ -859,7 +827,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                         onChanged: (value) {
                           setModalState(() {
                             selectedKabupaten = value!;
-                            selectedKecamatan = NTBRegions.getKecamatanList(
+                            selectedKecamatan = NTBRegions.districtsOf(
                               value,
                             ).first;
                           });
@@ -869,11 +837,8 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
 
                       // Kecamatan
                       DropdownButtonFormField<String>(
-                        value: selectedKecamatan.isEmpty
-                            ? NTBRegions.getKecamatanList(
-                                selectedKabupaten,
-                              ).first
-                            : selectedKecamatan,
+                        key: ValueKey('district_$selectedKabupaten'),
+                        value: selectedKecamatan,
                         decoration: InputDecoration(
                           labelText: 'Kecamatan',
                           border: OutlineInputBorder(
@@ -881,7 +846,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           ),
                           prefixIcon: const Icon(Icons.location_on),
                         ),
-                        items: NTBRegions.getKecamatanList(selectedKabupaten)
+                        items: NTBRegions.districtsOf(selectedKabupaten)
                             .map(
                               (kec) => DropdownMenuItem(
                                 value: kec,
@@ -999,7 +964,10 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
 
                       final farm = Farm(
                         id: existingFarm?.id ?? const Uuid().v4(),
-                        userId: 'user_1',
+                        userId:
+                            existingFarm?.userId ??
+                            this.context.read<AppProvider>().currentUser?.id ??
+                            '',
                         name: nameController.text,
                         plantType: selectedPlantType,
                         area: double.tryParse(areaController.text) ?? 0,
