@@ -67,6 +67,17 @@ class NotificationService {
     debugPrint('NotificationService: Initialized successfully');
   }
 
+  /// A 31-bit id that stays the same after a restart. String.hashCode gives no
+  /// such promise, so reminders could not be cancelled reliably with it.
+  @visibleForTesting
+  static int notificationId(String scheduleId, [String kind = '']) {
+    var hash = 0x811c9dc5;
+    for (final unit in '$scheduleId|$kind'.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+    }
+    return hash & 0x7fffffff;
+  }
+
   void _onNotificationTapped(NotificationResponse response) {
     debugPrint(
       'NotificationService: Notification tapped - ${response.payload}',
@@ -214,7 +225,7 @@ class NotificationService {
       }
 
       await _notifications.zonedSchedule(
-        schedule.id.hashCode,
+        notificationId(schedule.id),
         title,
         body,
         tz.TZDateTime.from(exactScheduledTime, tz.local),
@@ -236,7 +247,7 @@ class NotificationService {
 
         if (minutesBefore.isAfter(DateTime.now())) {
           await _notifications.zonedSchedule(
-            (schedule.id + '_minutes').hashCode,
+            notificationId(schedule.id, 'minutes'),
             '⏰ ${schedule.reminderMinutesBefore} menit lagi!',
             '${schedule.typeEmoji} ${schedule.treatmentName} akan dimulai',
             tz.TZDateTime.from(minutesBefore, tz.local),
@@ -260,7 +271,7 @@ class NotificationService {
 
         if (reminderTime.isAfter(DateTime.now())) {
           await _notifications.zonedSchedule(
-            (schedule.id + '_days').hashCode,
+            notificationId(schedule.id, 'days'),
             '📅 Pengingat: ${schedule.treatmentName}',
             'Jadwal perawatan dalam ${schedule.reminderDaysBefore} hari lagi',
             tz.TZDateTime.from(reminderTime, tz.local),
@@ -318,7 +329,7 @@ class NotificationService {
     }
 
     await _notifications.show(
-      schedule.id.hashCode,
+      notificationId(schedule.id),
       title,
       body,
       details,
@@ -359,7 +370,7 @@ class NotificationService {
     );
 
     await _notifications.show(
-      (schedule.id + '_overdue').hashCode,
+      notificationId(schedule.id, 'overdue'),
       '⏰ Jadwal Terlewat!',
       '${schedule.typeEmoji} ${schedule.treatmentName} sudah melewati waktu yang dijadwalkan',
       details,
@@ -445,10 +456,10 @@ class NotificationService {
 
   /// Cancel treatment reminder
   Future<void> cancelTreatmentReminder(String scheduleId) async {
-    await _notifications.cancel(scheduleId.hashCode);
-    await _notifications.cancel((scheduleId + '_minutes').hashCode);
-    await _notifications.cancel((scheduleId + '_days').hashCode);
-    await _notifications.cancel((scheduleId + '_overdue').hashCode);
+    await _notifications.cancel(notificationId(scheduleId));
+    await _notifications.cancel(notificationId(scheduleId, 'minutes'));
+    await _notifications.cancel(notificationId(scheduleId, 'days'));
+    await _notifications.cancel(notificationId(scheduleId, 'overdue'));
     debugPrint(
       'NotificationService: Cancelled all notifications for $scheduleId',
     );
