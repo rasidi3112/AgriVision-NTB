@@ -1,5 +1,6 @@
 /// AgriVision NTB - Local Storage Service
 /// Service untuk offline mode dan penyimpanan lokal
+library;
 
 import 'dart:convert';
 import 'dart:io';

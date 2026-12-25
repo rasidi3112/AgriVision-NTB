@@ -41,12 +41,12 @@ class WeatherAlertCard extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: alert.level.color.withOpacity(0.3),
+              color: alert.level.color.withValues(alpha: 0.3),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: alert.level.color.withOpacity(0.1),
+                color: alert.level.color.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -62,7 +62,7 @@ class WeatherAlertCard extends StatelessWidget {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: alert.level.color.withOpacity(0.1),
+                  color: alert.level.color.withValues(alpha: 0.1),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(14),
                   ),
@@ -73,7 +73,7 @@ class WeatherAlertCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: alert.level.color.withOpacity(0.2),
+                        color: alert.level.color.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
@@ -166,10 +166,14 @@ class WeatherAlertCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryGreen.withOpacity(0.1),
+                              color: AppTheme.primaryGreen.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppTheme.primaryGreen.withOpacity(0.3),
+                                color: AppTheme.primaryGreen.withValues(
+                                  alpha: 0.3,
+                                ),
                               ),
                             ),
                             child: Row(
@@ -268,12 +272,12 @@ class WeatherAlertSummary extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [cardColor, cardColor.withOpacity(0.8)],
+            colors: [cardColor, cardColor.withValues(alpha: 0.8)],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: cardColor.withOpacity(0.3),
+              color: cardColor.withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -285,7 +289,7 @@ class WeatherAlertSummary extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(cardIcon, color: Colors.white, size: 28),
@@ -308,7 +312,7 @@ class WeatherAlertSummary extends StatelessWidget {
                   Text(
                     cardSubtitle,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 12,
                     ),
                   ),
@@ -327,7 +331,7 @@ class WeatherAlertSummary extends StatelessWidget {
             const SizedBox(width: 8),
             Icon(
               Icons.arrow_forward_ios,
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               size: 18,
             ),
           ],
@@ -475,7 +479,7 @@ class WeatherAlertsSheet extends StatelessWidget {
                         Icon(
                           Icons.check_circle_outline,
                           size: 64,
-                          color: AppTheme.successGreen.withOpacity(0.5),
+                          color: AppTheme.successGreen.withValues(alpha: 0.5),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -522,9 +526,9 @@ class WeatherAlertsSheet extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -580,9 +584,9 @@ class WeatherAlertBanner extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: alert.level.color.withOpacity(0.1),
+          color: alert.level.color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: alert.level.color.withOpacity(0.3)),
+          border: Border.all(color: alert.level.color.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
@@ -659,7 +663,10 @@ class _DiseasePreventionSheet extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [alert.level.color, alert.level.color.withOpacity(0.8)],
+                colors: [
+                  alert.level.color,
+                  alert.level.color.withValues(alpha: 0.8),
+                ],
               ),
               borderRadius: BorderRadius.circular(16),
             ),
@@ -668,7 +675,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -696,7 +703,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
                       Text(
                         alert.message,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12,
                         ),
                         maxLines: 2,
@@ -731,10 +738,14 @@ class _DiseasePreventionSheet extends StatelessWidget {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryGreen.withOpacity(0.1),
+                              color: AppTheme.primaryGreen.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppTheme.primaryGreen.withOpacity(0.3),
+                                color: AppTheme.primaryGreen.withValues(
+                                  alpha: 0.3,
+                                ),
                               ),
                             ),
                             child: Text(

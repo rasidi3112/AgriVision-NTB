@@ -92,7 +92,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
               padding: const EdgeInsets.all(8.0),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: IconButton(
@@ -988,11 +988,12 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                             : notesController.text,
                       );
 
+                      final messenger = ScaffoldMessenger.of(context);
                       Navigator.pop(modalContext);
                       await _saveFarm(farm);
 
                       if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        messenger.showSnackBar(
                           SnackBar(
                             content: Text(
                               isEditing
@@ -1038,10 +1039,11 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
           ),
           TextButton(
             onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(dialogContext);
               await _deleteFarm(farm.id);
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(
                     content: Text('Lahan berhasil dihapus'),
                     backgroundColor: Colors.red,

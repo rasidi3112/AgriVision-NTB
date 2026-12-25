@@ -88,7 +88,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.arrow_back, color: Colors.white),
@@ -103,7 +103,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                     end: Alignment.bottomRight,
                     colors: [
                       _getCategoryColor(),
-                      _getCategoryColor().withOpacity(0.8),
+                      _getCategoryColor().withValues(alpha: 0.8),
                     ],
                   ),
                 ),
@@ -137,7 +137,9 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                     _localizedLocalName ?? plant.localName,
                                     style: TextStyle(
                                       fontSize: 16,
-                                      color: Colors.white.withOpacity(0.9),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -145,7 +147,9 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                     plant.scientificName,
                                     style: TextStyle(
                                       fontSize: 13,
-                                      color: Colors.white.withOpacity(0.8),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontStyle: FontStyle.italic,
                                     ),
                                   ),
@@ -172,7 +176,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 10,
                   ),
                 ],
@@ -401,7 +405,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: _getCategoryColor().withOpacity(0.1),
+                            color: _getCategoryColor().withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(
@@ -465,7 +469,10 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+          ),
         ],
       ),
       child: Column(
@@ -600,7 +607,7 @@ class _GrowthStageItem extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(color: color, width: 2),
                 ),
@@ -620,7 +627,7 @@ class _GrowthStageItem extends StatelessWidget {
                   child: Container(
                     width: 2,
                     margin: const EdgeInsets.symmetric(vertical: 4),
-                    color: color.withOpacity(0.3),
+                    color: color.withValues(alpha: 0.3),
                   ),
                 ),
             ],
@@ -655,7 +662,7 @@ class _GrowthStageItem extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(

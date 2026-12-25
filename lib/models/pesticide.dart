@@ -1,5 +1,6 @@
 /// AgriVision NTB - Pesticide Model
 /// Database pestisida/obat yang tersedia di toko pertanian NTB
+library;
 
 class Pesticide {
   final String id;

@@ -3,7 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:io';
@@ -84,26 +83,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             ),
                             const SizedBox(height: 16),
                             // Stats row
-                            Row(
-                              children: [
-                                _buildStatBubble(
-                                  '${provider.scanResults.length}',
-                                  'history.filter_all'.tr(),
-                                  Icons.document_scanner,
-                                ),
-                                const SizedBox(width: 12),
-                                _buildStatBubble(
-                                  '${provider.scanResults.where((r) => r.isDiseased).length}',
-                                  'home.diseased'.tr(),
-                                  Icons.bug_report,
-                                ),
-                                const SizedBox(width: 12),
-                                _buildStatBubble(
-                                  '${provider.scanResults.where((r) => r.isPending).length}',
-                                  'status.pending'.tr(),
-                                  Icons.cloud_upload,
-                                ),
-                              ],
+                            FittedBox(
+                              child: Row(
+                                children: [
+                                  _buildStatBubble(
+                                    '${provider.scanResults.length}',
+                                    'history.filter_all'.tr(),
+                                    Icons.document_scanner,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  _buildStatBubble(
+                                    '${provider.scanResults.where((r) => r.isDiseased).length}',
+                                    'home.diseased'.tr(),
+                                    Icons.bug_report,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  _buildStatBubble(
+                                    '${provider.scanResults.where((r) => r.isPending).length}',
+                                    'status.pending'.tr(),
+                                    Icons.hourglass_top,
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

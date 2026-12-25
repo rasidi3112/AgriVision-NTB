@@ -1,6 +1,8 @@
 /// AgriVision NTB - Location Service
 /// Service untuk GPS dan lokasi
+library;
 
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -37,7 +39,7 @@ class LocationService {
         desiredAccuracy: LocationAccuracy.high,
       );
     } catch (e) {
-      print('Error getting location: $e');
+      debugPrint('Error getting location: $e');
       return null;
     }
   }
@@ -57,24 +59,8 @@ class LocationService {
       }
       return null;
     } catch (e) {
-      print('Error getting address: $e');
+      debugPrint('Error getting address: $e');
       return null;
     }
-  }
-
-  /// Check if location is within NTB bounds
-  bool isWithinNTB(double lat, double lng) {
-    // NTB approximate bounds
-    const minLat = -9.0;
-    const maxLat = -8.0;
-    const minLng = 115.5;
-    const maxLng = 119.5;
-
-    return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
-  }
-
-  /// Get distance between two points in kilometers
-  double getDistanceKm(double lat1, double lng1, double lat2, double lng2) {
-    return Geolocator.distanceBetween(lat1, lng1, lat2, lng2) / 1000;
   }
 }

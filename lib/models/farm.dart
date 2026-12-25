@@ -1,5 +1,6 @@
 /// AgriVision NTB - Farm Model
 /// Model untuk lahan pertanian petani
+library;
 
 class Farm {
   final String id;

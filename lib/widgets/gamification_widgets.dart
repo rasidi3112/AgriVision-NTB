@@ -1,5 +1,6 @@
 /// AgriVision NTB - Gamification Widgets
 /// Widget untuk menampilkan badge, level, dan XP
+library;
 
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_animate/flutter_animate.dart';
@@ -23,12 +24,12 @@ class LevelProgressCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [data.level.color, data.level.color.withOpacity(0.7)],
+            colors: [data.level.color, data.level.color.withValues(alpha: 0.7)],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: data.level.color.withOpacity(0.3),
+              color: data.level.color.withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -43,7 +44,7 @@ class LevelProgressCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
@@ -67,7 +68,7 @@ class LevelProgressCard extends StatelessWidget {
                       Text(
                         '${data.totalXP} XP',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 14,
                         ),
                       ),
@@ -77,7 +78,7 @@ class LevelProgressCard extends StatelessWidget {
                 // Arrow to see more
                 Icon(
                   Icons.arrow_forward_ios,
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha: 0.7),
                   size: 20,
                 ),
               ],
@@ -94,7 +95,7 @@ class LevelProgressCard extends StatelessWidget {
                     Text(
                       'Progress ke level berikutnya',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 12,
                       ),
                     ),
@@ -102,7 +103,7 @@ class LevelProgressCard extends StatelessWidget {
                       Text(
                         '${data.xpToNextLevel} XP lagi',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -111,7 +112,7 @@ class LevelProgressCard extends StatelessWidget {
                       Text(
                         'Level Maksimal! 👑',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -124,7 +125,7 @@ class LevelProgressCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: data.progressToNextLevel,
                     minHeight: 10,
-                    backgroundColor: Colors.white.withOpacity(0.3),
+                    backgroundColor: Colors.white.withValues(alpha: 0.3),
                     valueColor: const AlwaysStoppedAnimation<Color>(
                       Colors.white,
                     ),
@@ -159,7 +160,7 @@ class BadgeGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.72,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),
@@ -191,12 +192,12 @@ class BadgeItem extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: badge.isUnlocked
-                  ? badge.color.withOpacity(0.15)
+                  ? badge.color.withValues(alpha: 0.15)
                   : Colors.grey.shade200,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: badge.isUnlocked
-                    ? badge.color.withOpacity(0.5)
+                    ? badge.color.withValues(alpha: 0.5)
                     : Colors.grey.shade300,
                 width: 2,
               ),
@@ -248,7 +249,7 @@ class BadgeDetailDialog extends StatelessWidget {
               height: 100,
               decoration: BoxDecoration(
                 color: badge.isUnlocked
-                    ? badge.color.withOpacity(0.15)
+                    ? badge.color.withValues(alpha: 0.15)
                     : Colors.grey.shade200,
                 shape: BoxShape.circle,
                 border: Border.all(
@@ -286,7 +287,7 @@ class BadgeDetailDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: badge.color.withOpacity(0.1),
+                color: badge.color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -438,7 +439,7 @@ class BadgeUnlockedPopup extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: badge.color.withOpacity(0.15),
+                color: badge.color.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 border: Border.all(color: badge.color, width: 3),
               ),
@@ -470,7 +471,7 @@ class BadgeUnlockedPopup extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.amber.withOpacity(0.1),
+                color: Colors.amber.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -544,7 +545,7 @@ class LevelUpPopup extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [newLevel.color, newLevel.color.withOpacity(0.8)],
+            colors: [newLevel.color, newLevel.color.withValues(alpha: 0.8)],
           ),
           borderRadius: BorderRadius.circular(24),
         ),
@@ -572,7 +573,7 @@ class LevelUpPopup extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: Text(newLevel.emoji, style: const TextStyle(fontSize: 56)),
@@ -598,7 +599,7 @@ class LevelUpPopup extends StatelessWidget {
               'Selamat! Kamu terus berkembang!',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
               ),
               textAlign: TextAlign.center,
             ),

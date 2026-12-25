@@ -1,5 +1,6 @@
 /// AgriVision NTB - Onboarding Screen
 /// Layar onboarding untuk pengguna baru
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';

@@ -53,7 +53,7 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
             leading: Container(
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: IconButton(
@@ -83,7 +83,7 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(
@@ -259,7 +259,7 @@ class _PredictionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: _getRiskColor().withOpacity(0.2),
+            color: _getRiskColor().withValues(alpha: 0.2),
             blurRadius: 15,
             offset: const Offset(0, 4),
           ),
@@ -271,7 +271,7 @@ class _PredictionCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: _getRiskColor().withOpacity(0.1),
+              color: _getRiskColor().withValues(alpha: 0.1),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(20),
               ),
@@ -282,7 +282,7 @@ class _PredictionCard extends StatelessWidget {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: _getRiskColor().withOpacity(0.2),
+                    color: _getRiskColor().withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(
@@ -366,7 +366,7 @@ class _PredictionCard extends StatelessWidget {
 
                 // Contributing Factors
                 Text(
-                  'prediction.contributing_factors'.tr() + ':',
+                  '${'prediction.contributing_factors'.tr()}:',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -548,9 +548,12 @@ class _AlertCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _getSeverityColor().withOpacity(0.3)),
+        border: Border.all(color: _getSeverityColor().withValues(alpha: 0.3)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+          ),
         ],
       ),
       child: Column(
@@ -560,7 +563,7 @@ class _AlertCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: _getSeverityColor().withOpacity(0.1),
+              color: _getSeverityColor().withValues(alpha: 0.1),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(15),
               ),
@@ -681,10 +684,12 @@ class _AlertCard extends StatelessWidget {
 
   String _formatTime(DateTime time) {
     final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 60)
+    if (diff.inMinutes < 60) {
       return '${diff.inMinutes} ${'prediction.minutes_ago'.tr()}';
-    if (diff.inHours < 24)
+    }
+    if (diff.inHours < 24) {
       return '${diff.inHours} ${'prediction.hours_ago'.tr()}';
+    }
     return '${diff.inDays} ${'prediction.days_ago'.tr()}';
   }
 }

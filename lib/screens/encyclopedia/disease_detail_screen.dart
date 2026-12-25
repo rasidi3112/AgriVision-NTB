@@ -96,7 +96,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.arrow_back, color: Colors.white),
@@ -111,7 +111,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                     end: Alignment.bottomCenter,
                     colors: [
                       _getSeverityColor(),
-                      _getSeverityColor().withOpacity(0.85),
+                      _getSeverityColor().withValues(alpha: 0.85),
                     ],
                   ),
                 ),
@@ -125,7 +125,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Icon(
@@ -154,7 +154,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                           disease.name,
                           style: TextStyle(
                             fontSize: 14,
-                            color: Colors.white.withOpacity(0.9),
+                            color: Colors.white.withValues(alpha: 0.9),
                             fontStyle: FontStyle.italic,
                           ),
                           maxLines: 1,
@@ -255,10 +255,12 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryGreen.withOpacity(0.1),
+                            color: AppTheme.primaryGreen.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: AppTheme.primaryGreen.withOpacity(0.3),
+                              color: AppTheme.primaryGreen.withValues(
+                                alpha: 0.3,
+                              ),
                             ),
                           ),
                           child: Row(
@@ -340,7 +342,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, -4),
             ),
@@ -381,7 +383,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -463,11 +465,13 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
 
   IconData _getDiseaseIcon() {
     final name = disease.name.toLowerCase();
-    if (name.contains('blast') || name.contains('blight'))
+    if (name.contains('blast') || name.contains('blight')) {
       return Icons.local_fire_department;
+    }
     if (name.contains('rust')) return Icons.blur_on;
-    if (name.contains('virus') || name.contains('mosaic'))
+    if (name.contains('virus') || name.contains('mosaic')) {
       return Icons.coronavirus;
+    }
     if (name.contains('wilt')) return Icons.trending_down;
     if (name.contains('rot')) return Icons.warning_amber;
     if (name.contains('mildew')) return Icons.cloud;
@@ -504,7 +508,7 @@ class _PesticideCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: _getTypeColor().withOpacity(0.1),
+                    color: _getTypeColor().withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
@@ -543,7 +547,7 @@ class _PesticideCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _getTypeColor().withOpacity(0.1),
+                        color: _getTypeColor().withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(

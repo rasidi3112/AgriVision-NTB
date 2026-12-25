@@ -5,6 +5,7 @@
 /// - Scan result report with disease details
 /// - Treatment recommendations
 /// - Professional formatting with AgriVision branding
+library;
 
 import 'dart:io';
 import 'package:flutter/foundation.dart';

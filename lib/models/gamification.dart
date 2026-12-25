@@ -1,5 +1,6 @@
 /// AgriVision NTB - Gamification Model
 /// Model untuk sistem badge, level, dan achievement petani
+library;
 
 import 'package:flutter/material.dart';
 

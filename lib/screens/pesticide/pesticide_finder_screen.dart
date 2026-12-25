@@ -190,7 +190,9 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                       onSelected: (s) =>
                           setState(() => _selectedType = filter['id']),
                       backgroundColor: Colors.white,
-                      selectedColor: const Color(0xFF5C6BC0).withOpacity(0.15),
+                      selectedColor: const Color(
+                        0xFF5C6BC0,
+                      ).withValues(alpha: 0.15),
                       labelStyle: TextStyle(
                         color: isSelected
                             ? const Color(0xFF5C6BC0)
@@ -460,7 +462,7 @@ class _PesticideCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.04),
+                color: Colors.black.withValues(alpha: 0.04),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
               ),
@@ -483,7 +485,7 @@ class _PesticideCard extends StatelessWidget {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: _getTypeColor().withOpacity(0.12),
+                            color: _getTypeColor().withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Center(
@@ -517,8 +519,8 @@ class _PesticideCard extends StatelessWidget {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: _getCategoryColor().withOpacity(
-                                        0.1,
+                                      color: _getCategoryColor().withValues(
+                                        alpha: 0.1,
                                       ),
                                       borderRadius: BorderRadius.circular(6),
                                     ),

@@ -1,5 +1,6 @@
 /// AgriVision NTB - Agro Shop Model
 /// Database toko pertanian dan saprotan di NTB
+library;
 
 class AgroShop {
   final String id;

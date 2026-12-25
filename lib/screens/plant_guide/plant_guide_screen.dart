@@ -65,7 +65,7 @@ class _PlantGuideScreenState extends State<PlantGuideScreen>
             leading: Container(
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: IconButton(
@@ -93,7 +93,7 @@ class _PlantGuideScreenState extends State<PlantGuideScreen>
                       child: Icon(
                         Icons.eco,
                         size: 140,
-                        color: Colors.white.withOpacity(0.15),
+                        color: Colors.white.withValues(alpha: 0.15),
                       ),
                     ),
                     // Content
@@ -109,7 +109,7 @@ class _PlantGuideScreenState extends State<PlantGuideScreen>
                                 Icon(
                                   Icons
                                       .local_florist_rounded, // Ganti icon biar beda
-                                  color: Colors.white.withOpacity(0.95),
+                                  color: Colors.white.withValues(alpha: 0.95),
                                   size: 28,
                                 ),
                                 const SizedBox(width: 12),
@@ -133,7 +133,7 @@ class _PlantGuideScreenState extends State<PlantGuideScreen>
                               ),
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.white.withOpacity(0.85),
+                                color: Colors.white.withValues(alpha: 0.85),
                                 height: 1.4,
                               ),
                             ),
@@ -252,7 +252,7 @@ class _PlantCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withValues(alpha: 0.06),
                 blurRadius: 15,
                 offset: const Offset(0, 4),
               ),
@@ -273,7 +273,7 @@ class _PlantCard extends StatelessWidget {
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: _getCategoryColor().withOpacity(0.12),
+                        color: _getCategoryColor().withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Center(
@@ -308,7 +308,7 @@ class _PlantCard extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: _getCategoryColor().withOpacity(0.1),
+                        color: _getCategoryColor().withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(

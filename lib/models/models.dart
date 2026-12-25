@@ -1,5 +1,6 @@
 /// AgriVision NTB - Models Export
 /// File untuk export semua model dalam satu import
+library;
 
 // Core Models
 export 'user.dart';

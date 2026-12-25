@@ -76,7 +76,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
             leading: Container(
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: IconButton(
@@ -94,7 +94,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                     end: Alignment.bottomCenter,
                     colors: [
                       _getWeatherColor(),
-                      _getWeatherColor().withOpacity(0.8),
+                      _getWeatherColor().withValues(alpha: 0.8),
                     ],
                   ),
                 ),
@@ -108,7 +108,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                           children: [
                             Icon(
                               Icons.location_on,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               size: 18,
                             ),
                             const SizedBox(width: 6),
@@ -132,7 +132,9 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                       Text(
                                         'Kec. ${report.district.name}',
                                         style: TextStyle(
-                                          color: Colors.white.withOpacity(0.8),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.8,
+                                          ),
                                           fontSize: 12,
                                         ),
                                       ),
@@ -154,7 +156,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Row(
@@ -203,7 +205,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                   _currentWeather.conditionText,
                                   style: TextStyle(
                                     fontSize: 18,
-                                    color: Colors.white.withOpacity(0.9),
+                                    color: Colors.white.withValues(alpha: 0.9),
                                   ),
                                 ),
                               ],
@@ -215,7 +217,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
+                            color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Row(
@@ -257,7 +259,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
+                    color: Colors.black.withValues(alpha: 0.06),
                     blurRadius: 15,
                     offset: const Offset(0, 4),
                   ),
@@ -527,13 +529,13 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppTheme.primaryGreen.withOpacity(0.1),
-                    AppTheme.primaryGreen.withOpacity(0.05),
+                    AppTheme.primaryGreen.withValues(alpha: 0.1),
+                    AppTheme.primaryGreen.withValues(alpha: 0.05),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: AppTheme.primaryGreen.withOpacity(0.2),
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.2),
                 ),
               ),
               child: Column(
@@ -638,7 +640,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                             borderRadius: BorderRadius.circular(14),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.03),
+                                color: Colors.black.withValues(alpha: 0.03),
                                 blurRadius: 8,
                               ),
                             ],
@@ -649,7 +651,9 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryGreen.withOpacity(0.1),
+                                  color: AppTheme.primaryGreen.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Center(
@@ -810,7 +814,10 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
         ),
         Text(
           label,
-          style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 10),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.8),
+            fontSize: 10,
+          ),
         ),
       ],
     );
@@ -963,7 +970,10 @@ class _ForecastCard extends StatelessWidget {
           color: isToday ? AppTheme.primaryGreen : Colors.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 8,
+            ),
           ],
         ),
         child: Column(
@@ -1028,7 +1038,7 @@ class _ForecastCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: color, size: 24),

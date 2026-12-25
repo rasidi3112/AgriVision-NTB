@@ -697,9 +697,11 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
             children: [
               Icon(icon, size: 18, color: color),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                ),
               ),
             ],
           ),

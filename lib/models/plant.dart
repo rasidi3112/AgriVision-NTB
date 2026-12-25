@@ -1,5 +1,6 @@
 /// AgriVision NTB - Plant Model
 /// Model untuk tanaman pertanian di NTB
+library;
 
 class Plant {
   final String id;
@@ -44,7 +45,7 @@ class Plant {
       scientificName: json['scientific_name'] ?? '',
       description: json['description'] ?? '',
       category: json['category'] ?? '',
-      iconEmoji: json['icon_emoji'] ?? '��',
+      iconEmoji: json['icon_emoji'] ?? '🌱',
       imagePath: json['image_path'] ?? '',
       growthDurationDays: json['growth_duration_days'] ?? 0,
       growthStages:
@@ -420,7 +421,7 @@ class Plant {
     scientificName: 'Citrullus lanatus',
     description: 'Buah populer di lahan kering NTB saat musim kemarau.',
     category: 'hortikultura',
-    iconEmoji: '��',
+    iconEmoji: '🍉',
     growthDurationDays: 75,
     growthStages: [
       GrowthStage(

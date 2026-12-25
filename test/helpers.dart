@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:agrivision_ntb/models/disease.dart';
 import 'package:agrivision_ntb/models/scan_result.dart';
@@ -85,4 +85,18 @@ void ignoreNotifications() {
         const MethodChannel('dexterous.com/flutter/local_notifications'),
         (call) async => call.method == 'initialize' ? true : null,
       );
+}
+
+/// Loads Roboto from the Flutter SDK. The default test font draws every letter
+/// as a wide square, which makes real layouts overflow.
+Future<void> loadRoboto() async {
+  final folder =
+      '${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    final bytes = await File('$folder/Roboto-$weight.ttf').readAsBytes();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
 }

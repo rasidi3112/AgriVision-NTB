@@ -18,8 +18,8 @@ class VoiceOutputService {
   bool _isEnabled = false;
   bool _isSpeaking = false;
   double _speechRate = 0.4; // Slower for elderly (0.0 - 1.0)
-  double _pitch = 1.0;
-  double _volume = 1.0;
+  final double _pitch = 1.0;
+  final double _volume = 1.0;
   String _currentLanguage = 'id-ID';
 
   // Getters

@@ -2,7 +2,6 @@
 // Menggabungkan klasifikasi dari server dengan pengukuran keparahan di HP.
 
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
