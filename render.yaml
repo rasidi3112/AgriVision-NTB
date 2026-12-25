@@ -1,0 +1,12 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: agrivision-ntb
+    runtime: docker
+    region: singapore
+    plan: free
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false # Render asks for the value; it is never stored in Git
