@@ -11,7 +11,6 @@
 -keepnames class * extends java.lang.Enum
 
 # Keep specific plugins
--keep class com.baseflow.permissionhandler.** { *; }
 -keep class com.baseflow.geolocator.** { *; }
 -keep class io.flutter.plugins.camera.** { *; }
 -keep class io.flutter.plugins.imagepicker.** { *; }
