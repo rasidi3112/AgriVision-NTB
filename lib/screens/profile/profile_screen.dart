@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_config.dart';
 import '../../config/app_theme.dart';
+import '../../data/ntb_regions.dart';
 import '../../models/user.dart';
 import '../../models/gamification.dart';
 import '../../providers/app_provider.dart';
@@ -412,6 +413,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           activeColor: AppTheme.primaryGreen,
                         ),
                       ),
+                      _buildSettingsTile(
+                        icon: Icons.volunteer_activism,
+                        title: 'profile.share_reports'.tr(),
+                        subtitle: 'profile.share_reports_desc'.tr(),
+                        onTap: () =>
+                            provider.setShareReports(!provider.shareReports),
+                        trailing: Switch(
+                          value: provider.shareReports,
+                          onChanged: provider.setShareReports,
+                          activeColor: AppTheme.primaryGreen,
+                        ),
+                      ),
                       _buildLanguageSwitcher(context),
 
                       _buildSettingsTile(
@@ -656,8 +669,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final nameController = TextEditingController(text: user.name);
     final phoneController = TextEditingController(text: user.phone);
     final villageController = TextEditingController(text: user.village);
-    String selectedRegency = user.regency;
-    String selectedDistrict = user.district;
+    final home = NTBRegions.resolve(user.regency, user.district);
+    String selectedRegency = home.regency;
+    String selectedDistrict = home.name;
 
     showModalBottomSheet(
       context: context,
@@ -720,9 +734,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 16),
 
                 DropdownButtonFormField<String>(
-                  value: NTBRegions.regencies.contains(selectedRegency)
-                      ? selectedRegency
-                      : NTBRegions.regencies.first,
+                  value: selectedRegency,
                   decoration: InputDecoration(
                     labelText: 'profile.regency'.tr(),
                     prefixIcon: const Icon(Icons.location_city),
@@ -736,41 +748,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onChanged: (value) {
                     setSheetState(() {
                       selectedRegency = value!;
-                      final districts = NTBRegions.districts[selectedRegency];
-                      if (districts != null && districts.isNotEmpty) {
-                        selectedDistrict = districts.first;
-                      }
+                      selectedDistrict = NTBRegions.districtsOf(value).first;
                     });
                   },
                 ),
                 const SizedBox(height: 16),
 
-                if (NTBRegions.districts[selectedRegency] != null)
-                  DropdownButtonFormField<String>(
-                    value:
-                        NTBRegions.districts[selectedRegency]!.contains(
-                          selectedDistrict,
-                        )
-                        ? selectedDistrict
-                        : NTBRegions.districts[selectedRegency]!.first,
-                    decoration: InputDecoration(
-                      labelText: 'profile.district'.tr(),
-                      prefixIcon: const Icon(Icons.map),
-                    ),
-                    items: NTBRegions.districts[selectedRegency]!.map((
-                      district,
-                    ) {
-                      return DropdownMenuItem(
-                        value: district,
-                        child: Text(district),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setSheetState(() {
-                        selectedDistrict = value!;
-                      });
-                    },
+                DropdownButtonFormField<String>(
+                  key: ValueKey('district_$selectedRegency'),
+                  value: selectedDistrict,
+                  decoration: InputDecoration(
+                    labelText: 'profile.district'.tr(),
+                    prefixIcon: const Icon(Icons.map),
                   ),
+                  items: NTBRegions.districtsOf(selectedRegency).map((
+                    district,
+                  ) {
+                    return DropdownMenuItem(
+                      value: district,
+                      child: Text(district),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setSheetState(() {
+                      selectedDistrict = value!;
+                    });
+                  },
+                ),
                 const SizedBox(height: 16),
 
                 TextField(
