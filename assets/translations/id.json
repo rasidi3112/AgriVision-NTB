@@ -276,10 +276,10 @@
     },
     "about": {
         "title": "Tentang",
-        "version": "Versi 1.0.0",
+        "version": "Versi {version}",
         "description": "Aplikasi deteksi penyakit tanaman berbasis AI untuk membantu petani Nusa Tenggara Barat.",
-        "developed_for": "Dikembangkan untuk IMAGE CUP MICROSOFT 2025",
-        "powered_by": "Powered by Microsoft Azure AI"
+        "developed_for": "Dikembangkan untuk petani Nusa Tenggara Barat",
+        "powered_by": "Didukung layanan Azure AI"
     },
     "language": {
         "title": "Pilih Bahasa",

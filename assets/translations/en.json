@@ -276,10 +276,10 @@
     },
     "about": {
         "title": "About",
-        "version": "Version 1.0.0",
+        "version": "Version {version}",
         "description": "AI-based plant disease detection app to help farmers in West Nusa Tenggara.",
-        "developed_for": "Developed for IMAGE CUP MICROSOFT 2025",
-        "powered_by": "Powered by Microsoft Azure AI"
+        "developed_for": "Built for the farmers of West Nusa Tenggara",
+        "powered_by": "Powered by Azure AI services"
     },
     "language": {
         "title": "Select Language",

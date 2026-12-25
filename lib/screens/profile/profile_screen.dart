@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../config/app_config.dart';
 import '../../config/app_theme.dart';
 import '../../models/user.dart';
 import '../../models/gamification.dart';
@@ -437,7 +438,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _buildSettingsTile(
                         icon: Icons.info_outline,
                         title: 'profile.about'.tr(),
-                        subtitle: 'about.version'.tr(),
+                        subtitle: 'about.version'.tr(
+                          namedArgs: {'version': AppConfig.appVersion},
+                        ),
                         onTap: () => _showAboutDialog(context),
                       ),
 
@@ -875,7 +878,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('about.version'.tr()),
+            Text('about.version'.tr(
+                          namedArgs: {'version': AppConfig.appVersion},
+                        )),
             const SizedBox(height: 16),
             Text('about.description'.tr()),
             const SizedBox(height: 16),

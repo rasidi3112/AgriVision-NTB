@@ -276,10 +276,10 @@
     },
     "about": {
         "title": "Tentang",
-        "version": "Versi 1.0.0",
+        "version": "Versi {version}",
         "description": "Aplikasi deteksi penyakit taneman berbasis AI isik tulung petani NTB.",
-        "developed_for": "Tehuat isik IMAGE CUP MICROSOFT 2025",
-        "powered_by": "Powered by Microsoft Azure AI"
+        "developed_for": "Tehuat isik petani NTB",
+        "powered_by": "Didukung layanan Azure AI"
     },
     "language": {
         "title": "Pilik jari bahase",
