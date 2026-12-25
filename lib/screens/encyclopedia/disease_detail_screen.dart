@@ -8,6 +8,7 @@ import '../../config/app_theme.dart';
 import '../../models/disease.dart';
 import '../../models/pesticide.dart';
 import '../../services/content_service.dart';
+import '../../services/gamification_service.dart';
 import '../pesticide/pesticide_detail_screen.dart';
 
 class DiseaseDetailScreen extends StatefulWidget {
@@ -29,8 +30,8 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Don't call _loadLocalizedContent here - context is not ready yet
-    // It will be called in didChangeDependencies()
+    // The localized content needs the context, so didChangeDependencies loads it.
+    GamificationService().recordLearning();
   }
 
   Future<void> _loadLocalizedContent() async {

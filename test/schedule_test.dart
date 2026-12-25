@@ -2,6 +2,7 @@ import 'package:agrivision_ntb/models/treatment_schedule.dart';
 import 'package:agrivision_ntb/providers/app_provider.dart';
 import 'package:agrivision_ntb/services/notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
 
@@ -20,7 +21,10 @@ TreatmentSchedule schedule(DateTime date, RecurrenceType recurrence) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   useTestDatabase();
-  setUp(ignoreNotifications);
+  setUp(() {
+    ignoreNotifications();
+    SharedPreferences.setMockInitialValues({});
+  });
 
   test('monthly schedules stay inside the month', () {
     DateTime? next(DateTime date) =>

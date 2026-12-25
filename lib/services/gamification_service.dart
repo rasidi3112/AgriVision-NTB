@@ -1,7 +1,9 @@
-/// AgriVision NTB - Gamification Service
-/// Service untuk mengelola badge, level, dan XP petani
+// AgriVision NTB - Gamification Service
+// Service untuk mengelola badge, level, dan XP petani
 
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/gamification.dart';
 
@@ -19,9 +21,22 @@ class GamificationService {
 
   GamificationData get data => _data;
 
+  Future<void>? _loading;
+
+  /// Loads the saved progress once. Every change waits for it: saving before
+  /// loading would replace the farmer's progress with an empty one.
+  Future<void> _ensureLoaded() => _loading ??= _loadData();
+
+  /// Whole calendar days between two moments.
+  static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
   /// Initialize service dan load data
   Future<void> initialize() async {
-    await _loadData();
+    await _ensureLoaded();
     // Award welcome badge jika belum pernah
     if (!_data.unlockedBadgeIds.contains('registered')) {
       await awardBadge('registered');
@@ -38,7 +53,7 @@ class GamificationService {
         _data = GamificationData.fromJson(json);
       }
     } catch (e) {
-      print('GamificationService: Error loading data - $e');
+      debugPrint('GamificationService: Error loading data - $e');
     }
   }
 
@@ -48,12 +63,13 @@ class GamificationService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_dataKey, jsonEncode(_data.toJson()));
     } catch (e) {
-      print('GamificationService: Error saving data - $e');
+      debugPrint('GamificationService: Error saving data - $e');
     }
   }
 
   /// Tambah XP dan cek level up
   Future<bool> addXP(int amount) async {
+    await _ensureLoaded();
     final oldLevel = _data.level;
     final newXP = _data.totalXP + amount;
 
@@ -88,6 +104,7 @@ class GamificationService {
 
   /// Award badge ke user
   Future<bool> awardBadge(String badgeId) async {
+    await _ensureLoaded();
     if (_data.unlockedBadgeIds.contains(badgeId)) {
       return false; // Already unlocked
     }
@@ -119,6 +136,7 @@ class GamificationService {
 
   /// Record scan activity dan cek badges
   Future<List<Badge>> recordScan() async {
+    await _ensureLoaded();
     final newBadges = <Badge>[];
     final now = DateTime.now();
 
@@ -128,7 +146,7 @@ class GamificationService {
     // Update streak
     int newStreak = _data.scanStreak;
     if (_data.lastScanDate != null) {
-      final daysSinceLastScan = now.difference(_data.lastScanDate!).inDays;
+      final daysSinceLastScan = _daysBetween(_data.lastScanDate!, now);
       if (daysSinceLastScan == 1) {
         newStreak += 1;
       } else if (daysSinceLastScan > 1) {
@@ -183,6 +201,7 @@ class GamificationService {
 
   /// Record learning activity (membaca detail penyakit)
   Future<List<Badge>> recordLearning() async {
+    await _ensureLoaded();
     final newBadges = <Badge>[];
 
     final newLearnCount = _data.totalDiseasesLearned + 1;
@@ -217,6 +236,7 @@ class GamificationService {
 
   /// Record schedule creation
   Future<List<Badge>> recordScheduleCreated() async {
+    await _ensureLoaded();
     final newBadges = <Badge>[];
 
     _data = _data.copyWith(lastActiveDate: DateTime.now());
@@ -232,6 +252,7 @@ class GamificationService {
 
   /// Record schedule completion
   Future<List<Badge>> recordScheduleCompleted() async {
+    await _ensureLoaded();
     final newBadges = <Badge>[];
 
     final newCompleteCount = _data.totalSchedulesCompleted + 1;
@@ -258,6 +279,7 @@ class GamificationService {
 
   /// Record share activity
   Future<List<Badge>> recordShare() async {
+    await _ensureLoaded();
     final newBadges = <Badge>[];
 
     final newShareCount = _data.totalReportsShared + 1;
@@ -317,8 +339,9 @@ class GamificationService {
     }).toList();
   }
 
-  /// Reset all gamification data (for testing)
+  /// Removes all progress, at logout.
   Future<void> resetData() async {
+    await _ensureLoaded();
     _data = const GamificationData();
     await _saveData();
   }

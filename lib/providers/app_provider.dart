@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../models/scan_result.dart';
 import '../models/treatment_schedule.dart';
 import '../models/user.dart';
+import '../services/gamification_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/notification_service.dart';
 import '../services/sync_service.dart';
@@ -25,6 +26,7 @@ class AppProvider extends ChangeNotifier {
   final LocalStorageService _localStorage;
   final SyncService _syncService;
   final NotificationService _notificationService;
+  final GamificationService _gamification = GamificationService();
   StreamSubscription<bool>? _connectivity;
 
   static const String _themeKey = 'theme_mode';
@@ -187,6 +189,11 @@ class AppProvider extends ChangeNotifier {
   // ============ SCHEDULES ============
 
   Future<void> addTreatmentSchedule(TreatmentSchedule schedule) async {
+    await _addSchedule(schedule);
+    await _guard('progress', _gamification.recordScheduleCreated);
+  }
+
+  Future<void> _addSchedule(TreatmentSchedule schedule) async {
     await _localStorage.saveTreatmentSchedule(schedule);
     _schedules
       ..add(schedule)
@@ -217,8 +224,10 @@ class AppProvider extends ChangeNotifier {
       () => _notificationService.cancelTreatmentReminder(scheduleId),
     );
 
+    await _guard('progress', _gamification.recordScheduleCompleted);
+
     final next = schedule.nextRound(const Uuid().v4());
-    if (next != null) await addTreatmentSchedule(next);
+    if (next != null) await _addSchedule(next);
   }
 
   Future<void> deleteSchedule(String scheduleId) async {
@@ -282,6 +291,7 @@ class AppProvider extends ChangeNotifier {
     }
     await _localStorage.clearAllData();
     await _guard('reminders', _notificationService.cancelAllNotifications);
+    await _guard('progress', _gamification.resetData);
     _currentUser = null;
     _currentScanResult = null;
     _scanResults = [];
