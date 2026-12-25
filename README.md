@@ -1,264 +1,193 @@
-> **Catatan proyek** — AgriVision NTB sebelumnya adalah proyek **Microsoft Imagine Cup 2026**
-> (repositori `IMAGINE-CUP-MICROSOFT-2026`). Sekarang proyek ini dikembangkan secara mandiri
-> sebagai **AgriVision NTB**.
+> **Catatan proyek:** AgriVision NTB sebelumnya adalah proyek **Microsoft Imagine Cup 2026**
+> (repositori `IMAGINE-CUP-MICROSOFT-2026`). Sekarang proyek ini dikembangkan secara mandiri dengan
+> nama **AgriVision NTB**.
 >
-> **Project note** — AgriVision NTB started as a **Microsoft Imagine Cup 2026** entry and is now
+> **Project note:** AgriVision NTB started as a **Microsoft Imagine Cup 2026** entry. It is now
 > developed independently under its own name.
 
 <p align="center">
-  <img src="assets/images/app_icon.png" alt="AgriVision NTB Logo" width="120"/>
+  <img src="assets/images/app_icon.png" alt="Logo AgriVision NTB" width="120"/>
 </p>
 
 <h1 align="center">AgriVision NTB</h1>
 
 <p align="center">
-  <strong>Smart Plant Disease Detection for Farmers in West Nusa Tenggara</strong>
+  <strong>Deteksi penyakit tanaman, cuaca, dan catatan lahan untuk petani Nusa Tenggara Barat</strong>
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> •
-  <a href="#screenshots">Screenshots</a> •
-  <a href="#tech-stack">Tech Stack</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#documentation">Documentation</a>
+  <a href="https://github.com/rasidi3112/AgriVision-NTB/actions/workflows/ci.yml"><img src="https://github.com/rasidi3112/AgriVision-NTB/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <img src="https://img.shields.io/badge/version-2.0.0-2E7D32" alt="Versi 2.0.0"/>
+  <img src="https://img.shields.io/badge/Flutter-3.32-02569B?logo=flutter" alt="Flutter 3.32"/>
+  <img src="https://img.shields.io/badge/FastAPI-Python%203.11+-009688?logo=fastapi" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="Lisensi MIT"/>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter"/>
-  <img src="https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi" alt="FastAPI"/>
-  <img src="https://img.shields.io/badge/Azure-AI%20Services-0078D4?logo=microsoft-azure" alt="Azure"/>
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="License"/>
+  <a href="#fitur">Fitur</a> •
+  <a href="#mulai-cepat">Mulai Cepat</a> •
+  <a href="#cara-kerja">Cara Kerja</a> •
+  <a href="#privasi">Privasi</a> •
+  <a href="#batasan">Batasan</a> •
+  <a href="CHANGELOG.md">Perubahan</a>
 </p>
 
 ---
 
-## About
+## Fitur
 
-**AgriVision NTB** is an AI-powered mobile application designed to help farmers in **Nusa Tenggara Barat (NTB), Indonesia** detect, analyze, and treat plant diseases using modern technology. The app combines **Azure Custom Vision** for disease classification and **Azure OpenAI** for intelligent consultation, making agricultural expertise accessible to every farmer.
+| Fitur | Keterangan | Offline |
+|-------|------------|:-------:|
+| **Scan daun** | Klasifikasi penyakit lewat server, keparahan diukur langsung di HP | Sebagian |
+| **Konsultasi** | Tanya jawab agronomi; tanpa server, jawaban diambil dari ensiklopedia | Sebagian |
+| **Cuaca BMKG** | Prakiraan 3 hari untuk 117 kecamatan di NTB, plus hari terbaik menyemprot | Simpanan terakhir |
+| **Risiko penyakit** | Aturan cuaca untuk 6 penyakit padi, jagung, cabai, dan bawang | Simpanan terakhir |
+| **Peta wabah** | Laporan anonim dari pengguna, atau temuan dari scan sendiri | Scan sendiri |
+| **Jadwal perawatan** | Pengingat, jadwal berulang, dan jadwal yang terlewat | Ya |
+| **Lahan** | Data lahan, catatan kegiatan, dan biaya per hektar | Ya |
+| **Kalkulator** | Kebutuhan pupuk dan larutan semprot per tangki | Ya |
+| **Pencarian** | 82 penyakit, 10 tanaman, dan pestisida sekaligus | Ya |
+| **Laporan PDF dan suara** | Hasil scan dapat dibagikan atau dibacakan | Ya |
 
-> *"Petani Cerdas, Pertanian Sehat"* — Smart Farmers, Healthy Agriculture
+Bahasa: Indonesia, Inggris, Sasak, Samawa, dan Mbojo. Teks baru di versi 2 tersedia dalam bahasa
+Indonesia dan Inggris; bahasa daerah memakai teks Indonesia sampai diterjemahkan penuturnya.
 
----
-
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| **Disease Detection** | Scan plant leaves using camera to detect diseases with AI |
-| **AI Consultation** | Chat with AI agronomist for treatment recommendations |
-| **Outbreak Map** | Interactive heatmap showing disease spread across NTB |
-| **Treatment Calendar** | Schedule and track spraying, fertilizing, and harvest |
-| **Weather Dashboard** | Real-time weather with farming recommendations |
-| **Disease Encyclopedia** | Database of 80+ plant diseases with treatments |
-| **Plant Guide** | Cultivation guide for 10 main crops in NTB |
-| **Pesticide Finder** | Find recommended pesticides with local shop locations |
-| **Gamification** | Earn XP and badges to encourage best practices |
-| **Offline Mode** | Core features work without internet connection |
-
-### Language Support
-
-The app supports 5 languages to serve the diverse communities in NTB:
-
-- 🇮🇩 **Bahasa Indonesia** — National language
-- 🇬🇧 **English** — International access
-- 🏝️ **Bahasa Sasak** — Lombok native language
-- 🏝️ **Bahasa Sumbawa** — Sumbawa native language
-- 🏝️ **Bahasa Mbojo** — Bima native language
-
----
-
-## Screenshots
+### Tangkapan layar
 
 <p align="center">
-  <img src="screenshots/home_screen.png" width="180" alt="Home Screen"/>
-  <img src="screenshots/outbreak_map.png" width="180" alt="Outbreak Map"/>
-  <img src="screenshots/calendar_screen.png" width="180" alt="Calendar"/>
-  <img src="screenshots/history_screen.png" width="180" alt="History"/>
-  <img src="screenshots/profile_screen.png" width="180" alt="Profile"/>
+  <img src="screenshots/home_screen.png" width="180" alt="Beranda"/>
+  <img src="screenshots/outbreak_map.png" width="180" alt="Peta wabah"/>
+  <img src="screenshots/calendar_screen.png" width="180" alt="Jadwal"/>
+  <img src="screenshots/history_screen.png" width="180" alt="Riwayat"/>
+  <img src="screenshots/profile_screen.png" width="180" alt="Profil"/>
 </p>
-
-<p align="center">
-  <em>From left to right: Home Dashboard, Disease Outbreak Map, Treatment Calendar, Scan History, User Profile</em>
-</p>
+<p align="center"><em>Gambar dari versi 1.0. Angka di dalamnya adalah data contoh.</em></p>
 
 ---
 
-## Tech Stack
+## Mulai Cepat
 
-### Mobile Application (Frontend)
+Butuh Flutter 3.32 dan Python 3.11 atau lebih baru.
 
-| Technology | Purpose |
-|------------|---------|
-| **Flutter 3.x** | Cross-platform mobile framework |
-| **Provider** | State management |
-| **Easy Localization** | Multi-language support (5 languages) |
-| **Flutter Map** | Interactive outbreak mapping |
-| **Camera/Image Picker** | Plant leaf scanning |
-| **SharedPreferences** | Local data persistence |
-
-### Backend Services
-
-| Technology | Purpose |
-|------------|---------|
-| **FastAPI** | Python REST API server |
-| **OpenCV** | Image processing & severity analysis |
-| **NumPy** | Numerical computing |
-
-### Microsoft Azure Services
-
-| Service | Purpose |
-|---------|---------|
-| **Azure Custom Vision** | Plant disease classification model |
-| **Azure OpenAI (GPT-4)** | AI consultation chatbot |
-
----
-
-## Architecture
-
-```
-agrivision_ntb/
-│
-├── lib/                      # Flutter Application
-│   ├── config/               # App configuration
-│   ├── models/               # Data models (11 models)
-│   ├── providers/            # State management
-│   ├── screens/              # UI screens (18 screens)
-│   ├── services/             # API & device services
-│   └── widgets/              # Reusable components
-│
-├── backend/                  # Python Backend
-│   ├── main.py               # FastAPI server
-│   └── requirements.txt      # Python dependencies
-│
-├── assets/
-│   ├── translations/         # i18n files (5 languages)
-│   ├── content/              # Disease & plant data
-│   └── images/               # Static images
-│
-└── docs/                     # Documentation
-    ├── MODELS.md             # Data model documentation
-    └── SCREENS.md            # Screen documentation
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Flutter SDK 3.x
-- Python 3.9+
-- Azure account (for AI services)
-
-### Frontend Setup
+**1. Jalankan backend**
 
 ```bash
-# Clone the repository
 git clone https://github.com/rasidi3112/AgriVision-NTB.git
-cd AgriVision-NTB
-
-# Install Flutter dependencies
-flutter pub get
-
-# Create environment file
-cp .env.example .env
-# Edit .env with your Azure API keys
-
-# Run the application
-flutter run
-```
-
-### Backend Setup
-
-```bash
-# Navigate to backend directory
-cd backend
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
+cd AgriVision-NTB/backend
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Run the server
+cp .env.example .env    # isi kunci Azure
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
----
+**2. Jalankan aplikasi** dari folder utama, di terminal lain
 
-## Environment Variables
-
-Create a `.env` file in the root directory:
-
-```env
-# Azure Custom Vision
-CUSTOM_VISION_ENDPOINT=your_endpoint
-CUSTOM_VISION_PREDICTION_KEY=your_key
-CUSTOM_VISION_PROJECT_ID=your_project_id
-CUSTOM_VISION_PUBLISHED_NAME=your_iteration_name
-
-# Azure OpenAI
-AZURE_OPENAI_ENDPOINT=your_endpoint
-AZURE_OPENAI_KEY=your_key
-AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4o
+```bash
+cp config/example.json config/dev.json    # isi alamat backend
+flutter pub get
+flutter run --dart-define-from-file=config/dev.json
 ```
 
-> ⚠️ **Security Note**: Never commit `.env` file to version control. The `.gitignore` already excludes it.
+| Perangkat | `API_BASE_URL` |
+|-----------|----------------|
+| Emulator Android | `http://10.0.2.2:8000` |
+| Simulator iOS | `http://localhost:8000` |
+| HP fisik | `http://<alamat IP komputer>:8000` |
+
+Tanpa `API_BASE_URL`, aplikasi tetap berjalan. Cuaca, jadwal, lahan, kalkulator, dan ensiklopedia
+berfungsi, sedangkan scan menunggu diagnosis.
+
+> **Pindah dari versi 1:** kunci Azure tidak lagi dibaca dari `.env` di folder utama. Pindahkan ke
+> `backend/.env`. Kunci yang pernah dibangun ke dalam APK sebaiknya diganti, karena isi APK dapat
+> dibaca siapa saja.
 
 ---
 
-## Documentation
+## Cara Kerja
 
-| Document | Description |
-|----------|-------------|
-| [MODELS.md](docs/MODELS.md) | Comprehensive data model documentation (11 models, 80+ diseases) |
-| [SCREENS.md](docs/SCREENS.md) | UI screen documentation (18 screens) |
-| [Backend README](backend/README.md) | Backend API documentation |
+```mermaid
+flowchart LR
+    subgraph HP[Aplikasi Flutter]
+        A[Foto daun] --> B[Ukur keparahan]
+        B --> C[(SQLite)]
+        E[Ensiklopedia]
+    end
+    subgraph Server[Backend FastAPI]
+        F[classify] 
+        G[consult]
+        H[reports / outbreaks]
+        I[(Laporan anonim)]
+    end
+    B -->|foto| F --> J[Azure Custom Vision]
+    E -.->|cadangan offline| K[Konsultasi]
+    K --> G --> L[Azure OpenAI]
+    C -->|bila diizinkan| H --> I
+    M[BMKG] --> N[Cuaca dan risiko]
+```
 
----
+- **Diagnosis dan keparahan dipisah.** Keyakinan model menyatakan seberapa yakin model pada nama
+  penyakitnya. Keparahan adalah bagian daun yang menguning atau mencokelat, dihitung dari foto.
+- **Tidak ada jawaban bukan berarti sehat.** Scan yang gagal berstatus *Menunggu* dan didiagnosis
+  ulang saat online. Hasil dengan keyakinan di bawah 60% berstatus *Belum pasti*.
+- **Risiko penyakit memakai aturan**, bukan model yang dilatih. Lihat
+  [prediction.dart](lib/models/prediction.dart).
 
-## Data Models
+### Struktur
 
-AgriVision NTB includes **11 comprehensive data models**:
-
-| Model | Records | Description |
-|-------|---------|-------------|
-| Disease | 80 | Plant diseases database |
-| Plant | 10 | Main crops in NTB |
-| Pesticide | 20 | Available treatments |
-| Weather | - | Weather & farming recommendations |
-| Farm | - | Farm management |
-| ScanResult | - | Disease scan results |
-| Prediction | - | AI outbreak predictions |
-| AgroShop | 12 | Local agricultural shops |
-
----
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## Team
-
-**AgriVision NTB Team**
-
----
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+```
+lib/
+├── config/       Pengaturan dan tema
+├── data/         117 kecamatan dengan kode BMKG
+├── models/       Data penyakit, tanaman, pestisida, lahan, cuaca
+├── providers/    AppProvider (data petani), FieldProvider (cuaca dan wabah)
+├── services/     Diagnosis, cuaca, sinkronisasi, penyimpanan, PDF
+├── screens/      Layar
+└── widgets/      Komponen bersama
+backend/          API FastAPI, tes, dan Dockerfile
+docs/             Dokumentasi model dan layar
+test/             Tes aplikasi
+```
 
 ---
 
-<p align="center">
-  Made with ❤️ for farmers in Nusa Tenggara Barat
-</p>
+## Privasi
+
+- Data petani, foto, dan catatan disimpan di HP.
+- Foto dikirim ke backend dan Azure hanya untuk didiagnosis. Backend tidak menyimpannya.
+- Laporan untuk peta wabah **mati secara bawaan**. Bila dinyalakan di Profil, yang dikirim hanya
+  penyakit, tanaman, keparahan, waktu, dan posisi yang dibulatkan sekitar 1 km.
+
+## Batasan
+
+- Hasil scan adalah perkiraan awal. Pastikan dengan penyuluh pertanian (PPL) sebelum menyemprot.
+- Akurasi klasifikasi bergantung pada model Azure Custom Vision yang Anda latih. Model tidak
+  disertakan di repositori ini.
+- Pengukuran keparahan memakai warna, jadi daun yang memang berwarna kuning atau ungu dapat salah
+  terbaca.
+- Ambang aturan risiko penyakit belum diuji di lapangan NTB.
+- BMKG hanya memberi kategori hujan, bukan jumlah milimeter.
+- Daftar toko pertanian masih contoh.
+
+## Pengembangan
+
+```bash
+flutter analyze && flutter test
+cd backend && pip install -r requirements-dev.txt && pytest
+```
+
+Kontribusi diterima lewat pull request, terutama terjemahan Sasak, Samawa, dan Mbojo dari penutur
+asli, serta data toko pertanian yang sudah diverifikasi.
+
+| Dokumen | Isi |
+|---------|-----|
+| [Backend](backend/README.md) | Endpoint, konfigurasi, dan Docker |
+| [Model data](docs/MODELS.md) | Struktur data aplikasi |
+| [Layar](docs/SCREENS.md) | Daftar layar |
+| [Perubahan](CHANGELOG.md) | Riwayat versi |
+
+Data cuaca: **BMKG** (Badan Meteorologi, Klimatologi, dan Geofisika). Peta: © kontributor
+OpenStreetMap.
+
+## Lisensi
+
+[MIT](LICENSE) — Tim AgriVision NTB

@@ -58,17 +58,17 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 4. Encyclopedia (BARU) 📚
+### 4. Encyclopedia 📚
 
 #### EncyclopediaScreen
 - **Path**: `lib/screens/encyclopedia/encyclopedia_screen.dart`
-- **Deskripsi**: Ensiklopedia lengkap 80 penyakit tanaman
+- **Deskripsi**: Ensiklopedia lengkap 82 penyakit tanaman
 - **Fitur**:
   - Pencarian penyakit
   - Filter berdasarkan tanaman
   - Kartu penyakit informatif dengan emoji
   - Navigasi ke detail penyakit
-- **Statistik**: 80 penyakit, 10 jenis tanaman
+- **Statistik**: 82 penyakit, 10 jenis tanaman
 
 #### DiseaseDetailScreen
 - **Path**: `lib/screens/encyclopedia/disease_detail_screen.dart`
@@ -84,7 +84,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 5. Plant Guide (BARU) 🌱
+### 5. Plant Guide 🌱
 
 #### PlantGuideScreen
 - **Path**: `lib/screens/plant_guide/plant_guide_screen.dart`
@@ -109,7 +109,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 6. Pesticide Finder (BARU) 💊
+### 6. Pesticide Finder 💊
 
 #### PesticideFinderScreen
 - **Path**: `lib/screens/pesticide/pesticide_finder_screen.dart`
@@ -136,55 +136,41 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 7. Weather Dashboard (BARU) 🌤️
+### 7. Weather Dashboard 🌤️
 
 #### WeatherDashboardScreen
 - **Path**: `lib/screens/weather/weather_dashboard_screen.dart`
-- **Deskripsi**: Dashboard cuaca dan rekomendasi pertanian
+- **Deskripsi**: Prakiraan BMKG untuk kecamatan yang dipilih
 - **Fitur**:
-  - Cuaca saat ini dengan emoji kondisi
-  - Statistik (kelembaban, curah hujan, angin, UV)
-  - Rekomendasi farming (bisa semprot, panen, tanam, pupuk)
-  - Peringatan risiko penyakit berdasarkan cuaca
-  - Prakiraan 7 hari dengan kartu horizontal
-  - Info musim NTB saat ini
-  - Tips harian
+  - Pemilih 117 kecamatan dengan pencarian
+  - Cuaca saat ini dan prakiraan 3 hari
+  - Kegiatan yang bisa dilakukan dan hari terbaik menyemprot
+  - Risiko penyakit dari prakiraan
+  - Prakiraan tersimpan, dengan waktu pengambilannya, saat BMKG tidak dapat dihubungi
 
 ---
 
-### 8. Prediction & Alerts (BARU) 🔮
+### 8. Prediction & Alerts 🔮
 
 #### PredictionAlertScreen
 - **Path**: `lib/screens/prediction/prediction_alert_screen.dart`
-- **Deskripsi**: Sistem prediksi wabah dan peringatan dini AI
+- **Deskripsi**: Risiko penyakit dan peringatan untuk kecamatan yang dipilih
 - **Fitur**:
-  - **Tab Prediksi Wabah**:
-    - Selector wilayah (7 kabupaten NTB)
-    - Kartu prediksi dengan level risiko
-    - Timeline hingga outbreak
-    - Faktor penyebab
-    - Tindakan pencegahan
-    - Link ke detail penyakit
-  - **Tab Peringatan Aktif**:
-    - Alert hama, cuaca, harga pasar
-    - Severity levels (info, warning, urgent, emergency)
-    - Action items
-    - Timestamp relatif
+  - Risiko dari aturan cuaca, dengan jumlah hari yang mendukung
+  - Peringatan cuaca dan laporan wabah dalam radius 25 km
+  - Faktor penyebab dan tindakan pencegahan
 
 ---
 
-### 9. Farm Management (BARU) 🌾
+### 9. Farm Management 🌾
 
 #### FarmManagementScreen
 - **Path**: `lib/screens/farm/farm_management_screen.dart`
-- **Deskripsi**: Manajemen lahan pertanian
-- **Fitur**:
-  - Ringkasan lahan (jumlah, luas total, aktif)
-  - Daftar lahan dengan kartu informatif
-  - Detail lahan (tanaman, luas, jenis tanah, irigasi)
-  - Fase pertumbuhan dengan progress bar
-  - Aksi cepat (scan, jadwal, riwayat)
-  - FAB tambah lahan baru
+- **Deskripsi**: Daftar lahan, luas, dan fase pertumbuhan
+
+#### FarmActivityScreen
+- **Path**: `lib/screens/farm/farm_activity_screen.dart`
+- **Deskripsi**: Catatan kegiatan satu lahan, total biaya, dan biaya per hektar
 
 ---
 
@@ -192,19 +178,27 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 #### ConsultationScreen
 - **Path**: `lib/screens/consultation/consultation_screen.dart`
-- **Deskripsi**: Konsultasi AI dengan ahli agronomi virtual
+- **Deskripsi**: Tanya jawab agronomi. Tanpa server, jawaban diambil dari ensiklopedia
 
 #### OutbreakMapScreen
 - **Path**: `lib/screens/map/outbreak_map_screen.dart`
-- **Deskripsi**: Peta persebaran wabah penyakit
+- **Deskripsi**: Peta laporan komunitas atau temuan dari scan sendiri
 
 #### CalendarScreen
 - **Path**: `lib/screens/calendar/calendar_screen.dart`
-- **Deskripsi**: Kalender jadwal perawatan tanaman
+- **Deskripsi**: Jadwal perawatan, termasuk yang berulang. Geser ke kiri untuk menyelesaikan, ke kanan untuk menghapus
 
 #### HistoryScreen
 - **Path**: `lib/screens/history/history_screen.dart`
 - **Deskripsi**: Riwayat hasil scan
+
+#### CalculatorScreen
+- **Path**: `lib/screens/calculator/calculator_screen.dart`
+- **Deskripsi**: Kebutuhan pupuk dan larutan semprot
+
+#### SearchScreen
+- **Path**: `lib/screens/search/search_screen.dart`
+- **Deskripsi**: Pencarian penyakit, tanaman, dan pestisida
 
 #### ProfileScreen
 - **Path**: `lib/screens/profile/profile_screen.dart`
@@ -215,8 +209,8 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 ## 🎨 Design System
 
 ### Warna Utama
-- **Primary Green**: `#4CAF50` - Warna utama aplikasi
-- **Success Green**: `#43A047` - Status sukses
+- **Primary Green**: `#2E7D32` - Warna utama aplikasi
+- **Success Green**: `#4CAF50` - Status sukses
 - **Warning Orange**: `#FF9800` - Peringatan
 - **Danger Red**: `#E53935` - Bahaya/error
 - **Info Blue**: `#2196F3` - Informasi
@@ -241,14 +235,14 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 | Authentication | 1 | ✅ |
 | Home | 1 | ✅ |
 | Scan | 2 | ✅ |
-| Encyclopedia | 2 | ✅ NEW |
-| Plant Guide | 2 | ✅ NEW |
-| Pesticide | 2 | ✅ NEW |
-| Weather | 1 | ✅ NEW |
-| Prediction | 1 | ✅ NEW |
-| Farm | 1 | ✅ NEW |
-| Other | 5 | ✅ |
-| **Total** | **18** | |
+| Encyclopedia | 2 | ✅ |
+| Plant Guide | 2 | ✅ |
+| Pesticide | 2 | ✅ |
+| Weather | 1 | ✅ |
+| Prediction | 1 | ✅ |
+| Farm | 2 | ✅ |
+| Other | 7 | ✅ |
+| **Total** | **21** | |
 
 ---
 
@@ -265,8 +259,11 @@ HomeScreen
 ├── EncyclopediaScreen → DiseaseDetailScreen
 ├── PlantGuideScreen → PlantDetailScreen
 ├── PesticideFinderScreen → PesticideDetailScreen
+├── SearchScreen
 ├── WeatherDashboardScreen
-└── PredictionAlertScreen
+├── PredictionAlertScreen → DiseaseDetailScreen
+├── CalculatorScreen
+└── FarmManagementScreen → FarmActivityScreen
 ```
 
 ### Cross-Navigation
@@ -276,4 +273,4 @@ HomeScreen
 
 ---
 
-*Dokumentasi terakhir diupdate: 21 Desember 2024*
+*Diperbarui: Desember 2026*

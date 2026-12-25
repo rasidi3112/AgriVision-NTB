@@ -2,31 +2,39 @@
 
 ## Overview
 
-AgriVision NTB memiliki **11 model data** yang komprehensif untuk mendukung petani di Nusa Tenggara Barat.
+AgriVision NTB menyimpan datanya dalam model berikut.
 
 ---
 
-## 📊 Model Statistics
+## 📊 Ringkasan
 
-| Model | File Size | Records | Description |
-|-------|-----------|---------|-------------|
-| `Disease` | 32 KB | **80 penyakit** | Database penyakit tanaman |
-| `Plant` | 22 KB | **10 tanaman** | Tanaman utama NTB |
-| `Pesticide` | 17 KB | **20 pestisida** | Obat tersedia di toko |
-| `Weather` | 12 KB | - | Data & prediksi cuaca |
-| `Prediction` | 14 KB | - | Prediksi wabah AI |
-| `AgroShop` | 10 KB | **12 toko** | Toko pertanian NTB |
-| `Farm` | 8 KB | - | Manajemen lahan |
-| `ScanResult` | 6 KB | - | Hasil scan penyakit |
-| `User` | 6 KB | - | Data pengguna |
-| `OutbreakData` | 4 KB | - | Data sebaran wabah |
-| `TreatmentSchedule` | 4 KB | - | Jadwal perawatan |
+| Model | Isi | Keterangan |
+|-------|-----|------------|
+| `Disease` | 82 | Penyakit tanaman |
+| `Plant` | 10 | Tanaman utama NTB |
+| `Pesticide` | 20 | Pestisida dan agen hayati |
+| `AgroShop` | 12 | Toko **contoh**, bukan data nyata |
+| `NtbDistrict` | 117 | Kecamatan dengan kode BMKG |
+| `ScanResult` | - | Hasil scan dengan status diagnosis |
+| `Weather` | - | Prakiraan BMKG |
+| `DiseasePrediction` | - | Risiko penyakit dari cuaca |
+| `OutbreakData` | - | Area wabah dari laporan |
+| `Farm`, `FarmActivity` | - | Lahan, kegiatan, dan biaya |
+| `TreatmentSchedule` | - | Jadwal perawatan |
+| `User` | - | Profil petani |
 
-**Total: ~135 KB of structured data**
+### Status diagnosis
+
+| `DiagnosisStatus` | Arti |
+|-------------------|------|
+| `pending` | Belum didiagnosis: offline atau server tidak menjawab |
+| `healthy` | Tidak ada penyakit yang ditemukan |
+| `diseased` | Penyakit ditemukan dengan keyakinan minimal 60% |
+| `uncertain` | Jawabannya belum cukup jelas |
 
 ---
 
-## 🦠 Disease Model (80 Penyakit)
+## 🦠 Disease Model (82 Penyakit)
 
 ### Kategori Penyakit:
 - 🌾 **Padi**: 12 penyakit (blast, tungro, BLB, dll)
@@ -125,62 +133,42 @@ Plant(
 
 ## 🌤️ Weather Model
 
-### Fitur:
-- **Current Weather**: Suhu, kelembaban, curah hujan
-- **7-Day Forecast**: Prakiraan cuaca
-- **Farming Recommendations**: Rekomendasi aktivitas
-- **Disease Risk Analysis**: Risiko penyakit berdasarkan cuaca
+Sumbernya prakiraan BMKG per kecamatan, dibaca oleh `WeatherService`.
 
-### Farming Recommendation:
+- **Cuaca saat ini**: suhu, kelembaban, angin, dan kondisi
+- **Prakiraan 3 hari**: suhu terendah dan tertinggi, jam hujan, kondisi terbasah
+- **Kategori hujan** (`RainLevel`): `none`, `light`, `moderate`, `heavy`. BMKG tidak memberi jumlah
+  milimeter.
+- **Rekomendasi**: boleh semprot, panen, tanam, dan pupuk
+
 ```dart
-weather.farmingRecommendation
-  .canSpray      // Boleh semprot?
-  .canHarvest    // Boleh panen?
-  .canPlant      // Boleh tanam?
-  .canFertilize  // Boleh pupuk?
-  .message       // Pesan rekomendasi
-  .warnings      // Peringatan
+final report = await WeatherService().load(NTBRegions.resolve('Lombok Tengah', 'Praya'));
+report.current.conditionText;
+report.forecast.bestDayForSpraying;
+report.forecast.today?.farmingRecommendation.canSpray;
 ```
-
-### Disease Risk:
-```dart
-weather.diseaseRisks  // List<DiseaseRisk>
-  - Blas Padi (tinggi) - Kelembaban tinggi
-  - Antraknosa (sedang) - Setelah hujan
-```
-
-### Seasonal Data NTB:
-- Bulan 1-3, 10-12: Musim Hujan
-- Bulan 5-8: Musim Kemarau
-- Bulan 4, 9: Musim Peralihan
 
 ---
 
-## 🔮 Prediction Model (AI Prediction)
+## 🔮 Prediction Model
 
-### Fitur:
-- **Disease Outbreak Prediction**: Prediksi wabah
-- **Early Warning Alerts**: Peringatan dini
-- **Contributing Factors**: Faktor penyebab
-- **Preventive Actions**: Tindakan pencegahan
+`PredictionEngine` mencocokkan prakiraan 3 hari dengan aturan cuaca. Ini bukan model yang dilatih,
+dan ambangnya belum diuji di lapangan NTB.
 
-### Prediction Engine Rules:
-```
-IF humidity > 85% AND temp 22-28°C AND rainfall > 100mm
-THEN Rice Blast Risk = HIGH
+| Penyakit | Hari yang mendukung |
+|----------|---------------------|
+| Blas padi | Hujan, kelembaban ≥ 85%, suhu 22-29°C |
+| Bulai jagung | Hujan, kelembaban ≥ 85%, suhu 22-28°C |
+| Antraknosa cabai | Hujan, kelembaban ≥ 80%, suhu 24-31°C |
+| Bercak ungu bawang | Hujan, kelembaban ≥ 80%, suhu 21-30°C |
+| Keriting kuning cabai, tungro padi | Kering, kelembaban < 80%, suhu ≥ 28°C |
 
-IF dry season AND temp > 28°C
-THEN Tungro Risk = MODERATE (wereng aktif)
+Tingkat risiko dihitung dari jumlah hari yang mendukung:
 
-IF humidity > 90% AND rainfall > 50mm
-THEN Corn Downy Mildew Risk = CRITICAL
-```
-
-### Risk Levels:
-- 🟢 Low - Risiko rendah
-- 🟡 Moderate - Risiko sedang
-- 🟠 High - Risiko tinggi
-- 🔴 Critical - Risiko kritis
+- **Rendah**: 1 hari
+- **Sedang**: lebih dari 1 hari, atau penyakit yang dibawa serangga
+- **Tinggi**: semua hari
+- **Kritis**: semua hari, dan minimal 2 hari dengan hujan 9 jam atau lebih
 
 ---
 
@@ -210,7 +198,7 @@ THEN Corn Downy Mildew Risk = CRITICAL
 
 ---
 
-## 🏪 AgroShop Model (12 Toko NTB)
+## 🏪 AgroShop Model (12 Toko Contoh)
 
 ### Lokasi Toko:
 - **Lombok Tengah**: 2 toko
@@ -223,18 +211,14 @@ THEN Corn Downy Mildew Risk = CRITICAL
 
 ### Informasi per Toko:
 - Nama, alamat, koordinat GPS
-- Nomor telepon & WhatsApp
 - Produk tersedia
 - Jam buka
-- Rating & review
-- Status verifikasi
 
 ### Methods:
 - `AgroShop.getById(id)`
 - `AgroShop.getByRegency(regency)`
 - `AgroShop.getNearby(lat, lng, radius)`
 - `AgroShop.searchByProduct(product)`
-- `AgroShop.getVerifiedShops()`
 
 ---
 
@@ -256,15 +240,8 @@ print(treatments.first.brandName); // Dithane M-45
 final padi = Plant.getById('rice');
 print(padi?.growthDurationDays); // 120 hari
 
-// Prediksi wabah
-final predictions = PredictionEngine.generatePredictions(
-  regency: 'Lombok Tengah',
-  plantType: 'rice',
-  temperature: 27,
-  humidity: 88,
-  rainfall: 120,
-  month: 1,
-);
+// Risiko penyakit dari prakiraan cuaca
+final risks = PredictionEngine.predict(report.forecast, plants: ['Padi']);
 
 // Cari toko terdekat
 final shops = AgroShop.getNearby(-8.72, 116.27, radiusKm: 10);
@@ -272,16 +249,4 @@ final shops = AgroShop.getNearby(-8.72, 116.27, radiusKm: 10);
 
 ---
 
-## 🎯 Tujuan Rancangan
-
-Model-model ini dirancang untuk:
-
-1. **AI & Machine Learning**: Prediksi penyakit berbasis cuaca dan pola historis
-2. **Social Impact**: Membantu petani kecil di NTB
-3. **Local Relevance**: Data spesifik untuk kondisi NTB
-4. **Comprehensive Solution**: End-to-end dari deteksi hingga pengobatan
-5. **Azure Integration**: Ready untuk Azure Custom Vision & OpenAI
-
----
-
-*Last updated: December 2024*
+*Diperbarui: Desember 2026*
