@@ -1,91 +1,80 @@
-# 🐍 AgriVision Backend API
+# AgriVision NTB — Backend
 
-Backend service untuk analisis tingkat keparahan penyakit tanaman menggunakan Computer Vision.
+Layanan FastAPI untuk aplikasi AgriVision NTB. Kunci Azure disimpan di sini, bukan di aplikasi.
 
-## Tech Stack
-- **Framework:** FastAPI
-- **Image Processing:** OpenCV, NumPy
-- **Language:** Python 3.9+
+## Menjalankan
 
-## Instalasi
+Butuh Python 3.11 atau lebih baru.
 
 ```bash
-# 1. Masuk ke folder backend
 cd backend
-
-# 2. Buat virtual environment
-python -m venv venv
-
-# 3. Aktifkan virtual environment
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
-
-# 4. Install dependencies
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-## Menjalankan Server
-
-```bash
+cp .env.example .env             # lalu isi kunci Azure
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Server akan berjalan di: `http://localhost:8000`
+Dokumentasi interaktif ada di `http://localhost:8000/docs`.
 
-## API Endpoints
+Dengan Docker:
 
-### `GET /`
-Health check endpoint.
-
-**Response:**
-```json
-{
-  "status": "AgriVision AI Service Running",
-  "version": "1.0.0"
-}
+```bash
+docker build -t agrivision-backend backend
+docker run -p 8000:8000 --env-file backend/.env -v agrivision-data:/srv/data agrivision-backend
 ```
 
-### `POST /analyze-severity`
-Menganalisis gambar daun untuk menghitung tingkat keparahan penyakit.
+Tanpa kunci Azure, server tetap berjalan: `/severity`, `/reports`, dan `/outbreaks` berfungsi,
+sedangkan `/classify` dan `/consult` menjawab `503`.
 
-**Request:**
-- Method: `POST`
-- Content-Type: `multipart/form-data`
-- Body: `file` (image file)
+## Endpoint
 
-**Response:**
-```json
-{
-  "severity_percentage": 35.2,
-  "severity_level": "High",
-  "details": {
-    "green_pixels": 162400,
-    "diseased_pixels": 87600,
-    "total_leaf_pixels": 250000
-  },
-  "method": "HSV Color Segmentation Algorithm"
-}
+| Metode | Alamat | Fungsi |
+|--------|--------|--------|
+| `GET` | `/health` | Status server dan layanan yang sudah dikonfigurasi |
+| `POST` | `/api/v1/severity` | Persentase bagian daun yang bergejala |
+| `POST` | `/api/v1/classify` | Klasifikasi penyakit (Azure Custom Vision) |
+| `POST` | `/api/v1/consult` | Konsultasi agronomi (Azure OpenAI) |
+| `POST` | `/api/v1/reports` | Kirim laporan scan anonim |
+| `GET` | `/api/v1/outbreaks?days=30` | Area wabah hasil pengelompokan laporan |
+
+`POST /analyze-severity` dari versi 1 masih ada, tetapi bentuk jawabannya mengikuti
+`/api/v1/severity`.
+
+Kode kesalahan: `413` gambar terlalu besar, `422` data tidak valid, `429` terlalu banyak
+permintaan, `502` layanan Azure gagal, `503` layanan belum dikonfigurasi.
+
+## Cara kerja
+
+**Keparahan.** Gambar disegmentasi berdasarkan warna HSV. Hijau dihitung sebagai jaringan sehat,
+kuning sampai cokelat sebagai jaringan bergejala, dan hanya piksel di dalam garis luar daun yang
+dihitung. Hasilnya perkiraan dari warna, bukan diagnosis.
+
+| Bagian bergejala | Tingkat |
+|------------------|---------|
+| < 1% | `healthy` |
+| 1–5% | `low` |
+| > 5–20% | `medium` |
+| > 20–50% | `high` |
+| > 50% | `critical` |
+
+**Wabah.** Laporan dikelompokkan per penyakit, tanaman, dan petak 0,1° (sekitar 11 km). Status
+dihitung dari jumlah laporan pada paruh terbaru periode dibandingkan paruh sebelumnya.
+
+## Privasi
+
+Laporan tidak memuat nama, nomor telepon, foto, atau posisi persis. Koordinat dibulatkan ke 0,01°
+(sekitar 1 km) sebelum disimpan.
+
+## Batasan
+
+- Pembatas permintaan dihitung per proses dan per alamat IP.
+- Laporan tidak diautentikasi, jadi peta wabah adalah informasi awal dari pengguna, bukan data resmi.
+
+## Tes
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+ruff check . && ruff format --check .
 ```
-
-## Algoritma
-
-Backend ini menggunakan **HSV Color Segmentation** untuk:
-1. Mengidentifikasi area daun yang sehat (warna hijau)
-2. Mengidentifikasi area daun yang sakit (warna kuning/coklat)
-3. Menghitung rasio area sakit terhadap total area daun
-
-## Integrasi dengan Frontend Flutter
-
-Untuk memanggil API ini dari Flutter, gunakan endpoint:
-```dart
-final response = await http.post(
-  Uri.parse('http://YOUR_SERVER_IP:8000/analyze-severity'),
-  headers: {'Content-Type': 'multipart/form-data'},
-  body: imageFile,
-);
-```
-
-## License
-MIT License - AgriVision NTB Team
