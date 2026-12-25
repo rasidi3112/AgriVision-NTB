@@ -1,5 +1,7 @@
-/// AgriVision NTB - Outbreak Data Model
-/// Model untuk data wabah penyakit
+// AgriVision NTB - Outbreak Data Model
+// Model untuk data wabah penyakit
+
+import '../data/ntb_regions.dart';
 
 class OutbreakData {
   final String id;
@@ -34,47 +36,34 @@ class OutbreakData {
     required this.affectedCrop,
   });
 
+  /// Reads one area from the backend. It sends no place names, so the nearest
+  /// district is looked up here.
   factory OutbreakData.fromJson(Map<String, dynamic> json) {
+    final latitude = (json['latitude'] as num).toDouble();
+    final longitude = (json['longitude'] as num).toDouble();
+    final place = NTBRegions.nearest(latitude, longitude);
     return OutbreakData(
-      id: json['id'] ?? '',
-      diseaseId: json['disease_id'] ?? '',
-      diseaseName: json['disease_name'] ?? '',
-      latitude: (json['latitude'] ?? 0).toDouble(),
-      longitude: (json['longitude'] ?? 0).toDouble(),
-      locationName: json['location_name'] ?? '',
-      regency: json['regency'] ?? '',
-      district: json['district'] ?? '',
-      reportCount: json['report_count'] ?? 0,
-      averageSeverity: (json['average_severity'] ?? 0).toDouble(),
-      firstReportedAt: DateTime.parse(
-        json['first_reported_at'] ?? DateTime.now().toIso8601String(),
-      ),
-      lastReportedAt: DateTime.parse(
-        json['last_reported_at'] ?? DateTime.now().toIso8601String(),
-      ),
-      status: OutbreakStatus.values[json['status'] ?? 0],
-      affectedCrop: json['affected_crop'] ?? '',
+      id: json['id'] as String,
+      diseaseId: json['disease_id'] as String,
+      diseaseName: json['disease_name'] as String,
+      latitude: latitude,
+      longitude: longitude,
+      locationName: place.name,
+      regency: place.regency,
+      district: place.name,
+      reportCount: json['report_count'] as int,
+      averageSeverity: (json['average_severity'] as num).toDouble(),
+      firstReportedAt: DateTime.parse(json['first_reported_at'] as String),
+      lastReportedAt: DateTime.parse(json['last_reported_at'] as String),
+      status:
+          OutbreakStatus.values.asNameMap()[json['status']] ??
+          OutbreakStatus.monitoring,
+      affectedCrop: json['affected_crop'] as String,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'disease_id': diseaseId,
-      'disease_name': diseaseName,
-      'latitude': latitude,
-      'longitude': longitude,
-      'location_name': locationName,
-      'regency': regency,
-      'district': district,
-      'report_count': reportCount,
-      'average_severity': averageSeverity,
-      'first_reported_at': firstReportedAt.toIso8601String(),
-      'last_reported_at': lastReportedAt.toIso8601String(),
-      'status': status.index,
-      'affected_crop': affectedCrop,
-    };
-  }
+  bool get isOngoing =>
+      status != OutbreakStatus.contained && status != OutbreakStatus.resolved;
 
   String get statusText {
     switch (status) {
@@ -111,9 +100,10 @@ class OutbreakData {
   }
 
   int get severityColor {
-    if (averageSeverity < 25) return 0xFF8BC34A; // Green
-    if (averageSeverity < 50) return 0xFFFFEB3B; // Yellow
-    if (averageSeverity < 75) return 0xFFFF9800; // Orange
+    // The same limits as SeverityLevel, so map and scan agree.
+    if (averageSeverity <= 5) return 0xFF8BC34A; // Green
+    if (averageSeverity <= 20) return 0xFFFFEB3B; // Yellow
+    if (averageSeverity <= 50) return 0xFFFF9800; // Orange
     return 0xFFE53935; // Red
   }
 }
@@ -125,30 +115,4 @@ enum OutbreakStatus {
   critical,
   contained,
   resolved,
-}
-
-class OutbreakCluster {
-  final String id;
-  final double centerLatitude;
-  final double centerLongitude;
-  final double radiusKm;
-  final List<OutbreakData> outbreaks;
-  final String primaryDisease;
-  final int totalReports;
-
-  OutbreakCluster({
-    required this.id,
-    required this.centerLatitude,
-    required this.centerLongitude,
-    required this.radiusKm,
-    required this.outbreaks,
-    required this.primaryDisease,
-    required this.totalReports,
-  });
-
-  double get averageSeverity {
-    if (outbreaks.isEmpty) return 0;
-    return outbreaks.map((o) => o.averageSeverity).reduce((a, b) => a + b) /
-        outbreaks.length;
-  }
 }

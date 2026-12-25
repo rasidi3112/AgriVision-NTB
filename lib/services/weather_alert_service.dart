@@ -1,13 +1,13 @@
-/// AgriVision NTB - Weather Alert Service
-/// Service untuk smart alerts berbasis cuaca dan risiko penyakit
-///
-/// Fitur:
-/// - Generate alerts berdasarkan kondisi cuaca
-/// - Prediksi risiko penyakit
-/// - Notifikasi cerdas untuk petani
+// AgriVision NTB - Weather Alert Service
+// Peringatan dari cuaca, risiko penyakit, dan laporan wabah di sekitar.
 
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../models/outbreak_data.dart';
+import '../models/prediction.dart';
 import '../models/weather.dart';
+import 'weather_service.dart';
 
 /// Tingkat urgensi alert
 enum AlertLevel {
@@ -142,298 +142,187 @@ class WeatherAlert {
   }
 }
 
-/// Service untuk generate weather-based alerts
+/// Membuat peringatan dari prakiraan BMKG dan laporan wabah di sekitar.
 class WeatherAlertService {
-  static final WeatherAlertService _instance = WeatherAlertService._internal();
-  factory WeatherAlertService() => _instance;
-  WeatherAlertService._internal();
+  const WeatherAlertService();
 
-  /// Generate alerts berdasarkan data cuaca
+  /// Outbreaks closer than this are mentioned as a warning.
+  static const double nearbyKm = 25;
+
+  /// Alerts for [report], most urgent first. Only real data is used: without a
+  /// forecast there are no weather alerts.
   List<WeatherAlert> generateAlerts(
-    Weather weather, {
-    List<String>? userPlants,
+    WeatherReport report, {
+    List<String> plants = const [],
+    List<OutbreakData> outbreaks = const [],
   }) {
-    final alerts = <WeatherAlert>[];
-    final now = DateTime.now();
-    // User plants can be used for filtering in future versions
-    final _ = userPlants ?? ['Padi', 'Jagung', 'Cabai'];
+    final time = report.fetchedAt;
+    final alerts = <WeatherAlert>[
+      ..._outbreakAlerts(report, outbreaks),
+      for (final risk in PredictionEngine.predict(
+        report.forecast,
+        plants: plants,
+      ))
+        if (risk.riskLevel != RiskLevel.low)
+          WeatherAlert(
+            id: 'disease_${risk.diseaseId}',
+            title: 'Waspada ${risk.diseaseName}',
+            message:
+                'Cuaca mendukung penyakit ini pada '
+                '${risk.favourableDays.length} dari ${risk.forecastDays} hari '
+                'ke depan. ${risk.contributingFactors.join('. ')}.',
+            level: risk.riskLevel == RiskLevel.moderate
+                ? AlertLevel.warning
+                : AlertLevel.danger,
+            category: AlertCategory.disease,
+            timestamp: time,
+            actionText: risk.preventiveActions.first,
+            diseaseId: risk.diseaseId,
+            affectedPlants: [risk.plantType],
+          ),
+      ..._weatherAlerts(report),
+    ];
 
-    // 1. Disease Risk Alerts
-    final diseaseRisks = weather.diseaseRisks;
-    for (final risk in diseaseRisks) {
-      alerts.add(
-        WeatherAlert(
-          id: 'disease_${risk.diseaseId}_${now.millisecondsSinceEpoch}',
-          title: '${risk.riskEmoji} Waspada ${risk.diseaseName}!',
-          message: risk.reason,
-          level: risk.riskLevel == 'tinggi'
-              ? AlertLevel.danger
-              : risk.riskLevel == 'sedang'
-              ? AlertLevel.warning
-              : AlertLevel.info,
-          category: AlertCategory.disease,
-          timestamp: now,
-          actionText: 'Lihat pencegahan',
-          diseaseId: risk.diseaseId,
-          affectedPlants: _getAffectedPlants(risk.diseaseId),
-        ),
-      );
-    }
-
-    // 2. Weather Condition Alerts
-    alerts.addAll(_generateWeatherAlerts(weather, now));
-
-    // 3. Activity Recommendations
-    final recommendation = weather.farmingRecommendation;
-    if (recommendation.warnings.isNotEmpty) {
-      alerts.add(
-        WeatherAlert(
-          id: 'activity_warning_${now.millisecondsSinceEpoch}',
-          title: '${recommendation.statusEmoji} Kondisi Aktivitas Pertanian',
-          message: recommendation.message,
-          level: recommendation.warnings.isEmpty
-              ? AlertLevel.info
-              : AlertLevel.warning,
-          category: AlertCategory.activity,
-          timestamp: now,
-          actionText: recommendation.recommendations.isNotEmpty
-              ? recommendation.recommendations.first
-              : null,
-          metadata: {
-            'canSpray': recommendation.canSpray,
-            'canHarvest': recommendation.canHarvest,
-            'canPlant': recommendation.canPlant,
-            'canFertilize': recommendation.canFertilize,
-          },
-        ),
-      );
-    }
-
-    // 4. Seasonal Alerts
     final season = NTBSeasonalData.getCurrentSeason();
     alerts.add(
       WeatherAlert(
-        id: 'seasonal_${now.month}_${now.day}',
-        title: '${season.seasonEmoji} ${season.seasonName} di NTB',
-        message: 'Rekomendasi: ${season.plantingRecommendation}',
+        id: 'season',
+        title: '${season.seasonName} di NTB',
+        message: 'Saran umum bulan ini: ${season.plantingRecommendation}.',
         level: AlertLevel.info,
         category: AlertCategory.seasonal,
-        timestamp: now,
-        metadata: {'avgRain': season.avgRain, 'avgTemp': season.avgTemp},
+        timestamp: time,
       ),
     );
 
-    // Sort by level (danger first)
-    alerts.sort((a, b) {
-      final levelOrder = {
-        AlertLevel.danger: 0,
-        AlertLevel.warning: 1,
-        AlertLevel.info: 2,
-      };
-      return levelOrder[a.level]!.compareTo(levelOrder[b.level]!);
-    });
-
-    return alerts;
-  }
-
-  /// Generate weather-specific alerts
-  List<WeatherAlert> _generateWeatherAlerts(Weather weather, DateTime now) {
-    final alerts = <WeatherAlert>[];
-
-    // Heavy rain
-    if (weather.rainfall > 20) {
-      alerts.add(
-        WeatherAlert(
-          id: 'rain_heavy_${now.millisecondsSinceEpoch}',
-          title: '⛈️ Hujan Lebat Diprediksi!',
-          message:
-              'Curah hujan ${weather.rainfall.toStringAsFixed(1)} mm. '
-              'Persiapkan drainase dan lindungi tanaman.',
-          level: AlertLevel.danger,
-          category: AlertCategory.weather,
-          timestamp: now,
-          actionText: 'Periksa drainase sawah',
-        ),
-      );
-    } else if (weather.rainfall > 10) {
-      alerts.add(
-        WeatherAlert(
-          id: 'rain_moderate_${now.millisecondsSinceEpoch}',
-          title: '🌧️ Hujan Sedang Diprediksi',
-          message:
-              'Curah hujan ${weather.rainfall.toStringAsFixed(1)} mm. '
-              'Tunda aktivitas penyemprotan.',
-          level: AlertLevel.warning,
-          category: AlertCategory.weather,
-          timestamp: now,
-          actionText: 'Reschedule penyemprotan',
-        ),
-      );
-    }
-
-    // High temperature
-    if (weather.temperature > 35) {
-      alerts.add(
-        WeatherAlert(
-          id: 'temp_high_${now.millisecondsSinceEpoch}',
-          title: '🥵 Suhu Sangat Tinggi!',
-          message:
-              'Suhu ${weather.temperature.toStringAsFixed(1)}°C. '
-              'Tanaman bisa stres panas. Tingkatkan penyiraman.',
-          level: AlertLevel.danger,
-          category: AlertCategory.weather,
-          timestamp: now,
-          actionText: 'Jadwalkan penyiraman',
-        ),
-      );
-    } else if (weather.temperature > 32) {
-      alerts.add(
-        WeatherAlert(
-          id: 'temp_warm_${now.millisecondsSinceEpoch}',
-          title: '☀️ Cuaca Panas',
-          message:
-              'Suhu ${weather.temperature.toStringAsFixed(1)}°C. '
-              'Semprot pestisida pagi/sore saja.',
-          level: AlertLevel.warning,
-          category: AlertCategory.weather,
-          timestamp: now,
-        ),
-      );
-    }
-
-    // High humidity
-    if (weather.humidity > 90) {
-      alerts.add(
-        WeatherAlert(
-          id: 'humidity_high_${now.millisecondsSinceEpoch}',
-          title: '💧 Kelembaban Sangat Tinggi!',
-          message:
-              'Kelembaban ${weather.humidity.toStringAsFixed(0)}%. '
-              'Risiko penyakit jamur meningkat drastis!',
-          level: AlertLevel.danger,
-          category: AlertCategory.weather,
-          timestamp: now,
-          actionText: 'Semprotkan fungisida preventif',
-        ),
-      );
-    } else if (weather.humidity > 80) {
-      alerts.add(
-        WeatherAlert(
-          id: 'humidity_moderate_${now.millisecondsSinceEpoch}',
-          title: '💨 Kelembaban Tinggi',
-          message:
-              'Kelembaban ${weather.humidity.toStringAsFixed(0)}%. '
-              'Pantau tanda-tanda penyakit jamur.',
-          level: AlertLevel.warning,
-          category: AlertCategory.weather,
-          timestamp: now,
-        ),
-      );
-    }
-
-    // Strong wind
-    if (weather.windSpeed > 25) {
-      alerts.add(
-        WeatherAlert(
-          id: 'wind_strong_${now.millisecondsSinceEpoch}',
-          title: '🌀 Angin Kencang!',
-          message:
-              'Kecepatan angin ${weather.windSpeed.toStringAsFixed(1)} km/jam. '
-              'Pasang penyangga tanaman.',
-          level: AlertLevel.danger,
-          category: AlertCategory.weather,
-          timestamp: now,
-          actionText: 'Pasang ajir penyangga',
-        ),
-      );
-    } else if (weather.windSpeed > 15) {
-      alerts.add(
-        WeatherAlert(
-          id: 'wind_moderate_${now.millisecondsSinceEpoch}',
-          title: '💨 Angin Cukup Kencang',
-          message:
-              'Kecepatan angin ${weather.windSpeed.toStringAsFixed(1)} km/jam. '
-              'Hindari penyemprotan pestisida.',
-          level: AlertLevel.warning,
-          category: AlertCategory.weather,
-          timestamp: now,
-        ),
-      );
-    }
-
-    return alerts;
-  }
-
-  /// Get plants affected by a disease
-  List<String> _getAffectedPlants(String diseaseId) {
-    switch (diseaseId) {
-      case 'rice_blast':
-      case 'rice_tungro':
-        return ['Padi'];
-      case 'corn_downy_mildew':
-        return ['Jagung'];
-      case 'chili_anthracnose':
-      case 'chili_yellow_leaf_curl':
-        return ['Cabai'];
-      case 'onion_purple_blotch':
-        return ['Bawang Merah', 'Bawang Putih'];
-      default:
-        return [];
-    }
-  }
-
-  /// Get alerts count by level
-  Map<AlertLevel, int> getAlertCounts(List<WeatherAlert> alerts) {
-    return {
-      AlertLevel.danger: alerts
-          .where((a) => a.level == AlertLevel.danger)
-          .length,
-      AlertLevel.warning: alerts
-          .where((a) => a.level == AlertLevel.warning)
-          .length,
-      AlertLevel.info: alerts.where((a) => a.level == AlertLevel.info).length,
+    const order = {
+      AlertLevel.danger: 0,
+      AlertLevel.warning: 1,
+      AlertLevel.info: 2,
     };
+    // List.sort is not stable, so equal levels keep their order by index.
+    final indexed = alerts.indexed.toList()
+      ..sort((a, b) {
+        final byLevel = order[a.$2.level]!.compareTo(order[b.$2.level]!);
+        return byLevel != 0 ? byLevel : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, alert) in indexed) alert];
   }
 
-  /// Generate sample weather for demo/testing
-  Weather generateSampleWeather({
-    String condition = 'Cerah Berawan',
-    double? temperature,
-    double? humidity,
-    double? rainfall,
-    double? windSpeed,
-  }) {
-    return Weather(
-      date: DateTime.now(),
-      temperature: temperature ?? 28.0,
-      humidity: humidity ?? 75.0,
-      rainfall: rainfall ?? 0.0,
-      windSpeed: windSpeed ?? 8.0,
-      condition: condition,
-      description: 'Cuaca ${condition.toLowerCase()} dengan suhu nyaman',
-      uvIndex: 6,
-      cloudCover: 40,
-      locationName: 'Lombok Tengah, NTB',
-      latitude: -8.5833,
-      longitude: 116.1167,
-    );
+  static Map<AlertLevel, int> countByLevel(List<WeatherAlert> alerts) => {
+    for (final level in AlertLevel.values)
+      level: alerts.where((alert) => alert.level == level).length,
+  };
+
+  List<WeatherAlert> _outbreakAlerts(
+    WeatherReport report,
+    List<OutbreakData> outbreaks,
+  ) {
+    const distance = Distance();
+    final here = LatLng(report.district.latitude, report.district.longitude);
+    return [
+      for (final outbreak in outbreaks)
+        if (outbreak.isOngoing &&
+            distance.as(
+                  LengthUnit.Kilometer,
+                  here,
+                  LatLng(outbreak.latitude, outbreak.longitude),
+                ) <=
+                nearbyKm)
+          WeatherAlert(
+            id: 'outbreak_${outbreak.id}',
+            title: '${outbreak.diseaseName} dilaporkan di sekitar',
+            message:
+                '${outbreak.reportCount} laporan pengguna untuk '
+                '${outbreak.affectedCrop} di sekitar ${outbreak.locationName}.',
+            level:
+                outbreak.status == OutbreakStatus.critical ||
+                    outbreak.status == OutbreakStatus.spreading
+                ? AlertLevel.danger
+                : AlertLevel.warning,
+            category: AlertCategory.disease,
+            timestamp: outbreak.lastReportedAt,
+            actionText: 'Periksa lahan Anda',
+            diseaseId: outbreak.diseaseId,
+            affectedPlants: [outbreak.affectedCrop],
+          ),
+    ];
   }
 
-  /// Generate high-risk weather scenario for demo
-  Weather generateHighRiskWeather() {
-    return Weather(
-      date: DateTime.now(),
-      temperature: 28.0,
-      humidity: 92.0, // High humidity = fungal risk
-      rainfall: 15.0, // After rain = disease spread
-      windSpeed: 8.0,
-      condition: 'Hujan Ringan',
-      description: 'Cuaca lembab setelah hujan, waspada penyakit',
-      uvIndex: 3,
-      cloudCover: 80,
-      locationName: 'Lombok Tengah, NTB',
-      latitude: -8.5833,
-      longitude: 116.1167,
+  List<WeatherAlert> _weatherAlerts(WeatherReport report) {
+    final today = report.forecast.today;
+    if (today == null) return const [];
+
+    WeatherAlert alert(
+      String id,
+      AlertLevel level,
+      String title,
+      String message,
+      String action,
+    ) => WeatherAlert(
+      id: id,
+      title: title,
+      message: message,
+      level: level,
+      category: AlertCategory.weather,
+      timestamp: report.fetchedAt,
+      actionText: action,
     );
+
+    final hottest = today.maxTemperature ?? today.temperature;
+    final temperature = hottest.toStringAsFixed(0);
+    final wind = today.windSpeed.toStringAsFixed(0);
+    return [
+      if (today.rain == RainLevel.heavy)
+        alert(
+          'rain',
+          AlertLevel.danger,
+          '${today.conditionText} hari ini',
+          'BMKG memprakirakan ${today.conditionText.toLowerCase()} di '
+              '${report.district.name}.',
+          'Bersihkan saluran air dan tunda penyemprotan',
+        )
+      else if (today.isRainy)
+        alert(
+          'rain',
+          AlertLevel.warning,
+          '${today.conditionText} hari ini',
+          'Sekitar ${today.rainyHours} jam hujan diprakirakan di '
+              '${report.district.name}.',
+          'Tunda penyemprotan sampai daun kering',
+        ),
+      if (hottest > 35)
+        alert(
+          'heat',
+          AlertLevel.danger,
+          'Suhu sangat tinggi',
+          'Suhu bisa mencapai $temperature°C.',
+          'Tambah penyiraman di pagi dan sore hari',
+        )
+      else if (hottest > 33)
+        alert(
+          'heat',
+          AlertLevel.warning,
+          'Cuaca panas',
+          'Suhu bisa mencapai $temperature°C.',
+          'Semprot di pagi atau sore hari',
+        ),
+      if (today.windSpeed > 25)
+        alert(
+          'wind',
+          AlertLevel.danger,
+          'Angin kencang',
+          'Kecepatan angin bisa mencapai $wind km/jam.',
+          'Pasang penyangga dan jangan menyemprot',
+        )
+      else if (today.windSpeed > 20)
+        alert(
+          'wind',
+          AlertLevel.warning,
+          'Angin cukup kencang',
+          'Kecepatan angin bisa mencapai $wind km/jam.',
+          'Tunda penyemprotan',
+        ),
+    ];
   }
 }

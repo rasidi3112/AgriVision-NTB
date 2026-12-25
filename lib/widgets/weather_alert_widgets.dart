@@ -234,7 +234,7 @@ class WeatherAlertSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final counts = WeatherAlertService().getAlertCounts(alerts);
+    final counts = WeatherAlertService.countByLevel(alerts);
     final dangerCount = counts[AlertLevel.danger] ?? 0;
     final warningCount = counts[AlertLevel.warning] ?? 0;
 
@@ -379,7 +379,7 @@ class WeatherAlertsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final counts = WeatherAlertService().getAlertCounts(alerts);
+    final counts = WeatherAlertService.countByLevel(alerts);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
