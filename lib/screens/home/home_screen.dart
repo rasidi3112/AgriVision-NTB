@@ -6,10 +6,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
+import '../../data/ntb_regions.dart';
 import '../../providers/app_provider.dart';
+import '../../providers/field_provider.dart';
+import '../../utils/scan_text.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/weather_alert_widgets.dart';
 import '../../services/weather_alert_service.dart';
+import '../scan/scan_result_screen.dart';
 import '../scan/scan_screen.dart';
 import '../consultation/consultation_screen.dart';
 import '../map/outbreak_map_screen.dart';
@@ -31,8 +35,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late AnimationController _pulseController;
-  final WeatherAlertService _alertService = WeatherAlertService();
-  List<WeatherAlert> _weatherAlerts = [];
 
   @override
   void initState() {
@@ -41,19 +43,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       duration: const Duration(seconds: 2),
       vsync: this,
     )..repeat(reverse: true);
-    _loadWeatherAlerts();
-  }
-
-  Future<void> _loadWeatherAlerts() async {
-    // Generate alerts based on current weather conditions
-    // In production, this would use real weather API data
-    final weather = _alertService.generateHighRiskWeather();
-    final alerts = _alertService.generateAlerts(weather);
-    if (mounted) {
-      setState(() {
-        _weatherAlerts = alerts;
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<FieldProvider>().initialize(
+        context.read<AppProvider>().currentUser,
+      );
+    });
   }
 
   @override
@@ -73,8 +68,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Consumer<AppProvider>(
-        builder: (context, provider, child) {
+      body: Consumer2<AppProvider, FieldProvider>(
+        builder: (context, provider, field, child) {
+          final alerts = field.alertsFor(
+            provider.currentUser?.farmTypes ?? const [],
+          );
           return Stack(
             children: [
               // Background gradient
@@ -102,8 +100,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     SliverToBoxAdapter(child: _buildQuickStats(provider)),
 
                     // Weather Smart Alerts
-                    if (_weatherAlerts.isNotEmpty)
-                      SliverToBoxAdapter(child: _buildWeatherAlerts()),
+                    if (alerts.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: _buildWeatherAlerts(alerts, field.district),
+                      ),
 
                     // Main Features
                     SliverToBoxAdapter(child: _buildMainFeatures(context)),
@@ -279,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildWeatherAlerts() {
+  Widget _buildWeatherAlerts(List<WeatherAlert> alerts, NtbDistrict district) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -294,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ),
               const SizedBox(width: 8),
               Text(
-                'Smart Weather Alert',
+                '${'home.field_alerts'.tr()} · ${district.name}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -305,8 +305,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 10),
           WeatherAlertSummary(
-            alerts: _weatherAlerts,
-            onViewAll: () => WeatherAlertsSheet.show(context, _weatherAlerts),
+            alerts: alerts,
+            onViewAll: () => WeatherAlertsSheet.show(context, alerts),
           ).animate().fadeIn(delay: 750.ms).slideY(begin: 0.1),
         ],
       ),
@@ -431,7 +431,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               padding: const EdgeInsets.all(16),
               onTap: () {
                 provider.setCurrentScanResult(scan);
-                // Navigate to detail
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ScanResultScreen(scanResult: scan),
+                  ),
+                );
               },
               child: Row(
                 children: [
@@ -454,8 +459,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          scan.detectedDisease?.nameIndonesia ??
-                              'scan.healthy_plant'.tr(),
+                          scanTitle(scan),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -476,14 +480,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       StatusBadge(
-                        text: scan.severityText,
-                        color: scan.detectedDisease != null
+                        text: scanStatusText(scan),
+                        color: scan.isDiseased
                             ? AppTheme.dangerRed
-                            : AppTheme.successGreen,
+                            : scan.isHealthy
+                            ? AppTheme.successGreen
+                            : AppTheme.warningOrange,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${scan.confidenceScore.toStringAsFixed(0)}%',
+                        scan.isPending
+                            ? '-'
+                            : '${scan.confidenceScore.toStringAsFixed(0)}%',
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 12,

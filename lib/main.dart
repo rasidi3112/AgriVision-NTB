@@ -7,18 +7,15 @@ import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'config/app_theme.dart';
 import 'config/ntb_localizations.dart';
 import 'providers/app_provider.dart';
+import 'providers/field_provider.dart';
 import 'screens/main_navigation.dart';
 import 'screens/auth/onboarding_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Load environment variables (API keys)
-  await dotenv.load(fileName: ".env");
 
   // Initialize easy_localization
   await EasyLocalization.ensureInitialized();
@@ -66,8 +63,11 @@ class AgriVisionApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AppProvider()..initialize(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AppProvider()..initialize()),
+        ChangeNotifierProvider(create: (_) => FieldProvider()),
+      ],
       child: Consumer<AppProvider>(
         builder: (context, appProvider, child) {
           return MaterialApp(
