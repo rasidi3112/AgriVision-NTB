@@ -1,0 +1,735 @@
+[
+ {
+  "id": "rice_blast",
+  "name": "Rice Blast",
+  "name_id": "Blas Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_brown_spot",
+  "name": "Brown Spot",
+  "name_id": "Bercak Coklat Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_bacterial_leaf_blight",
+  "name": "Bacterial Leaf Blight",
+  "name_id": "Hawar Daun Bakteri Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_sheath_blight",
+  "name": "Sheath Blight",
+  "name_id": "Hawar Pelepah Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_tungro",
+  "name": "Rice Tungro",
+  "name_id": "Tungro Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_grassy_stunt",
+  "name": "Grassy Stunt",
+  "name_id": "Kerdil Rumput Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_ragged_stunt",
+  "name": "Ragged Stunt",
+  "name_id": "Kerdil Compeng Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_stem_rot",
+  "name": "Stem Rot",
+  "name_id": "Busuk Batang Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_leaf_scald",
+  "name": "Leaf Scald",
+  "name_id": "Lepuh Daun Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_false_smut",
+  "name": "False Smut",
+  "name_id": "Gosong Palsu Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_narrow_brown_spot",
+  "name": "Narrow Brown Spot",
+  "name_id": "Bercak Coklat Sempit Padi",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "rice_bakanae",
+  "name": "Bakanae Disease",
+  "name_id": "Penyakit Bakanae",
+  "plants": [
+   "Padi"
+  ]
+ },
+ {
+  "id": "corn_downy_mildew",
+  "name": "Downy Mildew",
+  "name_id": "Bulai Jagung",
+  "plants": [
+   "Jagung",
+   "Sorgum"
+  ]
+ },
+ {
+  "id": "corn_leaf_blight",
+  "name": "Northern Corn Leaf Blight",
+  "name_id": "Hawar Daun Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_rust",
+  "name": "Common Rust",
+  "name_id": "Karat Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_southern_rust",
+  "name": "Southern Rust",
+  "name_id": "Karat Selatan Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_stalk_rot",
+  "name": "Stalk Rot",
+  "name_id": "Busuk Batang Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_ear_rot",
+  "name": "Ear Rot",
+  "name_id": "Busuk Tongkol Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_gray_leaf_spot",
+  "name": "Gray Leaf Spot",
+  "name_id": "Bercak Daun Abu-abu Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_maize_streak",
+  "name": "Maize Streak Virus",
+  "name_id": "Virus Belang Jagung",
+  "plants": [
+   "Jagung",
+   "Sorgum"
+  ]
+ },
+ {
+  "id": "corn_smut",
+  "name": "Common Smut",
+  "name_id": "Gosong Jagung (Bengkak)",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "corn_leaf_spot",
+  "name": "Curvularia Leaf Spot",
+  "name_id": "Bercak Daun Curvularia Jagung",
+  "plants": [
+   "Jagung",
+   "Sorgum",
+   "Padi"
+  ]
+ },
+ {
+  "id": "corn_crazy_top",
+  "name": "Crazy Top",
+  "name_id": "Pucuk Gila Jagung",
+  "plants": [
+   "Jagung",
+   "Sorgum",
+   "Padi"
+  ]
+ },
+ {
+  "id": "corn_bacterial_stalk_rot",
+  "name": "Bacterial Stalk Rot",
+  "name_id": "Busuk Batang Bakteri Jagung",
+  "plants": [
+   "Jagung"
+  ]
+ },
+ {
+  "id": "chili_anthracnose",
+  "name": "Anthracnose",
+  "name_id": "Antraknosa Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_bacterial_wilt",
+  "name": "Bacterial Wilt",
+  "name_id": "Layu Bakteri Cabai",
+  "plants": [
+   "Cabai",
+   "Tomat",
+   "Terong"
+  ]
+ },
+ {
+  "id": "chili_fusarium_wilt",
+  "name": "Fusarium Wilt",
+  "name_id": "Layu Fusarium Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_cercospora_leaf_spot",
+  "name": "Cercospora Leaf Spot",
+  "name_id": "Bercak Daun Cercospora Cabai (Mata Katak)",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_powdery_mildew",
+  "name": "Powdery Mildew",
+  "name_id": "Embun Tepung Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika",
+   "Tomat",
+   "Terong"
+  ]
+ },
+ {
+  "id": "chili_phytophthora_blight",
+  "name": "Phytophthora Blight",
+  "name_id": "Hawar Phytophthora Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_mosaic_virus",
+  "name": "Chili Mosaic Virus",
+  "name_id": "Virus Mosaik Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_yellow_leaf_curl",
+  "name": "Yellow Leaf Curl",
+  "name_id": "Keriting Kuning Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_bacterial_spot",
+  "name": "Bacterial Spot",
+  "name_id": "Bercak Bakteri Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika",
+   "Tomat"
+  ]
+ },
+ {
+  "id": "chili_damping_off",
+  "name": "Damping Off",
+  "name_id": "Rebah Semai Cabai",
+  "plants": [
+   "Cabai",
+   "Tomat",
+   "Terong",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_leaf_curl",
+  "name": "Leaf Curl Disease",
+  "name_id": "Keriting Daun Cabai",
+  "plants": [
+   "Cabai",
+   "Paprika"
+  ]
+ },
+ {
+  "id": "chili_root_knot",
+  "name": "Root Knot Nematode",
+  "name_id": "Nematoda Puru Akar Cabai",
+  "plants": [
+   "Cabai",
+   "Tomat",
+   "Terong",
+   "Wortel"
+  ]
+ },
+ {
+  "id": "tomato_late_blight",
+  "name": "Late Blight",
+  "name_id": "Hawar Daun Tomat (Busuk Daun)",
+  "plants": [
+   "Tomat",
+   "Kentang"
+  ]
+ },
+ {
+  "id": "tomato_early_blight",
+  "name": "Early Blight",
+  "name_id": "Bercak Kering Tomat (Alternaria)",
+  "plants": [
+   "Tomat",
+   "Kentang",
+   "Cabai",
+   "Terong"
+  ]
+ },
+ {
+  "id": "tomato_fusarium_wilt",
+  "name": "Fusarium Wilt",
+  "name_id": "Layu Fusarium Tomat",
+  "plants": [
+   "Tomat"
+  ]
+ },
+ {
+  "id": "tomato_bacterial_wilt",
+  "name": "Bacterial Wilt",
+  "name_id": "Layu Bakteri Tomat",
+  "plants": [
+   "Tomat",
+   "Cabai",
+   "Terong",
+   "Kentang"
+  ]
+ },
+ {
+  "id": "tomato_leaf_mold",
+  "name": "Leaf Mold",
+  "name_id": "Kapang Daun Tomat",
+  "plants": [
+   "Tomat"
+  ]
+ },
+ {
+  "id": "tomato_septoria_leaf_spot",
+  "name": "Septoria Leaf Spot",
+  "name_id": "Bercak Septoria Tomat",
+  "plants": [
+   "Tomat"
+  ]
+ },
+ {
+  "id": "tomato_mosaic",
+  "name": "Tomato Mosaic Virus",
+  "name_id": "Virus Mosaik Tomat",
+  "plants": [
+   "Tomat",
+   "Cabai",
+   "Paprika",
+   "Terong"
+  ]
+ },
+ {
+  "id": "tomato_yellow_leaf_curl",
+  "name": "Yellow Leaf Curl",
+  "name_id": "Keriting Kuning Tomat (TYLCV)",
+  "plants": [
+   "Tomat"
+  ]
+ },
+ {
+  "id": "tomato_blossom_end_rot",
+  "name": "Blossom End Rot",
+  "name_id": "Busuk Ujung Bunga Tomat",
+  "plants": [
+   "Tomat",
+   "Cabai",
+   "Paprika",
+   "Semangka",
+   "Terong"
+  ]
+ },
+ {
+  "id": "tomato_target_spot",
+  "name": "Target Spot",
+  "name_id": "Bercak Target Tomat (Corynespora)",
+  "plants": [
+   "Tomat",
+   "Mentimun",
+   "Kedelai",
+   "Pepaya",
+   "Karet"
+  ]
+ },
+ {
+  "id": "onion_purple_blotch",
+  "name": "Purple Blotch",
+  "name_id": "Bercak Ungu Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Putih",
+   "Bawang Bombay"
+  ]
+ },
+ {
+  "id": "onion_downy_mildew",
+  "name": "Downy Mildew",
+  "name_id": "Bulai Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Putih"
+  ]
+ },
+ {
+  "id": "onion_fusarium_basal_rot",
+  "name": "Fusarium Basal Rot",
+  "name_id": "Busuk Pangkal Bawang (Moler)",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Putih"
+  ]
+ },
+ {
+  "id": "onion_anthracnose",
+  "name": "Anthracnose Twister",
+  "name_id": "Antraknosa Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Daun"
+  ]
+ },
+ {
+  "id": "onion_white_rot",
+  "name": "White Rot",
+  "name_id": "Busuk Putih Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Putih",
+   "Bawang Bombay",
+   "Daun Bawang"
+  ]
+ },
+ {
+  "id": "onion_bacterial_soft_rot",
+  "name": "Bacterial Soft Rot",
+  "name_id": "Busuk Lunak Bakteri Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Putih",
+   "Bawang Bombay"
+  ]
+ },
+ {
+  "id": "onion_stemphylium_blight",
+  "name": "Stemphylium Blight",
+  "name_id": "Hawar Stemphylium Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Putih",
+   "Bawang Bombay"
+  ]
+ },
+ {
+  "id": "onion_leaf_blight",
+  "name": "Botrytis Leaf Blight",
+  "name_id": "Hawar Daun Botrytis Bawang",
+  "plants": [
+   "Bawang Merah",
+   "Bawang Bombay",
+   "Daun Bawang"
+  ]
+ },
+ {
+  "id": "soybean_rust",
+  "name": "Asian Soybean Rust",
+  "name_id": "Karat Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "soybean_anthracnose",
+  "name": "Anthracnose",
+  "name_id": "Antraknosa Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "soybean_mosaic",
+  "name": "Soybean Mosaic Virus",
+  "name_id": "Virus Mosaik Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "soybean_bacterial_pustule",
+  "name": "Bacterial Pustule",
+  "name_id": "Pustul Bakteri Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "soybean_frogeye_leaf_spot",
+  "name": "Frogeye Leaf Spot",
+  "name_id": "Bercak Mata Katak Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "soybean_charcoal_rot",
+  "name": "Charcoal Rot",
+  "name_id": "Busuk Arang Kedelai",
+  "plants": [
+   "Kedelai",
+   "Jagung",
+   "Kacang Tanah",
+   "Sorgum"
+  ]
+ },
+ {
+  "id": "soybean_sudden_death",
+  "name": "Sudden Death Syndrome",
+  "name_id": "Sindrom Mati Mendadak Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "soybean_downy_mildew",
+  "name": "Downy Mildew",
+  "name_id": "Bulai Kedelai",
+  "plants": [
+   "Kedelai"
+  ]
+ },
+ {
+  "id": "peanut_leaf_spot",
+  "name": "Cercospora Leaf Spot",
+  "name_id": "Bercak Daun Kacang Tanah",
+  "plants": [
+   "Kacang Tanah"
+  ]
+ },
+ {
+  "id": "peanut_rust",
+  "name": "Peanut Rust",
+  "name_id": "Karat Kacang Tanah",
+  "plants": [
+   "Kacang Tanah"
+  ]
+ },
+ {
+  "id": "peanut_bacterial_wilt",
+  "name": "Bacterial Wilt",
+  "name_id": "Layu Bakteri Kacang Tanah",
+  "plants": [
+   "Kacang Tanah"
+  ]
+ },
+ {
+  "id": "peanut_stem_rot",
+  "name": "Sclerotium Stem Rot",
+  "name_id": "Busuk Batang Sclerotium Kacang Tanah",
+  "plants": [
+   "Kacang Tanah",
+   "Kedelai",
+   "Tomat"
+  ]
+ },
+ {
+  "id": "mungbean_powdery_mildew",
+  "name": "Powdery Mildew",
+  "name_id": "Embun Tepung Kacang Hijau",
+  "plants": [
+   "Kacang Hijau",
+   "Kacang Panjang"
+  ]
+ },
+ {
+  "id": "mungbean_cercospora_leaf_spot",
+  "name": "Cercospora Leaf Spot",
+  "name_id": "Bercak Daun Cercospora Kacang Hijau",
+  "plants": [
+   "Kacang Hijau"
+  ]
+ },
+ {
+  "id": "longbean_rust",
+  "name": "Long Bean Rust",
+  "name_id": "Karat Kacang Panjang",
+  "plants": [
+   "Kacang Panjang",
+   "Buncis"
+  ]
+ },
+ {
+  "id": "banana_fusarium_wilt",
+  "name": "Fusarium Wilt (Panama Disease)",
+  "name_id": "Layu Fusarium Pisang (Penyakit Panama)",
+  "plants": [
+   "Pisang"
+  ]
+ },
+ {
+  "id": "banana_sigatoka",
+  "name": "Black Sigatoka",
+  "name_id": "Sigatoka Hitam Pisang (Bercak Daun Hitam)",
+  "plants": [
+   "Pisang"
+  ]
+ },
+ {
+  "id": "banana_bunchy_top",
+  "name": "Bunchy Top",
+  "name_id": "Kerdil Pisang (Pucuk Bergerombol)",
+  "plants": [
+   "Pisang"
+  ]
+ },
+ {
+  "id": "banana_moko",
+  "name": "Moko Disease (Blood Disease)",
+  "name_id": "Penyakit Moko (Penyakit Darah Pisang)",
+  "plants": [
+   "Pisang"
+  ]
+ },
+ {
+  "id": "mango_anthracnose",
+  "name": "Mango Anthracnose",
+  "name_id": "Antraknosa Mangga",
+  "plants": [
+   "Mangga"
+  ]
+ },
+ {
+  "id": "mango_powdery_mildew",
+  "name": "Powdery Mildew",
+  "name_id": "Embun Tepung Mangga",
+  "plants": [
+   "Mangga"
+  ]
+ },
+ {
+  "id": "papaya_ringspot",
+  "name": "Papaya Ringspot",
+  "name_id": "Bercak Cincin Pepaya",
+  "plants": [
+   "Pepaya"
+  ]
+ },
+ {
+  "id": "watermelon_fusarium_wilt",
+  "name": "Fusarium Wilt",
+  "name_id": "Layu Fusarium Semangka",
+  "plants": [
+   "Semangka",
+   "Melon"
+  ]
+ },
+ {
+  "id": "watermelon_anthracnose",
+  "name": "Anthracnose",
+  "name_id": "Antraknosa Semangka",
+  "plants": [
+   "Semangka",
+   "Melon",
+   "Mentimun"
+  ]
+ },
+ {
+  "id": "cucumber_downy_mildew",
+  "name": "Downy Mildew",
+  "name_id": "Bulai Mentimun",
+  "plants": [
+   "Mentimun",
+   "Melon",
+   "Semangka"
+  ]
+ },
+ {
+  "id": "cucumber_powdery_mildew",
+  "name": "Powdery Mildew",
+  "name_id": "Embun Tepung Mentimun",
+  "plants": [
+   "Mentimun",
+   "Melon",
+   "Labu"
+  ]
+ },
+ {
+  "id": "cabbage_black_rot",
+  "name": "Black Rot",
+  "name_id": "Busuk Hitam Kubis",
+  "plants": [
+   "Kubis",
+   "Sawi",
+   "Brokoli"
+  ]
+ },
+ {
+  "id": "cabbage_clubroot",
+  "name": "Clubroot",
+  "name_id": "Akar Gada Kubis",
+  "plants": [
+   "Kubis",
+   "Sawi",
+   "Brokoli",
+   "Lobak"
+  ]
+ }
+]

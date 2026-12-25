@@ -9,6 +9,7 @@ from fastapi import (
     Depends,
     FastAPI,
     File,
+    Form,
     HTTPException,
     Query,
     Request,
@@ -22,7 +23,7 @@ from fastapi.responses import JSONResponse
 
 from . import __version__, consultation, reports, severity, vision
 from .config import get_settings
-from .errors import ServiceNotConfiguredError, UpstreamError
+from .errors import BusyError, ServiceNotConfiguredError, UpstreamError
 from .ratelimit import RateLimiter, limit_ai_requests
 from .uploads import read_image
 
@@ -54,6 +55,16 @@ def create_app() -> FastAPI:
     async def not_configured(_: Request, error: ServiceNotConfiguredError):
         return JSONResponse({"detail": str(error)}, status.HTTP_503_SERVICE_UNAVAILABLE)
 
+    @app.exception_handler(BusyError)
+    async def busy(_: Request, error: BusyError):
+        return JSONResponse({"detail": str(error)}, status.HTTP_429_TOO_MANY_REQUESTS)
+
+    @app.exception_handler(severity.InvalidImageError)
+    async def invalid_image(_: Request, error: severity.InvalidImageError):
+        return JSONResponse(
+            {"detail": str(error)}, status.HTTP_422_UNPROCESSABLE_CONTENT
+        )
+
     @app.exception_handler(UpstreamError)
     async def upstream_failed(_: Request, error: UpstreamError):
         return JSONResponse({"detail": str(error)}, status.HTTP_502_BAD_GATEWAY)
@@ -66,8 +77,8 @@ def create_app() -> FastAPI:
             "status": "ok",
             "version": __version__,
             "services": {
-                "classification": settings.vision_configured,
-                "consultation": settings.openai_configured,
+                "classification": settings.groq_configured,
+                "consultation": settings.groq_configured,
             },
         }
 
@@ -75,12 +86,7 @@ def create_app() -> FastAPI:
     @app.post("/analyze-severity", tags=["diagnosis"], deprecated=True)
     async def analyze_severity(file: UploadFile = File(...)) -> dict:
         data = await read_image(file)
-        try:
-            result = await run_in_threadpool(severity.analyze, data)
-        except severity.InvalidImageError as error:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)
-            ) from error
+        result = await run_in_threadpool(severity.analyze, data)
         return result.to_dict()
 
     @app.post(
@@ -88,10 +94,14 @@ def create_app() -> FastAPI:
         tags=["diagnosis"],
         dependencies=[Depends(limit_ai_requests)],
     )
-    async def classify(request: Request, file: UploadFile = File(...)) -> dict:
+    async def classify(
+        request: Request,
+        file: UploadFile = File(...),
+        plant: str = Form(default="", max_length=60),
+    ) -> dict:
         data = await read_image(file)
         predictions = await vision.classify(
-            data, get_settings(), request.app.state.http
+            data, plant, get_settings(), request.app.state.http
         )
         return {"predictions": predictions}
 

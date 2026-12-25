@@ -29,15 +29,7 @@ def leaf_image(sick_columns: int = 0) -> np.ndarray:
 @pytest.fixture
 def settings_env(monkeypatch, tmp_path):
     """Isolated settings: no real keys and a temporary database."""
-    for name in (
-        "CUSTOM_VISION_ENDPOINT",
-        "CUSTOM_VISION_PREDICTION_KEY",
-        "CUSTOM_VISION_PROJECT_ID",
-        "CUSTOM_VISION_PUBLISHED_NAME",
-        "AZURE_OPENAI_ENDPOINT",
-        "AZURE_OPENAI_KEY",
-    ):
-        monkeypatch.setenv(name, "")
+    monkeypatch.setenv("GROQ_API_KEY", "")
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
     get_settings.cache_clear()
     yield monkeypatch

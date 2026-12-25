@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -13,17 +14,11 @@ class Settings(BaseSettings):
         env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
     )
 
-    # Azure Custom Vision (leaf disease classifier)
-    custom_vision_endpoint: str = ""
-    custom_vision_prediction_key: str = ""
-    custom_vision_project_id: str = ""
-    custom_vision_published_name: str = ""
-
-    # Azure OpenAI (agronomy consultation)
-    azure_openai_endpoint: str = ""
-    azure_openai_key: str = ""
-    azure_openai_deployment_name: str = "gpt-4o"
-    azure_openai_api_version: str = "2024-10-21"
+    # Groq: one key for the diagnosis and the consultation
+    groq_api_key: SecretStr = SecretStr("")
+    groq_vision_model: str = "qwen/qwen3.8-27b"
+    groq_chat_model: str = "openai/gpt-oss-120b"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
 
     # Service
     database_path: Path = BACKEND_DIR / "data" / "agrivision.db"
@@ -33,19 +28,8 @@ class Settings(BaseSettings):
     upstream_timeout_seconds: float = 30.0
 
     @property
-    def vision_configured(self) -> bool:
-        return all(
-            (
-                self.custom_vision_endpoint,
-                self.custom_vision_prediction_key,
-                self.custom_vision_project_id,
-                self.custom_vision_published_name,
-            )
-        )
-
-    @property
-    def openai_configured(self) -> bool:
-        return bool(self.azure_openai_endpoint and self.azure_openai_key)
+    def groq_configured(self) -> bool:
+        return bool(self.groq_api_key.get_secret_value().strip())
 
     @property
     def origins(self) -> list[str]:
