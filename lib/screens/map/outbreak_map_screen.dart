@@ -1,14 +1,24 @@
 // AgriVision NTB - Outbreak Map Screen
 // Layar peta sebaran penyakit di NTB
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_config.dart';
 import '../../config/app_theme.dart';
+import '../../models/disease.dart';
 import '../../models/outbreak_data.dart';
+import '../../providers/app_provider.dart';
+import '../../providers/field_provider.dart';
+import '../../services/location_service.dart';
+import '../../services/outbreak_service.dart';
 import '../../widgets/common_widgets.dart';
+import '../encyclopedia/disease_detail_screen.dart';
+import '../scan/scan_screen.dart';
 
 class OutbreakMapScreen extends StatefulWidget {
   const OutbreakMapScreen({super.key});
@@ -23,93 +33,21 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
   bool _showHeatmap = true;
   OutbreakData? _selectedOutbreak;
 
-  // Sample outbreak data for NTB
-  final List<OutbreakData> _sampleOutbreaks = [
-    OutbreakData(
-      id: '1',
-      diseaseId: 'leaf_blight',
-      diseaseName: 'Hawar Daun',
-      latitude: -8.5833,
-      longitude: 116.1167,
-      locationName: 'Mataram',
-      regency: 'Kota Mataram',
-      district: 'Mataram',
-      reportCount: 24,
-      averageSeverity: 65,
-      firstReportedAt: DateTime.now().subtract(const Duration(days: 14)),
-      lastReportedAt: DateTime.now().subtract(const Duration(days: 1)),
-      status: OutbreakStatus.active,
-      affectedCrop: 'Jagung',
-    ),
-    OutbreakData(
-      id: '2',
-      diseaseId: 'rust',
-      diseaseName: 'Penyakit Karat',
-      latitude: -8.7167,
-      longitude: 116.2833,
-      locationName: 'Praya',
-      regency: 'Lombok Tengah',
-      district: 'Praya',
-      reportCount: 18,
-      averageSeverity: 45,
-      firstReportedAt: DateTime.now().subtract(const Duration(days: 10)),
-      lastReportedAt: DateTime.now().subtract(const Duration(days: 2)),
-      status: OutbreakStatus.monitoring,
-      affectedCrop: 'Padi',
-    ),
-    OutbreakData(
-      id: '3',
-      diseaseId: 'downy_mildew',
-      diseaseName: 'Bulai',
-      latitude: -8.5000,
-      longitude: 116.4500,
-      locationName: 'Aikmel',
-      regency: 'Lombok Timur',
-      district: 'Aikmel',
-      reportCount: 42,
-      averageSeverity: 78,
-      firstReportedAt: DateTime.now().subtract(const Duration(days: 21)),
-      lastReportedAt: DateTime.now(),
-      status: OutbreakStatus.spreading,
-      affectedCrop: 'Jagung',
-    ),
-    OutbreakData(
-      id: '4',
-      diseaseId: 'anthracnose',
-      diseaseName: 'Antraknosa',
-      latitude: -8.4500,
-      longitude: 116.0667,
-      locationName: 'Senggigi',
-      regency: 'Lombok Barat',
-      district: 'Batulayar',
-      reportCount: 8,
-      averageSeverity: 35,
-      firstReportedAt: DateTime.now().subtract(const Duration(days: 5)),
-      lastReportedAt: DateTime.now().subtract(const Duration(days: 1)),
-      status: OutbreakStatus.contained,
-      affectedCrop: 'Cabai',
-    ),
-    OutbreakData(
-      id: '5',
-      diseaseId: 'bacterial_wilt',
-      diseaseName: 'Layu Bakteri',
-      latitude: -8.6500,
-      longitude: 117.4167,
-      locationName: 'Sumbawa Besar',
-      regency: 'Sumbawa',
-      district: 'Sumbawa',
-      reportCount: 31,
-      averageSeverity: 72,
-      firstReportedAt: DateTime.now().subtract(const Duration(days: 18)),
-      lastReportedAt: DateTime.now(),
-      status: OutbreakStatus.critical,
-      affectedCrop: 'Cabai',
-    ),
-  ];
+  /// Shows only this phone's own findings instead of the community map.
+  bool _showOwn = false;
+  List<OutbreakData> _outbreaks = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<FieldProvider>().loadOutbreaks();
+    });
+  }
 
   List<OutbreakData> get _filteredOutbreaks {
-    if (_selectedFilter == 'all') return _sampleOutbreaks;
-    return _sampleOutbreaks.where((o) {
+    if (_selectedFilter == 'all') return _outbreaks;
+    return _outbreaks.where((o) {
       switch (_selectedFilter) {
         case 'critical':
           return o.status == OutbreakStatus.critical ||
@@ -128,6 +66,16 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final field = context.watch<FieldProvider>();
+    final scans = context.watch<AppProvider>().scanResults;
+    final community = field.outbreaks;
+    // Without community data the farmer's own findings are still worth a map.
+    final showOwn = _showOwn || community == null;
+    _outbreaks = showOwn ? OutbreakService.fromScans(scans) : community;
+    if (!_outbreaks.any((o) => o.id == _selectedOutbreak?.id)) {
+      _selectedOutbreak = null;
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -149,7 +97,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
               // Base tile layer
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.agrivision.ntb',
+                userAgentPackageName: 'com.agrivision.agrivision_ntb',
               ),
 
               // Heatmap circles
@@ -158,7 +106,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                   circles: _filteredOutbreaks.map((outbreak) {
                     return CircleMarker(
                       point: LatLng(outbreak.latitude, outbreak.longitude),
-                      radius: 30 + (outbreak.reportCount * 0.5),
+                      radius: math.min(30 + outbreak.reportCount * 0.5, 60),
                       color: Color(outbreak.severityColor).withAlpha(100),
                       borderColor: Color(outbreak.severityColor),
                       borderStrokeWidth: 2,
@@ -287,36 +235,22 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
+                        TextButton.icon(
+                          onPressed: community == null
+                              ? () => field.loadOutbreaks()
+                              : () => setState(() => _showOwn = !_showOwn),
+                          style: TextButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppTheme.primaryGreen,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                          icon: Icon(
+                            showOwn ? Icons.person : Icons.groups,
+                            size: 18,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppTheme.successGreen,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'LIVE',
-                                style: TextStyle(
-                                  color: AppTheme.primaryGreen,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
+                          label: Text(
+                            showOwn
+                                ? 'map.source_own'.tr()
+                                : 'map.source_community'.tr(),
                           ),
                         ),
                       ],
@@ -334,12 +268,12 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                         _buildFilterChip(
                           'all',
                           'history.filter_all'.tr(),
-                          _filteredOutbreaks.length,
+                          _outbreaks.length,
                         ),
                         _buildFilterChip(
                           'critical',
                           'map.critical'.tr(),
-                          _sampleOutbreaks
+                          _outbreaks
                               .where(
                                 (o) =>
                                     o.status == OutbreakStatus.critical ||
@@ -350,7 +284,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                         _buildFilterChip(
                           'jagung',
                           'Jagung',
-                          _sampleOutbreaks
+                          _outbreaks
                               .where(
                                 (o) => o.affectedCrop.toLowerCase() == 'jagung',
                               )
@@ -359,7 +293,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                         _buildFilterChip(
                           'padi',
                           'Padi',
-                          _sampleOutbreaks
+                          _outbreaks
                               .where(
                                 (o) => o.affectedCrop.toLowerCase() == 'padi',
                               )
@@ -368,7 +302,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                         _buildFilterChip(
                           'cabai',
                           'Cabai',
-                          _sampleOutbreaks
+                          _outbreaks
                               .where(
                                 (o) => o.affectedCrop.toLowerCase() == 'cabai',
                               )
@@ -381,6 +315,26 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
               ),
             ),
           ),
+
+          if (_outbreaks.isEmpty)
+            Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 48),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: AppTheme.cardShadow,
+                ),
+                child: Text(
+                  community == null
+                      ? 'map.empty_offline'.tr()
+                      : 'map.empty'.tr(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.black87, height: 1.5),
+                ),
+              ),
+            ),
 
           // Legend
           Positioned(
@@ -458,17 +412,14 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildStatRow(
-                    'map.affected_crop'.tr(),
-                    '${_sampleOutbreaks.length}',
-                  ),
+                  _buildStatRow('map.areas'.tr(), '${_outbreaks.length}'),
                   _buildStatRow(
                     'map.reports'.tr(),
-                    '${_sampleOutbreaks.fold<int>(0, (sum, o) => sum + o.reportCount)}',
+                    '${_outbreaks.fold<int>(0, (sum, o) => sum + o.reportCount)}',
                   ),
                   _buildStatRow(
                     'map.critical'.tr(),
-                    '${_sampleOutbreaks.where((o) => o.status == OutbreakStatus.critical).length}',
+                    '${_outbreaks.where((o) => o.status == OutbreakStatus.critical).length}',
                   ),
                 ],
               ),
@@ -514,18 +465,25 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
           const SizedBox(height: 8),
           FloatingActionButton.small(
             heroTag: 'my_location',
-            onPressed: () {
-              _mapController.move(
-                LatLng(AppConfig.defaultLat, AppConfig.defaultLng),
-                8.5,
-              );
-            },
+            onPressed: _goToMyLocation,
             backgroundColor: AppTheme.primaryGreen,
             child: const Icon(Icons.my_location, color: Colors.white),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _goToMyLocation() async {
+    final position = await LocationService().getCurrentLocation();
+    if (!mounted) return;
+    if (position == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('map.no_location'.tr())));
+      return;
+    }
+    _mapController.move(LatLng(position.latitude, position.longitude), 11);
   }
 
   Widget _buildFilterChip(String value, String label, int count) {
@@ -700,9 +658,16 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    // Navigate to outbreak detail
-                  },
+                  onPressed: Disease.getById(outbreak.diseaseId) == null
+                      ? null
+                      : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DiseaseDetailScreen(
+                              disease: Disease.getById(outbreak.diseaseId)!,
+                            ),
+                          ),
+                        ),
                   icon: const Icon(Icons.info_outline),
                   label: Text('common.detail'.tr()),
                   style: OutlinedButton.styleFrom(
@@ -714,9 +679,10 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    // Report new case
-                  },
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ScanScreen()),
+                  ),
                   icon: const Icon(Icons.add_a_photo),
                   label: Text('common.report'.tr()),
                   style: ElevatedButton.styleFrom(
