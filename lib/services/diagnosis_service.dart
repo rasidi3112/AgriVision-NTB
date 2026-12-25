@@ -7,30 +7,25 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/disease.dart';
+import '../models/leaf_prediction.dart';
 import '../models/scan_result.dart';
 import 'api_client.dart';
+import 'groq_service.dart';
 import 'severity_analyzer.dart';
 
-class Prediction {
-  final String tag;
-
-  /// 0-1
-  final double probability;
-
-  const Prediction({required this.tag, required this.probability});
-
-  factory Prediction.fromJson(Map<String, dynamic> json) => Prediction(
-    tag: json['tag'] as String,
-    probability: (json['probability'] as num).toDouble(),
-  );
-}
-
 class DiagnosisService {
-  DiagnosisService({ApiClient? api, SeverityAnalyzer? analyzer})
-    : _api = api ?? ApiClient(),
-      _analyzer = analyzer ?? const SeverityAnalyzer();
+  DiagnosisService({
+    ApiClient? api,
+    GroqService? groq,
+    SeverityAnalyzer? analyzer,
+  }) : _api = api ?? ApiClient(),
+       _groq = groq ?? GroqService(),
+       _analyzer = analyzer ?? const SeverityAnalyzer();
 
   final ApiClient _api;
+
+  /// Used instead of the server when the farmer saved a Groq key.
+  final GroqService _groq;
   final SeverityAnalyzer _analyzer;
 
   /// Below this probability the answer is shown as uncertain.
@@ -83,10 +78,20 @@ class DiagnosisService {
     SeverityMeasurement measurement,
   ) async {
     try {
-      final body = await _api.postImage('/api/v1/classify', bytes);
-      final predictions = (body['predictions'] as List)
-          .map((p) => Prediction.fromJson(p as Map<String, dynamic>))
-          .toList();
+      final List<Prediction> predictions;
+      if (await _groq.isConfigured) {
+        predictions = await _groq.classify(bytes, scan.plantType);
+      } else {
+        final body = await _api.postImage(
+          '/api/v1/classify',
+          bytes,
+          fields: {'plant': scan.plantType},
+        );
+        predictions = [
+          for (final item in body['predictions'] as List)
+            Prediction.fromJson(item as Map<String, dynamic>),
+        ];
+      }
       return interpret(scan, predictions, measurement);
     } on ApiException catch (error) {
       debugPrint('Diagnosis: $error');

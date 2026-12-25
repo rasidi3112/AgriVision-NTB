@@ -58,8 +58,9 @@
         "uncertain_title": "Not Certain Yet",
         "status_uncertain": "Uncertain",
         "possibly": "Possibly: {disease}",
-        "pending_message": "The photo is saved but not diagnosed, because the server could not be reached. This does not mean the plant is healthy. The diagnosis is tried again when you are online.",
-        "uncertain_message": "The result is not clear enough to rely on. Take another photo of one leaf from 10-20 cm in good light, or ask an extension officer."
+        "pending_message": "The photo is saved but not diagnosed yet. This does not mean the plant is healthy. Make sure you are online and a Groq API key is set in the Profile menu. The diagnosis is then tried again automatically.",
+        "uncertain_message": "The result is not clear enough to rely on. Take another photo of one leaf from 10-20 cm in good light, or ask an extension officer.",
+        "confidence_short": "Sure"
     },
     "consultation": {
         "title": "AI Consultation",
@@ -105,17 +106,18 @@
         "quick_ask_medicine": "What medicine do you recommend for this disease?",
         "quick_ask_schedule": "When is the right spraying schedule?",
         "quick_ask_organic": "Are there organic treatment alternatives?",
-        "powered_by": "Powered by Microsoft Azure AI",
+        "powered_by": "Powered by Groq",
         "typing": "Typing...",
         "welcome": "Welcome to AgriVision Consultation! 🌱\n\nAsk about crop care, diseases, or fertilizer.\n\nExamples:\n• How do I treat rice blast?\n• When is the best time to spray?",
         "welcome_scan": "The scan of your {plant} suggests {disease}, with symptoms on about {severity}% of the leaf. I am preparing advice.",
         "first_question": "My {plant} may have {disease}. What should I do?",
         "error_unreachable": "⚠️ The server cannot be reached. Check your internet connection.",
         "error_rate_limited": "⚠️ Too many questions in a short time. Try again in a minute.",
-        "error_not_configured": "⚠️ This app is not connected to a consultation server yet.",
+        "error_not_configured": "⚠️ AI consultation is off. Enter a Groq API key in the Profile menu.",
         "error_service": "⚠️ The consultation service has a problem. Try again later.",
         "from_encyclopedia": "Meanwhile, this is what the built-in encyclopedia says:",
-        "offline_general": "General advice:\n1. Separate sick plants from healthy ones\n2. Water at the base and keep the leaves dry\n3. Keep air moving around the plants\n4. Contact your local extension officer"
+        "offline_general": "General advice:\n1. Separate sick plants from healthy ones\n2. Water at the base and keep the leaves dry\n3. Keep air moving around the plants\n4. Contact your local extension officer",
+        "error_invalid_key": "⚠️ Groq rejected the API key. Check it in the Profile menu."
     },
     "map": {
         "title": "Disease Outbreak Map",
@@ -311,7 +313,7 @@
         "version": "Version {version}",
         "description": "AI-based plant disease detection app to help farmers in West Nusa Tenggara.",
         "developed_for": "Built for the farmers of West Nusa Tenggara",
-        "powered_by": "Powered by Azure AI services"
+        "powered_by": "Powered by Groq"
     },
     "language": {
         "title": "Select Language",
@@ -987,7 +989,7 @@
         "items_to_sync": "items to sync",
         "running": "Sync is already running",
         "offline": "No internet connection",
-        "not_configured": "This app is not connected to a server yet",
+        "not_configured": "AI is off. Enter a Groq API key in the Profile menu.",
         "partial": "{count} items failed. They will be tried again later.",
         "done": "Done: {count} items updated"
     },
@@ -1188,5 +1190,19 @@
     "shop": {
         "sample_notice": "The list below is only an example and has not been verified. Use the map to find real shops.",
         "find_on_maps": "Find farm shops on the map"
+    },
+    "groq": {
+        "title": "Groq API Key",
+        "active": "Active: diagnosis and consultation are ready",
+        "inactive": "Not set. Tap to turn on AI",
+        "explanation": "This key turns on photo diagnosis and consultation. It is stored only on this phone, and photos and questions go directly to Groq.",
+        "label": "API key",
+        "replace": "Replace API key",
+        "empty": "Enter an API key first.",
+        "invalid": "Groq rejected this key. Check that it was copied completely.",
+        "check_failed": "The key could not be checked. Make sure you are online and try again.",
+        "checking": "Checking...",
+        "get_key": "Create a free key at console.groq.com",
+        "remove": "Remove the key from this phone"
     }
 }

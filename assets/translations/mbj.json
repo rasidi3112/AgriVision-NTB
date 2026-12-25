@@ -97,7 +97,7 @@
         "quick_ask_medicine": "Obat nafa saki nggomi rekomendasikan ntoi penyakit ake?",
         "quick_ask_schedule": "Pira jadwal penyemprotan saki tepat?",
         "quick_ask_organic": "Wara waura alternatif penanganan organik?",
-        "powered_by": "Didukung oleh Microsoft Azure AI",
+        "powered_by": "Didukung oleh Groq",
         "typing": "Lagi ketik..."
     },
     "map": {
@@ -279,7 +279,7 @@
         "version": "Versi {version}",
         "description": "Aplikasi deteksi penyakit tanaman berbasis AI ntoi tulung petani NTB.",
         "developed_for": "Wau ntoi petani NTB",
-        "powered_by": "Didukung layanan Azure AI"
+        "powered_by": "Didukung Groq"
     },
     "language": {
         "title": "Pili Bahasa",

@@ -233,6 +233,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         reason = 'consultation.error_rate_limited'.tr();
       case ApiFailure.notConfigured:
         reason = 'consultation.error_not_configured'.tr();
+      case ApiFailure.invalidKey:
+        reason = 'consultation.error_invalid_key'.tr();
       case ApiFailure.rejected:
       case ApiFailure.serviceError:
         reason = 'consultation.error_service'.tr();

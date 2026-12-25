@@ -58,8 +58,9 @@
         "uncertain_title": "Belum Dapat Dipastikan",
         "status_uncertain": "Belum pasti",
         "possibly": "Kemungkinan: {disease}",
-        "pending_message": "Foto sudah tersimpan, tetapi belum didiagnosis karena server tidak dapat dihubungi. Ini bukan tanda tanaman sehat. Diagnosis dicoba lagi otomatis saat ada internet.",
-        "uncertain_message": "Hasilnya belum cukup jelas untuk dijadikan pegangan. Coba foto ulang satu daun dari jarak 10-20 cm dengan cahaya cukup, atau tanyakan kepada penyuluh."
+        "pending_message": "Foto sudah tersimpan, tetapi belum didiagnosis. Ini bukan tanda tanaman sehat. Pastikan ada internet dan API key Groq sudah diisi di menu Profil, lalu diagnosis dicoba lagi otomatis.",
+        "uncertain_message": "Hasilnya belum cukup jelas untuk dijadikan pegangan. Coba foto ulang satu daun dari jarak 10-20 cm dengan cahaya cukup, atau tanyakan kepada penyuluh.",
+        "confidence_short": "Yakin"
     },
     "consultation": {
         "title": "Konsultasi AI",
@@ -105,17 +106,18 @@
         "quick_ask_medicine": "Apa rekomendasi obat untuk penyakit ini?",
         "quick_ask_schedule": "Kapan jadwal penyemprotan yang tepat?",
         "quick_ask_organic": "Adakah alternatif penanganan organik?",
-        "powered_by": "Didukung oleh Microsoft Azure AI",
+        "powered_by": "Didukung oleh Groq",
         "typing": "Mengetik...",
         "welcome": "Selamat datang di Konsultasi AgriVision! 🌱\n\nTanyakan tentang perawatan tanaman, penyakit, atau pemupukan.\n\nContoh:\n• Bagaimana cara mengatasi blas padi?\n• Kapan waktu terbaik menyemprot?",
         "welcome_scan": "Hasil scan {plant} Anda menunjukkan dugaan {disease}, dengan sekitar {severity}% bagian daun bergejala. Saya siapkan sarannya.",
         "first_question": "Tanaman {plant} saya diduga terkena {disease}. Apa yang harus saya lakukan?",
         "error_unreachable": "⚠️ Server tidak dapat dihubungi. Periksa koneksi internet Anda.",
         "error_rate_limited": "⚠️ Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi satu menit lagi.",
-        "error_not_configured": "⚠️ Aplikasi ini belum dihubungkan ke server konsultasi.",
+        "error_not_configured": "⚠️ Konsultasi AI belum aktif. Isi API key Groq di menu Profil.",
         "error_service": "⚠️ Layanan konsultasi sedang bermasalah. Coba lagi nanti.",
         "from_encyclopedia": "Sementara itu, ini informasi dari ensiklopedia di aplikasi:",
-        "offline_general": "Saran umum:\n1. Pisahkan tanaman yang sakit dari yang sehat\n2. Siram bagian pangkal, jangan membasahi daun\n3. Jaga sirkulasi udara di sekitar tanaman\n4. Hubungi penyuluh pertanian (PPL) setempat"
+        "offline_general": "Saran umum:\n1. Pisahkan tanaman yang sakit dari yang sehat\n2. Siram bagian pangkal, jangan membasahi daun\n3. Jaga sirkulasi udara di sekitar tanaman\n4. Hubungi penyuluh pertanian (PPL) setempat",
+        "error_invalid_key": "⚠️ Groq menolak API key. Periksa kembali di menu Profil."
     },
     "map": {
         "title": "Peta Sebaran Penyakit",
@@ -311,7 +313,7 @@
         "version": "Versi {version}",
         "description": "Aplikasi deteksi penyakit tanaman berbasis AI untuk membantu petani Nusa Tenggara Barat.",
         "developed_for": "Dikembangkan untuk petani Nusa Tenggara Barat",
-        "powered_by": "Didukung layanan Azure AI"
+        "powered_by": "Didukung Groq"
     },
     "language": {
         "title": "Pilih Bahasa",
@@ -987,7 +989,7 @@
         "items_to_sync": "item untuk disinkronkan",
         "running": "Sinkronisasi sedang berjalan",
         "offline": "Tidak ada koneksi internet",
-        "not_configured": "Aplikasi ini belum dihubungkan ke server",
+        "not_configured": "AI belum aktif. Isi API key Groq di menu Profil.",
         "partial": "{count} data belum berhasil. Akan dicoba lagi nanti.",
         "done": "Selesai: {count} data diperbarui"
     },
@@ -1188,5 +1190,19 @@
     "shop": {
         "sample_notice": "Daftar di bawah ini hanya contoh dan belum diverifikasi. Gunakan peta untuk menemukan toko yang sebenarnya.",
         "find_on_maps": "Cari toko pertanian di peta"
+    },
+    "groq": {
+        "title": "API Key Groq",
+        "active": "Aktif: diagnosis dan konsultasi siap dipakai",
+        "inactive": "Belum diisi. Ketuk untuk mengaktifkan AI",
+        "explanation": "Kunci ini mengaktifkan diagnosis foto dan konsultasi. Kunci hanya disimpan di HP ini, dan foto serta pertanyaan dikirim langsung ke Groq.",
+        "label": "API key",
+        "replace": "Ganti API key",
+        "empty": "Isi API key dahulu.",
+        "invalid": "Groq menolak kunci ini. Periksa apakah sudah tersalin lengkap.",
+        "check_failed": "Kunci belum bisa diperiksa. Pastikan ada internet, lalu coba lagi.",
+        "checking": "Memeriksa...",
+        "get_key": "Buat kunci gratis di console.groq.com",
+        "remove": "Hapus kunci dari HP ini"
     }
 }

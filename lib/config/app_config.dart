@@ -7,7 +7,7 @@ class AppConfig {
 
   // App Settings
   static const String appName = 'AgriVision NTB';
-  static const String appVersion = '2.0.0';
+  static const String appVersion = '2.1.0';
   static const String appTagline = 'Petani Cerdas, Pertanian Sehat';
 
   // NTB Region Bounds (Nusa Tenggara Barat)

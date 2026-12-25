@@ -97,7 +97,7 @@
         "quick_ask_medicine": "Obat napi sak side rekomendasiang isik penyakit niki?",
         "quick_ask_schedule": "Pile jadual penyemprotan sak tepat?",
         "quick_ask_organic": "Araq ndek alternatif penanganan organik?",
-        "powered_by": "Didukung oleh Microsoft Azure AI",
+        "powered_by": "Didukung oleh Groq",
         "typing": "Lagi ngetik..."
     },
     "map": {
@@ -279,7 +279,7 @@
         "version": "Versi {version}",
         "description": "Aplikasi deteksi penyakit taneman berbasis AI isik tulung petani NTB.",
         "developed_for": "Tehuat isik petani NTB",
-        "powered_by": "Didukung layanan Azure AI"
+        "powered_by": "Didukung Groq"
     },
     "language": {
         "title": "Pilik jari bahase",

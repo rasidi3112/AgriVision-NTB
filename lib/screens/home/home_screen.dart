@@ -496,9 +496,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        scan.isPending
-                            ? '-'
-                            : '${scan.confidenceScore.toStringAsFixed(0)}%',
+                        '${'scan.confidence_short'.tr()}: ${scan.confidenceText}',
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 12,

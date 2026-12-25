@@ -10,6 +10,7 @@ import '../models/scan_result.dart';
 import '../models/treatment_schedule.dart';
 import '../models/user.dart';
 import '../services/gamification_service.dart';
+import '../services/groq_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/notification_service.dart';
 import '../services/sync_service.dart';
@@ -27,6 +28,7 @@ class AppProvider extends ChangeNotifier {
   final SyncService _syncService;
   final NotificationService _notificationService;
   final GamificationService _gamification = GamificationService();
+  final GroqService _groq = GroqService();
   StreamSubscription<bool>? _connectivity;
 
   static const String _themeKey = 'theme_mode';
@@ -87,6 +89,9 @@ class AppProvider extends ChangeNotifier {
       _shareReports = await _localStorage.getSetting(_shareKey) == '1';
       _currentUser = await _localStorage.getUser();
       await _reload();
+    });
+    await _guard('Groq key', () async {
+      _hasGroqKey = await _groq.isConfigured;
     });
     await _guard('connectivity', () async {
       _isOnline = await _syncService.isOnline();
@@ -246,7 +251,7 @@ class AppProvider extends ChangeNotifier {
   /// Diagnoses scans made offline and sends reports when sharing is on.
   Future<SyncResult> syncPendingData() async {
     if (_isSyncing) return const SyncResult(skipped: SyncSkip.alreadyRunning);
-    if (!_syncService.isConfigured) {
+    if (!await _syncService.isConfigured) {
       return const SyncResult(skipped: SyncSkip.notConfigured);
     }
     if (!_isOnline) return const SyncResult(skipped: SyncSkip.offline);
@@ -277,6 +282,25 @@ class AppProvider extends ChangeNotifier {
     await _localStorage.setSetting(_themeKey, _themeMode.name);
   }
 
+  /// Whether a Groq key is saved on this phone.
+  bool _hasGroqKey = false;
+  bool get hasGroqKey => _hasGroqKey;
+
+  /// Checks the key with Groq before saving it. Throws [ApiException].
+  Future<void> saveGroqKey(String key) async {
+    await _groq.verify(key);
+    await _groq.saveKey(key);
+    _hasGroqKey = true;
+    notifyListeners();
+    if (_isOnline) unawaited(syncPendingData());
+  }
+
+  Future<void> removeGroqKey() async {
+    await _groq.removeKey();
+    _hasGroqKey = false;
+    notifyListeners();
+  }
+
   Future<void> setShareReports(bool value) async {
     _shareReports = value;
     notifyListeners();
@@ -292,6 +316,8 @@ class AppProvider extends ChangeNotifier {
     await _localStorage.clearAllData();
     await _guard('reminders', _notificationService.cancelAllNotifications);
     await _guard('progress', _gamification.resetData);
+    await _guard('Groq key', _groq.removeKey);
+    _hasGroqKey = false;
     _currentUser = null;
     _currentScanResult = null;
     _scanResults = [];

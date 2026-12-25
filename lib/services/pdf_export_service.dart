@@ -253,7 +253,7 @@ class PdfExportService {
               ),
               pw.SizedBox(width: 10),
               pw.Text(
-                '${t['confidence']}: ${result.confidenceScore.toStringAsFixed(1)}%',
+                '${t['confidence']}: ${result.confidenceText}',
                 style: pw.TextStyle(fontSize: 12, color: PdfColors.grey700),
               ),
             ],
@@ -591,7 +591,7 @@ Plant: ${result.plantType}
 Status: ${result.status.name}
 Disease: ${result.detectedDisease?.name ?? '-'}
 Severity: ${result.severityPercentage.toStringAsFixed(0)}%
-Confidence: ${result.confidenceScore.toStringAsFixed(1)}%
+Confidence: ${result.confidenceText}
 ''';
 
     return pw.Container(

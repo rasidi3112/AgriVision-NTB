@@ -331,7 +331,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'Microsoft Azure AI',
+                            'Groq',
                             style: TextStyle(
                               color: Colors.white.withAlpha(180),
                               fontSize: 11,

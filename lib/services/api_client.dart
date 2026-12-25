@@ -20,6 +20,9 @@ enum ApiFailure {
   /// The server refused the data (HTTP 4xx).
   rejected,
 
+  /// The API key was refused (HTTP 401 or 403 from Groq).
+  invalidKey,
+
   /// Too many requests (HTTP 429).
   rateLimited,
 
@@ -49,7 +52,9 @@ class ApiClient {
   final String _baseUrl;
 
   static const Duration defaultTimeout = Duration(seconds: 20);
-  static const Duration aiTimeout = Duration(seconds: 45);
+
+  /// Long enough for a small server that has to wake up first.
+  static const Duration aiTimeout = Duration(seconds: 90);
 
   bool get isConfigured => _baseUrl.isNotEmpty;
 
@@ -75,9 +80,11 @@ class ApiClient {
   Future<Map<String, dynamic>> postImage(
     String path,
     List<int> bytes, {
+    Map<String, String> fields = const {},
     Duration timeout = aiTimeout,
   }) => _send(timeout, () async {
     final request = http.MultipartRequest('POST', _uri(path))
+      ..fields.addAll(fields)
       ..files.add(
         http.MultipartFile.fromBytes('file', bytes, filename: 'leaf.jpg'),
       );

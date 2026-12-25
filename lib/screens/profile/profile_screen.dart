@@ -12,6 +12,7 @@ import '../../models/user.dart';
 import '../../models/gamification.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/groq_key_sheet.dart';
 import '../../widgets/language_switcher.dart';
 import '../../widgets/gamification_widgets.dart';
 import '../../services/notification_service.dart';
@@ -412,6 +413,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           },
                           activeColor: AppTheme.primaryGreen,
                         ),
+                      ),
+                      _buildSettingsTile(
+                        icon: Icons.key,
+                        title: 'groq.title'.tr(),
+                        subtitle: provider.hasGroqKey
+                            ? 'groq.active'.tr()
+                            : 'groq.inactive'.tr(),
+                        onTap: () => showGroqKeySheet(context),
                       ),
                       _buildSettingsTile(
                         icon: Icons.volunteer_activism,

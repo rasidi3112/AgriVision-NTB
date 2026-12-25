@@ -72,6 +72,15 @@ class ScanResult {
   /// Only a clear finding inside NTB belongs on the outbreak map.
   bool get canBeReported => isDiseased && detectedDisease != null && isInNTB;
 
+  /// The model states how sure it is in words, not as a measured accuracy, so a
+  /// percentage would promise too much.
+  String get confidenceText {
+    if (isPending || confidenceScore <= 0) return '-';
+    if (confidenceScore < 60) return 'Rendah';
+    if (confidenceScore < 80) return 'Sedang';
+    return 'Tinggi';
+  }
+
   String get severityText {
     switch (severityLevel) {
       case SeverityLevel.healthy:

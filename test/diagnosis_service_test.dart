@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:agrivision_ntb/models/leaf_prediction.dart';
 import 'package:agrivision_ntb/models/scan_result.dart';
 import 'package:agrivision_ntb/services/diagnosis_service.dart';
 import 'package:agrivision_ntb/services/severity_analyzer.dart';

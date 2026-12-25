@@ -23,6 +23,7 @@ import 'package:agrivision_ntb/services/outbreak_service.dart';
 import 'package:agrivision_ntb/services/weather_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -71,6 +72,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     ignoreNotifications();
     await initializeDateFormatting('id');
     await EasyLocalization.ensureInitialized();
@@ -211,7 +213,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.textContaining('belum dihubungkan ke server'), findsOneWidget);
+    expect(find.textContaining('Isi API key Groq'), findsOneWidget);
     expect(find.textContaining('Pyricularia'), findsOneWidget);
   });
 

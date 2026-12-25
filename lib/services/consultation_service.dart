@@ -3,6 +3,7 @@
 
 import '../models/scan_result.dart';
 import 'api_client.dart';
+import 'groq_service.dart';
 
 class ConsultationMessage {
   final bool isUser;
@@ -18,9 +19,14 @@ class ConsultationMessage {
 }
 
 class ConsultationService {
-  ConsultationService({ApiClient? api}) : _api = api ?? ApiClient();
+  ConsultationService({ApiClient? api, GroqService? groq})
+    : _api = api ?? ApiClient(),
+      _groq = groq ?? GroqService();
 
   final ApiClient _api;
+
+  /// Used instead of the server when the farmer saved a Groq key.
+  final GroqService _groq;
 
   static const int _maxMessages = 12;
   static const int _maxLength = 6000;
@@ -35,7 +41,7 @@ class ConsultationService {
     final start = conversation.length > _maxMessages
         ? conversation.length - _maxMessages
         : 0;
-    final body = await _api.postJson('/api/v1/consult', {
+    final request = <String, dynamic>{
       'messages': [
         for (final message in conversation.sublist(start))
           {
@@ -53,7 +59,14 @@ class ConsultationService {
           if (!scan.isPending) 'confidence': scan.confidenceScore.clamp(0, 100),
           'severity': scan.severityPercentage.clamp(0, 100),
         },
-    }, timeout: ApiClient.aiTimeout);
+    };
+    if (await _groq.isConfigured) return _groq.consult(request);
+
+    final body = await _api.postJson(
+      '/api/v1/consult',
+      request,
+      timeout: ApiClient.aiTimeout,
+    );
 
     final answer = body['answer'];
     if (answer is! String || answer.trim().isEmpty) {

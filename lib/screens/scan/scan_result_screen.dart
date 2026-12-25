@@ -211,9 +211,7 @@ class ScanResultScreen extends StatelessWidget {
                       Expanded(
                         child: _buildInfoCard(
                           title: 'scan.confidence'.tr(),
-                          value: scanResult.isPending
-                              ? '-'
-                              : '${scanResult.confidenceScore.toStringAsFixed(1)}%',
+                          value: scanResult.confidenceText,
                           icon: Icons.analytics,
                           color: AppTheme.infoBlue,
                         ),

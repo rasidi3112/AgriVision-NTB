@@ -6,16 +6,20 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import '../models/scan_result.dart';
 import 'api_client.dart';
 import 'diagnosis_service.dart';
+import 'groq_service.dart';
 
 class SyncService {
-  SyncService({ApiClient? api, DiagnosisService? diagnosis})
+  SyncService({ApiClient? api, DiagnosisService? diagnosis, GroqService? groq})
     : _api = api ?? ApiClient(),
+      _groq = groq ?? GroqService(),
       _diagnosis = diagnosis ?? DiagnosisService(api: api);
 
   final ApiClient _api;
   final DiagnosisService _diagnosis;
+  final GroqService _groq;
 
-  bool get isConfigured => _api.isConfigured;
+  Future<bool> get isConfigured async =>
+      _api.isConfigured || await _groq.isConfigured;
 
   Future<bool> isOnline() async =>
       await Connectivity().checkConnectivity() != ConnectivityResult.none;
@@ -46,7 +50,11 @@ class SyncService {
         await save(scan);
         diagnosed++;
       }
-      if (shareReports && scan.canBeReported && !scan.isSynced) {
+      // Reports need the shared server; a Groq key alone cannot collect them.
+      if (shareReports &&
+          _api.isConfigured &&
+          scan.canBeReported &&
+          !scan.isSynced) {
         try {
           await _api.postJson('/api/v1/reports', reportFor(scan));
           await save(scan.copyWith(isSynced: true));

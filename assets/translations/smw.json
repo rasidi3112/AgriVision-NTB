@@ -97,7 +97,7 @@
         "quick_ask_medicine": "Obat apa sak sida rekomendasikan ntok penyakit ake?",
         "quick_ask_schedule": "Kapan jadwal penyemprotan sak tepat?",
         "quick_ask_organic": "Ada no alternatif penanganan organik?",
-        "powered_by": "Didukung oleh Microsoft Azure AI",
+        "powered_by": "Didukung oleh Groq",
         "typing": "Lagi ketik..."
     },
     "map": {
@@ -279,7 +279,7 @@
         "version": "Versi {version}",
         "description": "Aplikasi deteksi penyakit tanaman berbasis AI untok bantu petani NTB.",
         "developed_for": "Dibuat untok petani NTB",
-        "powered_by": "Didukung layanan Azure AI"
+        "powered_by": "Didukung Groq"
     },
     "language": {
         "title": "Pilih Bahasa",
