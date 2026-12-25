@@ -1,419 +1,181 @@
-/// AgriVision NTB - Weather Model
-/// Model untuk data cuaca dan rekomendasi pertanian
+// AgriVision NTB - Weather Model
+// Model untuk data cuaca dan rekomendasi pertanian
+
+/// Rain by category. BMKG publishes the category of a forecast, not an amount
+/// in millimetres, so the farming rules use the category too.
+enum RainLevel { none, light, moderate, heavy }
 
 class Weather {
   final DateTime date;
-  final double temperature;
-  final double humidity;
-  final double rainfall;
-  final double windSpeed;
-  final String condition;
-  final String description;
-  final int uvIndex;
-  final double cloudCover;
-  final String? locationName;
-  final double? latitude;
-  final double? longitude;
 
-  Weather({
+  /// Average temperature in degrees Celsius.
+  final double temperature;
+  final double? minTemperature;
+  final double? maxTemperature;
+
+  /// Relative humidity in percent.
+  final double humidity;
+
+  /// Wind speed in km/h.
+  final double windSpeed;
+
+  /// sunny, partly_cloudy, cloudy, fog, light_rain, rain, heavy_rain or
+  /// thunderstorm.
+  final String condition;
+
+  /// The original BMKG text.
+  final String description;
+  final double cloudCover;
+
+  /// Forecast hours with rain on this day.
+  final int rainyHours;
+  final String? locationName;
+
+  const Weather({
     required this.date,
     required this.temperature,
+    this.minTemperature,
+    this.maxTemperature,
     required this.humidity,
-    required this.rainfall,
     required this.windSpeed,
     required this.condition,
-    required this.description,
-    required this.uvIndex,
-    required this.cloudCover,
+    this.description = '',
+    this.cloudCover = 0,
+    this.rainyHours = 0,
     this.locationName,
-    this.latitude,
-    this.longitude,
   });
 
-  factory Weather.fromJson(Map<String, dynamic> json) => Weather(
-    date: DateTime.parse(json['date'] ?? DateTime.now().toIso8601String()),
-    temperature: (json['temperature'] ?? 0).toDouble(),
-    humidity: (json['humidity'] ?? 0).toDouble(),
-    rainfall: (json['rainfall'] ?? 0).toDouble(),
-    windSpeed: (json['wind_speed'] ?? 0).toDouble(),
-    condition: json['condition'] ?? '',
-    description: json['description'] ?? '',
-    uvIndex: json['uv_index'] ?? 0,
-    cloudCover: (json['cloud_cover'] ?? 0).toDouble(),
-    locationName: json['location_name'],
-    latitude: json['latitude']?.toDouble(),
-    longitude: json['longitude']?.toDouble(),
-  );
-
-  Map<String, dynamic> toJson() => {
-    'date': date.toIso8601String(),
-    'temperature': temperature,
-    'humidity': humidity,
-    'rainfall': rainfall,
-    'wind_speed': windSpeed,
-    'condition': condition,
-    'description': description,
-    'uv_index': uvIndex,
-    'cloud_cover': cloudCover,
-    'location_name': locationName,
-    'latitude': latitude,
-    'longitude': longitude,
-  };
-
-  String get conditionEmoji {
-    final c = condition.toLowerCase();
-
-    // Matahari & Normal
-    if (c.contains('cerah') && !c.contains('berawan')) return '☀️';
-    if (c.contains('cerah berawan') || c.contains('berawan tipis'))
-      return '🌤️';
-    if (c.contains('berawan') || c.contains('mendung')) return '☁️';
-
-    // Hujan Ringan/Sedang/Lokal
-    if (c.contains('gerimis') ||
-        c.contains('hujan ringan') ||
-        c.contains('hujan lokal') ||
-        c.contains('hujan tropis ringan'))
-      return '🌦️';
-
-    // Hujan Lebat/Bias
-    if (c.contains('hujan sedang') ||
-        c.contains('hujan tropis') ||
-        c == 'hujan')
-      return '🌧️';
-    if (c.contains('hujan lebat') || c.contains('hujan deras')) return '⛈️';
-
-    // Petir & Badai
-    if (c.contains('petir') || c.contains('kilatan')) return '⚡';
-    if (c.contains('badai petir') || c.contains('badai hujan')) return '🌩️';
-    if (c.contains('badai tropis') ||
-        c.contains('badai angin') ||
-        c.contains('topan') ||
-        c.contains('squall'))
-      return '🌀';
-    if (c.contains('tornado') ||
-        c.contains('puting beliung') ||
-        c.contains('waterspout'))
-      return '�️';
-
-    // Angin
-    if (c.contains('angin') ||
-        c.contains('derecho') ||
-        c.contains('mikroburst'))
-      return '💨';
-
-    // Kabut & Asap
-    if (c.contains('kabut') || c.contains('asap')) return '🌫️';
-    if (c.contains('debu') || c.contains('pasir')) return '�️';
-
-    // Suhu
-    if (c.contains('panas') || c.contains('kering')) return '🥵';
-    if (c.contains('dingin') || c.contains('lembap')) return '🥶';
-
-    // Salju & Es
-    if (c.contains('hujan es') || c.contains('hailstorm')) return '🧊';
-    if (c.contains('salju') || c.contains('badai salju')) return '❄️';
-
-    // Fenomena Alam
-    if (c.contains('pelangi')) return '🌈';
-    if (c.contains('aurora')) return '🌌';
-    if (c.contains('halos')) return '🔆';
-
-    switch (c) {
-      case 'sunny':
-        return '☀️';
-      case 'partly_cloudy':
-        return '�️';
-      case 'cloudy':
-        return '☁️';
+  RainLevel get rain {
+    switch (condition) {
       case 'light_rain':
-        return '🌦️';
+        return RainLevel.light;
       case 'rain':
-        return '�️';
+        return RainLevel.moderate;
       case 'heavy_rain':
-        return '⛈️';
       case 'thunderstorm':
-        return '🌩️';
-      case 'fog':
-        return '🌫️';
-      case 'windy':
-        return '💨';
+        return RainLevel.heavy;
       default:
-        return '🌤️'; // Default fallback
+        return RainLevel.none;
+    }
+  }
+
+  bool get isRainy => rain != RainLevel.none;
+
+  String get rainText {
+    switch (rain) {
+      case RainLevel.none:
+        return 'Tidak hujan';
+      case RainLevel.light:
+        return 'Ringan';
+      case RainLevel.moderate:
+        return 'Sedang';
+      case RainLevel.heavy:
+        return 'Lebat/petir';
     }
   }
 
   String get conditionText {
-    // English codes fallback
-    switch (condition.toLowerCase()) {
+    switch (condition) {
       case 'sunny':
         return 'Cerah';
       case 'partly_cloudy':
-        return 'Berawan Sebagian';
+        return 'Cerah Berawan';
       case 'cloudy':
         return 'Berawan';
+      case 'fog':
+        return 'Berkabut';
       case 'light_rain':
         return 'Hujan Ringan';
       case 'rain':
-        return 'Hujan';
+        return 'Hujan Sedang';
       case 'heavy_rain':
         return 'Hujan Lebat';
       case 'thunderstorm':
-        return 'Badai Petir';
-      case 'fog':
-        return 'Berkabut';
-      case 'windy':
-        return 'Berangin';
+        return 'Hujan Petir';
+      default:
+        return description.isEmpty ? condition : description;
     }
-
-    // Jika input sudah bahasa Indonesia (seperti dari user), kembalikan aslinya dengan Title Case
-    // atau biarkan apa adanya jika sudah rapi.
-    // List kategori lengkap yang diminta pengguna:
-    const specificCategories = {
-      'Cerah',
-      'Cerah Berawan',
-      'Berawan',
-      'Mendung',
-      'Hujan Gerimis',
-      'Hujan Ringan',
-      'Hujan Sedang',
-      'Hujan Lebat',
-      'Hujan Lokal',
-      'Hujan Petir',
-      'Badai Petir',
-      'Badai Hujan',
-      'Badai Angin',
-      'Angin Kencang',
-      'Angin Puting Beliung',
-      'Angin Topan',
-      'Angin Tornado',
-      'Angin Muson',
-      'Angin Föhn',
-      'Angin Sirocco',
-      'Angin Harmattan',
-      'Angin Chinook',
-      'Kabut Tipis',
-      'Kabut Tebal',
-      'Kabut Asap',
-      'Kabut Asap Industri',
-      'Asap Tipis',
-      'Asap Tebal',
-      'Asap Vulkanik',
-      'Udara Panas',
-      'Udara Sangat Panas',
-      'Udara Dingin',
-      'Udara Sangat Dingin',
-      'Udara Lembap',
-      'Udara Kering',
-      'Salju Ringan',
-      'Salju Sedang',
-      'Salju Tebal',
-      'Badai Salju',
-      'Hujan Es Ringan',
-      'Hujan Es Sedang',
-      'Hujan Es Lebat',
-      'Hailstorm',
-      'Badai Tropis',
-      'Hujan Asam',
-      'Badai Pasir',
-      'Debu Gurun',
-      'Angin Puting Debu',
-      'Cuaca Berawan Tebal',
-      'Cuaca Berawan Tipis',
-      'Kabut Asap Hutan',
-      'Petir Saja',
-      'Kilatan Petir Tunggal',
-      'Kilatan Petir Berganda',
-      'Angin Badai Salju',
-      'Hujan Salju Basah',
-      'Hujan Salju Kering',
-      'Badai Salju Kristal',
-      'Fenomena Aurora',
-      'Fenomena Halos Matahari',
-      'Fenomena Halos Bulan',
-      'Fenomena Pelangi',
-      'Pelangi Ganda',
-      'Pelangi Kabut',
-      'Hujan Panas',
-      'Badai Tropis Super',
-      'Gelombang Panas',
-      'Gelombang Dingin',
-      'Cuaca Ekstrem',
-      'Fenomena Tornado Air (Waterspout)',
-      'Hujan Lumpur',
-      'Badai Tropis Ekstrem',
-      'Hujan Tropis Lebat',
-      'Badai Petir Tropis',
-      'Hujan Tropis Ringan',
-      'Fenomena Mikroburst',
-      'Fenomena Derecho',
-      'Fenomena Squall Line',
-      'Hujan Tropis Lokal',
-      'Hujan Tropis Hujan Lebat Malam Hari',
-      'Badai Tropis Kategori 1–5',
-    };
-
-    // Cek case-insensitive match
-    for (var cat in specificCategories) {
-      if (cat.toLowerCase() == condition.toLowerCase()) return cat;
-    }
-
-    return condition; // Return original if not matched specific english codes
   }
 
-  // Rekomendasi aktivitas pertanian berdasarkan cuaca
+  /// What can be done in the field in this weather.
   FarmingRecommendation get farmingRecommendation {
-    if (rainfall > 20) {
-      return FarmingRecommendation(
+    final hottest = maxTemperature ?? temperature;
+    if (rain == RainLevel.moderate || rain == RainLevel.heavy) {
+      return const FarmingRecommendation(
         canSpray: false,
         canHarvest: false,
         canPlant: false,
         canFertilize: false,
         message:
-            'Tidak disarankan aktivitas lapangan. Hujan lebat dapat mencuci pestisida dan merusak hasil panen.',
+            'Tunda pekerjaan lapangan. Hujan mencuci pestisida dan pupuk '
+            'serta merusak hasil panen.',
         warnings: ['Risiko penyakit jamur meningkat', 'Periksa drainase lahan'],
         recommendations: [
-          'Persiapkan fungisida preventif',
-          'Pantau genangan air',
+          'Bersihkan saluran air',
+          'Pantau genangan',
+          'Berteduh di bangunan saat ada petir',
         ],
       );
-    } else if (rainfall > 5) {
-      return FarmingRecommendation(
+    }
+    if (rain == RainLevel.light) {
+      return const FarmingRecommendation(
         canSpray: false,
         canHarvest: false,
         canPlant: true,
         canFertilize: false,
-        message: 'Hujan ringan. Baik untuk tanam, hindari penyemprotan.',
-        warnings: ['Tunggu 2-3 jam setelah hujan untuk semprot'],
+        message: 'Hujan ringan. Baik untuk tanam, tunda penyemprotan.',
+        warnings: ['Semprot hanya saat daun kering dan tidak ada hujan'],
         recommendations: [
           'Waktu baik untuk pindah tanam',
           'Periksa kesehatan tanaman',
         ],
       );
-    } else if (temperature > 35) {
-      return FarmingRecommendation(
+    }
+    if (hottest > 35) {
+      return const FarmingRecommendation(
         canSpray: false,
         canHarvest: true,
         canPlant: false,
         canFertilize: false,
-        message: 'Cuaca sangat panas. Semprot pagi atau sore hari saja.',
-        warnings: [
-          'Stres panas pada tanaman',
-          'Penyemprotan siang tidak efektif',
-        ],
+        message: 'Cuaca sangat panas. Hindari menyemprot di siang hari.',
+        warnings: ['Tanaman bisa stres panas'],
         recommendations: [
-          'Semprot sebelum jam 8 atau setelah jam 4',
-          'Tingkatkan penyiraman',
+          'Semprot sebelum jam 8 pagi atau setelah jam 4 sore',
+          'Tambah penyiraman',
         ],
       );
-    } else if (windSpeed > 20) {
-      return FarmingRecommendation(
+    }
+    if (windSpeed > 20) {
+      return const FarmingRecommendation(
         canSpray: false,
         canHarvest: true,
         canPlant: true,
         canFertilize: true,
-        message: 'Angin kencang. Tidak disarankan semprot pestisida.',
-        warnings: ['Drift pestisida tinggi', 'Tanaman bisa rusak'],
-        recommendations: ['Tunda penyemprotan', 'Pasang ajir/penyangga'],
+        message: 'Angin kencang. Jangan menyemprot pestisida.',
+        warnings: ['Semprotan mudah terbawa angin'],
+        recommendations: ['Tunda penyemprotan', 'Pasang ajir atau penyangga'],
       );
-    } else if (humidity > 90) {
-      return FarmingRecommendation(
+    }
+    if (humidity > 90) {
+      return const FarmingRecommendation(
         canSpray: false,
         canHarvest: false,
         canPlant: true,
         canFertilize: true,
-        message: 'Kelembaban sangat tinggi. Risiko penyakit jamur.',
-        warnings: [
-          'Waspadai penyakit blast, bercak daun',
-          'Kurangi penyiraman',
-        ],
-        recommendations: [
-          'Semprot fungisida preventif',
-          'Perbaiki sirkulasi udara',
-        ],
+        message: 'Kelembaban sangat tinggi. Waspadai penyakit jamur.',
+        warnings: ['Periksa gejala blas dan bercak daun'],
+        recommendations: ['Kurangi penyiraman', 'Perbaiki sirkulasi udara'],
       );
     }
-
-    // Kondisi ideal
-    return FarmingRecommendation(
+    return const FarmingRecommendation(
       canSpray: true,
       canHarvest: true,
       canPlant: true,
       canFertilize: true,
-      message: 'Cuaca ideal untuk aktivitas pertanian.',
+      message: 'Cuaca baik untuk kegiatan pertanian.',
       warnings: [],
-      recommendations: [
-        'Waktu terbaik untuk penyemprotan: pagi jam 6-9',
-        'Semua aktivitas bisa dilakukan',
-      ],
+      recommendations: ['Waktu terbaik menyemprot: pagi jam 6-9'],
     );
-  }
-
-  // Disease risk berdasarkan cuaca
-  List<DiseaseRisk> get diseaseRisks {
-    List<DiseaseRisk> risks = [];
-
-    // High humidity + moderate temp = fungal diseases
-    if (humidity > 80 && temperature > 20 && temperature < 30) {
-      risks.add(
-        DiseaseRisk(
-          diseaseId: 'rice_blast',
-          diseaseName: 'Blas Padi',
-          riskLevel: 'tinggi',
-          reason: 'Kelembaban tinggi dan suhu optimal untuk jamur Pyricularia',
-        ),
-      );
-      risks.add(
-        DiseaseRisk(
-          diseaseId: 'corn_downy_mildew',
-          diseaseName: 'Bulai Jagung',
-          riskLevel: 'tinggi',
-          reason: 'Kondisi lembab mendukung spora bulai',
-        ),
-      );
-    }
-
-    // After rain = bacterial diseases
-    if (rainfall > 10) {
-      risks.add(
-        DiseaseRisk(
-          diseaseId: 'chili_anthracnose',
-          diseaseName: 'Antraknosa Cabai',
-          riskLevel: 'tinggi',
-          reason: 'Hujan menyebarkan spora antraknosa',
-        ),
-      );
-      risks.add(
-        DiseaseRisk(
-          diseaseId: 'onion_purple_blotch',
-          diseaseName: 'Bercak Ungu Bawang',
-          riskLevel: 'tinggi',
-          reason: 'Air hujan menyebarkan spora Alternaria',
-        ),
-      );
-    }
-
-    // Dry + hot = virus spread via vectors
-    if (rainfall < 2 && temperature > 30) {
-      risks.add(
-        DiseaseRisk(
-          diseaseId: 'chili_yellow_leaf_curl',
-          diseaseName: 'Keriting Kuning Cabai',
-          riskLevel: 'sedang',
-          reason: 'Populasi kutu kebul meningkat saat kering',
-        ),
-      );
-      risks.add(
-        DiseaseRisk(
-          diseaseId: 'rice_tungro',
-          diseaseName: 'Tungro Padi',
-          riskLevel: 'sedang',
-          reason: 'Wereng hijau aktif saat cuaca kering',
-        ),
-      );
-    }
-
-    return risks;
   }
 }
 
@@ -422,46 +184,20 @@ class WeatherForecast {
   final String locationName;
   final DateTime lastUpdated;
 
-  WeatherForecast({
+  const WeatherForecast({
     required this.dailyForecast,
     required this.locationName,
     required this.lastUpdated,
   });
 
-  Weather? get today => dailyForecast.isNotEmpty ? dailyForecast.first : null;
-  Weather? get tomorrow => dailyForecast.length > 1 ? dailyForecast[1] : null;
+  Weather? get today => dailyForecast.isEmpty ? null : dailyForecast.first;
 
-  bool get willRainSoon => dailyForecast.take(3).any((w) => w.rainfall > 5);
-
-  String get weeklyOutlook {
-    final totalRain = dailyForecast.fold<double>(
-      0,
-      (sum, w) => sum + w.rainfall,
-    );
-    final avgTemp =
-        dailyForecast.fold<double>(0, (sum, w) => sum + w.temperature) /
-        dailyForecast.length;
-
-    if (totalRain > 100) return 'Minggu ini hujan lebat. Persiapkan drainase.';
-    if (totalRain > 50)
-      return 'Curah hujan sedang. Tunda penyemprotan saat hujan.';
-    if (avgTemp > 32) return 'Minggu yang panas. Tingkatkan penyiraman.';
-    return 'Cuaca relatif baik untuk aktivitas pertanian.';
-  }
-
-  // Best day for spraying in next 7 days
+  /// The first day that is dry, calm and not too hot, or null.
   Weather? get bestDayForSpraying {
-    try {
-      return dailyForecast.firstWhere(
-        (w) =>
-            w.rainfall < 2 &&
-            w.windSpeed < 15 &&
-            w.humidity < 85 &&
-            w.temperature < 33,
-      );
-    } catch (e) {
-      return null;
+    for (final day in dailyForecast) {
+      if (day.farmingRecommendation.canSpray) return day;
     }
+    return null;
   }
 }
 
@@ -474,7 +210,7 @@ class FarmingRecommendation {
   final List<String> warnings;
   final List<String> recommendations;
 
-  FarmingRecommendation({
+  const FarmingRecommendation({
     required this.canSpray,
     required this.canHarvest,
     required this.canPlant,
@@ -485,42 +221,14 @@ class FarmingRecommendation {
   });
 
   String get statusEmoji {
-    final canDo = [
+    final possible = [
       canSpray,
       canHarvest,
       canPlant,
       canFertilize,
-    ].where((b) => b).length;
-    if (canDo == 4) return '✅';
-    if (canDo >= 2) return '⚠️';
-    return '❌';
-  }
-}
-
-class DiseaseRisk {
-  final String diseaseId;
-  final String diseaseName;
-  final String riskLevel; // rendah, sedang, tinggi
-  final String reason;
-
-  DiseaseRisk({
-    required this.diseaseId,
-    required this.diseaseName,
-    required this.riskLevel,
-    required this.reason,
-  });
-
-  String get riskEmoji {
-    switch (riskLevel) {
-      case 'tinggi':
-        return '🔴';
-      case 'sedang':
-        return '🟡';
-      case 'rendah':
-        return '🟢';
-      default:
-        return '⚪';
-    }
+    ].where((can) => can).length;
+    if (possible == 4) return '✅';
+    return possible >= 2 ? '⚠️' : '❌';
   }
 }
 
