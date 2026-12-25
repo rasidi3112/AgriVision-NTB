@@ -7,7 +7,7 @@
 /// - Professional formatting with AgriVision branding
 
 import 'dart:io';
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -30,68 +30,74 @@ class PdfExportService {
     String languageCode = 'id',
   }) async {
     try {
-      final pdf = pw.Document();
-
-      // Get translations based on language
-      final translations = _getTranslations(languageCode);
-
-      // Format date - use safe locale for local languages
-      final safeDateLocale = getSafeDateLocaleFromCode(languageCode);
-      final dateFormatter = DateFormat('dd MMMM yyyy, HH:mm', safeDateLocale);
-      final formattedDate = dateFormatter.format(result.scanDate);
-
-      // Load app logo from assets
-      pw.MemoryImage? logoImage;
-      try {
-        final ByteData logoData = await rootBundle.load(
-          'assets/images/app_icon.png',
-        );
-        logoImage = pw.MemoryImage(logoData.buffer.asUint8List());
-      } catch (e) {
-        // Logo loading failed, will use text fallback
-        logoImage = null;
-      }
-
-      pdf.addPage(
-        pw.MultiPage(
-          pageFormat: PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.all(40),
-          header: (context) => _buildHeader(translations, logoImage),
-          footer: (context) => _buildFooter(context, translations),
-          build: (context) => [
-            _buildTitle(result, translations),
-            pw.SizedBox(height: 20),
-            _buildScanInfo(result, formattedDate, translations),
-            pw.SizedBox(height: 20),
-            _buildDiseaseDetails(result, translations),
-            pw.SizedBox(height: 20),
-            if (result.detectedDisease != null) ...[
-              _buildSymptoms(result, translations),
-              pw.SizedBox(height: 20),
-              _buildCauses(result, translations),
-              pw.SizedBox(height: 20),
-              _buildTreatmentRecommendations(result, translations),
-            ],
-            pw.SizedBox(height: 30),
-            _buildDisclaimer(translations),
-            pw.SizedBox(height: 30),
-            _buildQRCodeSection(result, translations),
-          ],
-        ),
-      );
-
-      // Save to file
+      final bytes = await buildScanReport(result, languageCode: languageCode);
       final outputDir = await getApplicationDocumentsDirectory();
       final fileName =
-          'AgriVision_Report_${result.id.substring(0, 8)}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+          'AgriVision_Report_${_shortId(result)}_${DateTime.now().millisecondsSinceEpoch}.pdf';
       final file = File('${outputDir.path}/$fileName');
-      await file.writeAsBytes(await pdf.save());
-
+      await file.writeAsBytes(bytes);
       return file;
     } catch (e) {
-      print('PdfExportService: Error generating PDF - $e');
+      debugPrint('PdfExportService: Error generating PDF - $e');
       return null;
     }
+  }
+
+  Future<Uint8List> buildScanReport(
+    ScanResult result, {
+    String languageCode = 'id',
+  }) async {
+    final pdf = pw.Document();
+
+    // Get translations based on language
+    final translations = _getTranslations(languageCode);
+
+    // Format date - use safe locale for local languages
+    final safeDateLocale = getSafeDateLocaleFromCode(languageCode);
+    final dateFormatter = DateFormat('dd MMMM yyyy, HH:mm', safeDateLocale);
+    final formattedDate = dateFormatter.format(result.scanDate);
+
+    // Load app logo from assets
+    pw.MemoryImage? logoImage;
+    try {
+      final ByteData logoData = await rootBundle.load(
+        'assets/images/app_icon.png',
+      );
+      logoImage = pw.MemoryImage(logoData.buffer.asUint8List());
+    } catch (e) {
+      // Logo loading failed, will use text fallback
+      logoImage = null;
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(40),
+        header: (context) => _buildHeader(translations, logoImage),
+        footer: (context) => _buildFooter(context, translations),
+        build: (context) => [
+          _buildTitle(result, translations),
+          pw.SizedBox(height: 20),
+          _buildScanInfo(result, formattedDate, translations),
+          pw.SizedBox(height: 20),
+          _buildDiseaseDetails(result, translations),
+          pw.SizedBox(height: 20),
+          if (result.detectedDisease != null) ...[
+            _buildSymptoms(result, translations),
+            pw.SizedBox(height: 20),
+            _buildCauses(result, translations),
+            pw.SizedBox(height: 20),
+            _buildTreatmentRecommendations(result, translations),
+          ],
+          pw.SizedBox(height: 30),
+          _buildDisclaimer(translations),
+          pw.SizedBox(height: 30),
+          _buildQRCodeSection(result, translations),
+        ],
+      ),
+    );
+
+    return pdf.save();
   }
 
   /// Share PDF via system share dialog
@@ -189,14 +195,22 @@ class PdfExportService {
   }
 
   pw.Widget _buildTitle(ScanResult result, Map<String, String> t) {
-    final isHealthy = result.severityLevel == SeverityLevel.healthy;
+    final isHealthy = result.isHealthy;
     return pw.Container(
       padding: const pw.EdgeInsets.all(20),
       decoration: pw.BoxDecoration(
-        color: isHealthy ? PdfColors.green50 : PdfColors.red50,
+        color: isHealthy
+            ? PdfColors.green50
+            : result.isDiseased
+            ? PdfColors.red50
+            : PdfColors.orange50,
         borderRadius: pw.BorderRadius.circular(12),
         border: pw.Border.all(
-          color: isHealthy ? PdfColors.green200 : PdfColors.red200,
+          color: isHealthy
+              ? PdfColors.green200
+              : result.isDiseased
+              ? PdfColors.red200
+              : PdfColors.orange200,
           width: 1,
         ),
       ),
@@ -222,14 +236,13 @@ class PdfExportService {
                 decoration: pw.BoxDecoration(
                   color: isHealthy
                       ? PdfColors.green600
-                      : _getSeverityColor(result.severityLevel),
+                      : result.isDiseased
+                      ? _getSeverityColor(result.severityLevel)
+                      : PdfColors.orange700,
                   borderRadius: pw.BorderRadius.circular(20),
                 ),
                 child: pw.Text(
-                  isHealthy
-                      ? t['healthy']!
-                      : result.detectedDisease?.nameIndonesia ??
-                            t['diseaseDetected']!,
+                  _verdict(result, t),
                   style: pw.TextStyle(
                     color: PdfColors.white,
                     fontWeight: pw.FontWeight.bold,
@@ -239,7 +252,7 @@ class PdfExportService {
               ),
               pw.SizedBox(width: 10),
               pw.Text(
-                '${t['confidence']}: ${(result.confidenceScore * 100).toStringAsFixed(1)}%',
+                '${t['confidence']}: ${result.confidenceScore.toStringAsFixed(1)}%',
                 style: pw.TextStyle(fontSize: 12, color: PdfColors.grey700),
               ),
             ],
@@ -289,15 +302,29 @@ class PdfExportService {
                 t['severity']!,
                 '${result.severityText} (${result.severityPercentage.toStringAsFixed(1)}%)',
               ),
-              _buildTableRow(
-                t['scanId']!,
-                result.id.substring(0, 8).toUpperCase(),
-              ),
+              _buildTableRow(t['scanId']!, _shortId(result).toUpperCase()),
             ],
           ),
         ],
       ),
     );
+  }
+
+  static String _shortId(ScanResult result) =>
+      result.id.length <= 8 ? result.id : result.id.substring(0, 8);
+
+  static String _verdict(ScanResult result, Map<String, String> t) {
+    switch (result.status) {
+      case DiagnosisStatus.pending:
+        return t['pending']!;
+      case DiagnosisStatus.healthy:
+        return t['healthy']!;
+      case DiagnosisStatus.diseased:
+        return result.detectedDisease?.nameIndonesia ?? t['diseaseDetected']!;
+      case DiagnosisStatus.uncertain:
+        final name = result.detectedDisease?.nameIndonesia;
+        return name == null ? t['uncertain']! : '${t['uncertain']}: $name?';
+    }
   }
 
   pw.TableRow _buildTableRow(String label, String value) {
@@ -330,13 +357,18 @@ class PdfExportService {
       return pw.Container(
         padding: const pw.EdgeInsets.all(15),
         decoration: pw.BoxDecoration(
-          color: PdfColors.green50,
+          color: result.isHealthy ? PdfColors.green50 : PdfColors.orange50,
           borderRadius: pw.BorderRadius.circular(8),
-          border: pw.Border.all(color: PdfColors.green200),
+          border: pw.Border.all(
+            color: result.isHealthy ? PdfColors.green200 : PdfColors.orange200,
+          ),
         ),
         child: pw.Text(
-          t['healthyMessage']!,
-          style: pw.TextStyle(fontSize: 12, color: PdfColors.green800),
+          result.isHealthy ? t['healthyMessage']! : t['noAnswerMessage']!,
+          style: pw.TextStyle(
+            fontSize: 12,
+            color: result.isHealthy ? PdfColors.green800 : PdfColors.orange900,
+          ),
         ),
       );
     }
@@ -545,22 +577,20 @@ class PdfExportService {
     );
   }
 
-  /// Build QR Code section for report verification
+  /// Build QR code with the scan data
   pw.Widget _buildQRCodeSection(ScanResult result, Map<String, String> t) {
-    // Generate unique verification code
-    final verificationCode =
-        'AGRI-${result.id.substring(0, 8).toUpperCase()}-${result.scanDate.millisecondsSinceEpoch.toString().substring(7)}';
+    final reportCode = 'AGRI-${_shortId(result).toUpperCase()}';
 
-    // QR data contains scan info for verification
     final qrData =
         '''
 AgriVision NTB Report
 ID: ${result.id}
 Date: ${result.scanDate.toIso8601String()}
 Plant: ${result.plantType}
-Status: ${result.severityLevel.name}
-Confidence: ${(result.confidenceScore * 100).toStringAsFixed(1)}%
-Verify: $verificationCode
+Status: ${result.status.name}
+Disease: ${result.detectedDisease?.name ?? '-'}
+Severity: ${result.severityPercentage.toStringAsFixed(0)}%
+Confidence: ${result.confidenceScore.toStringAsFixed(1)}%
 ''';
 
     return pw.Container(
@@ -616,7 +646,7 @@ Verify: $verificationCode
                     border: pw.Border.all(color: PdfColors.green200),
                   ),
                   child: pw.Text(
-                    verificationCode,
+                    reportCode,
                     style: pw.TextStyle(
                       fontSize: 12,
                       fontWeight: pw.FontWeight.bold,
@@ -664,6 +694,10 @@ Verify: $verificationCode
           'tagline': 'Smart Farmers, Healthy Agriculture',
           'reportTitle': 'Plant Disease Scan Report',
           'healthy': 'Healthy',
+          'pending': 'Not diagnosed yet',
+          'noAnswerMessage':
+              'There is no reliable diagnosis yet. This does not mean that the plant is healthy.',
+          'uncertain': 'Not certain',
           'diseaseDetected': 'Disease Detected',
           'confidence': 'Confidence',
           'scanInfo': 'Scan Information',
@@ -687,9 +721,9 @@ Verify: $verificationCode
           'of': 'of',
           'shareText': 'Scan report from AgriVision NTB',
           'shareSubject': 'AgriVision NTB - Plant Disease Report',
-          'verificationTitle': 'Report Verification',
+          'verificationTitle': 'Scan Data',
           'verificationDesc':
-              'Scan this QR code to verify the authenticity of this report. Each report has a unique verification code.',
+              'This QR code holds the scan data as text, so that an extension officer can copy it.',
           'reportGenerated': 'Report generated:',
         };
       case 'sas':
@@ -697,6 +731,10 @@ Verify: $verificationCode
           'tagline': 'Petani Pinter, Pertanian Sehat',
           'reportTitle': 'Laporan Scan Penyakit Taneman',
           'healthy': 'Sehat',
+          'pending': 'Belum didiagnosis',
+          'noAnswerMessage':
+              'Belum ada diagnosis yang dapat diandalkan. Ini bukan tanda tanaman sehat.',
+          'uncertain': 'Belum pasti',
           'diseaseDetected': 'Penyakit Tedaitan',
           'confidence': 'Keyakinan',
           'scanInfo': 'Informasi Scan',
@@ -719,9 +757,9 @@ Verify: $verificationCode
           'of': 'dari',
           'shareText': 'Laporan scan dari AgriVision NTB',
           'shareSubject': 'AgriVision NTB - Laporan Penyakit Taneman',
-          'verificationTitle': 'Verifikasi Laporan',
+          'verificationTitle': 'Data Scan',
           'verificationDesc':
-              'Scan kode QR ini untuk verifikasi keaslian laporan. Setiap laporan memiliki kode verifikasi unik.',
+              'Kode QR ini berisi data scan dalam bentuk teks, supaya mudah disalin oleh penyuluh.',
           'reportGenerated': 'Laporan dibuat:',
         };
       default: // Indonesian
@@ -729,6 +767,10 @@ Verify: $verificationCode
           'tagline': 'Petani Cerdas, Pertanian Sehat',
           'reportTitle': 'Laporan Scan Penyakit Tanaman',
           'healthy': 'Sehat',
+          'pending': 'Belum didiagnosis',
+          'noAnswerMessage':
+              'Belum ada diagnosis yang dapat diandalkan. Ini bukan tanda tanaman sehat.',
+          'uncertain': 'Belum pasti',
           'diseaseDetected': 'Penyakit Terdeteksi',
           'confidence': 'Keyakinan',
           'scanInfo': 'Informasi Scan',
@@ -752,9 +794,9 @@ Verify: $verificationCode
           'of': 'dari',
           'shareText': 'Laporan scan dari AgriVision NTB',
           'shareSubject': 'AgriVision NTB - Laporan Penyakit Tanaman',
-          'verificationTitle': 'Verifikasi Laporan',
+          'verificationTitle': 'Data Scan',
           'verificationDesc':
-              'Scan kode QR ini untuk memverifikasi keaslian laporan. Setiap laporan memiliki kode verifikasi unik.',
+              'Kode QR ini berisi data scan dalam bentuk teks, supaya mudah disalin oleh penyuluh.',
           'reportGenerated': 'Laporan dibuat:',
         };
     }
