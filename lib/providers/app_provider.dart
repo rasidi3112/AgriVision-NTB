@@ -1,229 +1,256 @@
 // AgriVision NTB - App Provider
 // Provider utama untuk state management aplikasi
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../models/user.dart';
+import 'package:uuid/uuid.dart';
+
 import '../models/scan_result.dart';
 import '../models/treatment_schedule.dart';
-import '../models/outbreak_data.dart';
+import '../models/user.dart';
 import '../services/local_storage_service.dart';
-import '../services/sync_service.dart';
-import '../services/location_service.dart';
 import '../services/notification_service.dart';
+import '../services/sync_service.dart';
 
 class AppProvider extends ChangeNotifier {
-  final LocalStorageService _localStorage = LocalStorageService();
-  final SyncService _syncService = SyncService();
-  // ignore: unused_field - will be used for location features
-  final LocationService _locationService = LocationService();
-  final NotificationService _notificationService = NotificationService();
+  AppProvider({
+    LocalStorageService? storage,
+    SyncService? sync,
+    NotificationService? notifications,
+  }) : _localStorage = storage ?? LocalStorageService(),
+       _syncService = sync ?? SyncService(),
+       _notificationService = notifications ?? NotificationService();
 
-  // User state
+  final LocalStorageService _localStorage;
+  final SyncService _syncService;
+  final NotificationService _notificationService;
+  StreamSubscription<bool>? _connectivity;
+
+  static const String _themeKey = 'theme_mode';
+  static const String _shareKey = 'share_reports';
+
   User? _currentUser;
   User? get currentUser => _currentUser;
 
-  // Scan results
   List<ScanResult> _scanResults = [];
-  List<ScanResult> get scanResults => _scanResults;
+  List<ScanResult> get scanResults => List.unmodifiable(_scanResults);
 
-  // Current scan
   ScanResult? _currentScanResult;
   ScanResult? get currentScanResult => _currentScanResult;
 
-  // Treatment schedules
+  /// Every schedule, completed ones included, earliest first.
   List<TreatmentSchedule> _schedules = [];
-  List<TreatmentSchedule> get schedules => _schedules;
+  List<TreatmentSchedule> get schedules => List.unmodifiable(_schedules);
+
+  /// Unfinished schedules. Overdue ones stay here until they are done.
   List<TreatmentSchedule> get upcomingSchedules =>
       _schedules.where((s) => !s.isCompleted).toList();
 
-  // Outbreak data
-  List<OutbreakData> _outbreaks = [];
-  List<OutbreakData> get outbreaks => _outbreaks;
-
-  // Connectivity
   bool _isOnline = true;
   bool get isOnline => _isOnline;
 
-  // Loading states
-  bool _isLoading = false;
+  // True from the start, so that the first frame is the splash screen and not
+  // the registration form.
+  bool _isLoading = true;
   bool get isLoading => _isLoading;
 
   bool _isSyncing = false;
   bool get isSyncing => _isSyncing;
 
-  // Statistics
   Map<String, dynamic> _statistics = {};
   Map<String, dynamic> get statistics => _statistics;
 
-  // Theme mode
   ThemeMode _themeMode = ThemeMode.light;
   ThemeMode get themeMode => _themeMode;
 
+  /// Whether clear findings are shared anonymously for the outbreak map. Off
+  /// until the farmer turns it on.
+  bool _shareReports = false;
+  bool get shareReports => _shareReports;
+
   /// Initialize the app
   Future<void> initialize() async {
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      // Initialize notifications
+    await _guard('notifications', () async {
       await _notificationService.initialize();
       await _notificationService.requestPermissions();
-
-      // Load and apply notification setting
-      final notificationsEnabled = await _localStorage.getNotificationSetting();
-      _notificationService.setNotificationsEnabled(notificationsEnabled);
-
-      // Load user data
+    });
+    await _guard('stored data', () async {
+      _notificationService.setNotificationsEnabled(
+        await _localStorage.getNotificationSetting(),
+      );
+      _themeMode = await _localStorage.getSetting(_themeKey) == 'dark'
+          ? ThemeMode.dark
+          : ThemeMode.light;
+      _shareReports = await _localStorage.getSetting(_shareKey) == '1';
       _currentUser = await _localStorage.getUser();
-
-      // Load scan history
-      _scanResults = await _localStorage.getAllScanResults();
-
-      // Load schedules
-      _schedules = await _localStorage.getUpcomingSchedules();
-
-      // Load statistics
-      _statistics = await _localStorage.getStatistics();
-
-      // Check connectivity
+      await _reload();
+    });
+    await _guard('connectivity', () async {
       _isOnline = await _syncService.isOnline();
-
-      // Listen for connectivity changes
-      _syncService.connectivityStream.listen((isOnline) {
-        _isOnline = isOnline;
+      _connectivity = _syncService.connectivityStream.listen((online) {
+        _isOnline = online;
         notifyListeners();
-
-        if (isOnline) {
-          syncPendingData();
-        }
+        if (online) unawaited(syncPendingData());
       });
-    } catch (e) {
-      debugPrint('Error initializing app: $e');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
+    });
+
+    _isLoading = false;
+    notifyListeners();
+    if (_isOnline) unawaited(syncPendingData());
+  }
+
+  /// One failing part must not keep the others from loading.
+  Future<void> _guard(String part, Future<void> Function() load) async {
+    try {
+      await load();
+    } catch (error) {
+      debugPrint('AppProvider: could not load $part: $error');
     }
   }
 
-  /// Set current user
+  Future<void> _reload() async {
+    _scanResults = await _localStorage.getAllScanResults();
+    _schedules = await _localStorage.getAllSchedules();
+    _statistics = await _localStorage.getStatistics();
+  }
+
+  @override
+  void dispose() {
+    _connectivity?.cancel();
+    super.dispose();
+  }
+
   Future<void> setUser(User user) async {
     _currentUser = user;
     await _localStorage.saveUser(user);
     notifyListeners();
   }
 
-  /// Update user
-  Future<void> updateUser(User user) async {
-    _currentUser = user;
-    await _localStorage.saveUser(user);
-    notifyListeners();
-  }
+  Future<void> updateUser(User user) => setUser(user);
 
-  /// Add scan result
+  // ============ SCANS ============
+
   Future<void> addScanResult(ScanResult result) async {
-    _scanResults.insert(0, result);
     await _localStorage.saveScanResult(result);
+    _scanResults.insert(0, result);
+    await _refreshScanCounts();
+    notifyListeners();
+    if (_isOnline && _shareReports) unawaited(syncPendingData());
+  }
 
-    // Update statistics
-    _statistics = await _localStorage.getStatistics();
-
-    // Update user stats
-    if (_currentUser != null) {
-      final updatedUser = _currentUser!.copyWith(
-        totalScans: _currentUser!.totalScans + 1,
-        diseasesDetected: result.detectedDisease != null
-            ? _currentUser!.diseasesDetected + 1
-            : _currentUser!.diseasesDetected,
-      );
-      await updateUser(updatedUser);
-    }
-
-    // If offline, add to pending uploads
-    if (!_isOnline) {
-      await _localStorage.addPendingUpload(result.id, result.imagePath);
-    }
-
+  Future<void> deleteScanResult(ScanResult result) async {
+    await _localStorage.deleteScanResult(result.id);
+    await _localStorage.deleteLocalImage(result.imagePath);
+    _scanResults.removeWhere((r) => r.id == result.id);
+    if (_currentScanResult?.id == result.id) _currentScanResult = null;
+    await _refreshScanCounts();
     notifyListeners();
   }
 
-  /// Set current scan result (for viewing details)
+  /// Replaces a stored scan, for example after a delayed diagnosis.
+  Future<void> _saveScan(ScanResult result) async {
+    await _localStorage.saveScanResult(result);
+    final index = _scanResults.indexWhere((r) => r.id == result.id);
+    if (index != -1) _scanResults[index] = result;
+    if (_currentScanResult?.id == result.id) _currentScanResult = result;
+  }
+
+  Future<void> _refreshScanCounts() async {
+    _statistics = await _localStorage.getStatistics();
+    final user = _currentUser;
+    if (user == null) return;
+    _currentUser = user.copyWith(
+      totalScans: _statistics['total_scans'] as int,
+      diseasesDetected: _statistics['diseases_detected'] as int,
+    );
+    await _localStorage.saveUser(_currentUser!);
+  }
+
   void setCurrentScanResult(ScanResult? result) {
     _currentScanResult = result;
     notifyListeners();
   }
 
-  /// Update scan result with AI response
   Future<void> updateScanResultWithAIResponse(
     String scanId,
     String response,
   ) async {
     final index = _scanResults.indexWhere((r) => r.id == scanId);
-    if (index != -1) {
-      _scanResults[index] = _scanResults[index].copyWith(
-        aiConsultationResponse: response,
-      );
-      await _localStorage.saveScanResult(_scanResults[index]);
-
-      if (_currentScanResult?.id == scanId) {
-        _currentScanResult = _scanResults[index];
-      }
-
-      notifyListeners();
-    }
-  }
-
-  /// Add treatment schedule
-  Future<void> addTreatmentSchedule(TreatmentSchedule schedule) async {
-    _schedules.add(schedule);
-    await _localStorage.saveTreatmentSchedule(schedule);
-
-    // Schedule notification
-    await _notificationService.scheduleTreatmentReminder(schedule);
-
+    if (index == -1) return;
+    await _saveScan(
+      _scanResults[index].copyWith(aiConsultationResponse: response),
+    );
     notifyListeners();
   }
 
-  /// Mark schedule as completed
-  Future<void> completeSchedule(String scheduleId) async {
-    final index = _schedules.indexWhere((s) => s.id == scheduleId);
-    if (index != -1) {
-      _schedules[index] = _schedules[index].copyWith(
-        isCompleted: true,
-        completedDate: DateTime.now(),
-      );
-      await _localStorage.markScheduleCompleted(scheduleId);
-      await _notificationService.cancelTreatmentReminder(scheduleId);
-      notifyListeners();
-    }
+  // ============ SCHEDULES ============
+
+  Future<void> addTreatmentSchedule(TreatmentSchedule schedule) async {
+    await _localStorage.saveTreatmentSchedule(schedule);
+    _schedules
+      ..add(schedule)
+      ..sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
+    _statistics = await _localStorage.getStatistics();
+    notifyListeners();
+    await _guard(
+      'reminder',
+      () => _notificationService.scheduleTreatmentReminder(schedule),
+    );
   }
 
-  /// Sync pending data
+  /// Completes a schedule. A recurring one gets its next round.
+  Future<void> completeSchedule(String scheduleId) async {
+    final index = _schedules.indexWhere((s) => s.id == scheduleId);
+    if (index == -1 || _schedules[index].isCompleted) return;
+
+    final schedule = _schedules[index];
+    await _localStorage.markScheduleCompleted(scheduleId);
+    _schedules[index] = schedule.copyWith(
+      isCompleted: true,
+      completedDate: DateTime.now(),
+    );
+    _statistics = await _localStorage.getStatistics();
+    notifyListeners();
+    await _guard(
+      'reminder',
+      () => _notificationService.cancelTreatmentReminder(scheduleId),
+    );
+
+    final next = schedule.nextRound(const Uuid().v4());
+    if (next != null) await addTreatmentSchedule(next);
+  }
+
+  Future<void> deleteSchedule(String scheduleId) async {
+    await _localStorage.deleteSchedule(scheduleId);
+    _schedules.removeWhere((s) => s.id == scheduleId);
+    _statistics = await _localStorage.getStatistics();
+    notifyListeners();
+    await _guard(
+      'reminder',
+      () => _notificationService.cancelTreatmentReminder(scheduleId),
+    );
+  }
+
+  // ============ SYNC ============
+
+  /// Diagnoses scans made offline and sends reports when sharing is on.
   Future<SyncResult> syncPendingData() async {
-    if (_isSyncing) {
-      return SyncResult(
-        success: false,
-        message: 'Sinkronisasi sedang berjalan',
-        syncedCount: 0,
-        failedCount: 0,
-      );
+    if (_isSyncing) return const SyncResult(skipped: SyncSkip.alreadyRunning);
+    if (!_syncService.isConfigured) {
+      return const SyncResult(skipped: SyncSkip.notConfigured);
     }
+    if (!_isOnline) return const SyncResult(skipped: SyncSkip.offline);
 
     _isSyncing = true;
     notifyListeners();
-
     try {
-      final result = await _syncService.syncPendingData();
-
-      if (result.syncedCount > 0) {
-        _scanResults = await _localStorage.getAllScanResults();
-        _statistics = await _localStorage.getStatistics();
-
-        await _notificationService.showNotification(
-          title: 'Sinkronisasi Selesai ✅',
-          body: '${result.syncedCount} data berhasil disinkronkan',
-        );
-      }
-
+      final result = await _syncService.sync(
+        List.of(_scanResults),
+        shareReports: _shareReports,
+        save: _saveScan,
+      );
+      if (result.changed > 0) await _refreshScanCounts();
       return result;
     } finally {
       _isSyncing = false;
@@ -231,42 +258,37 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  /// Refresh all data
-  Future<void> refreshData() async {
-    _isLoading = true;
-    notifyListeners();
+  // ============ SETTINGS ============
 
-    try {
-      _scanResults = await _localStorage.getAllScanResults();
-      _schedules = await _localStorage.getUpcomingSchedules();
-      _statistics = await _localStorage.getStatistics();
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  /// Toggle theme mode
-  void toggleTheme() {
+  Future<void> toggleTheme() async {
     _themeMode = _themeMode == ThemeMode.light
         ? ThemeMode.dark
         : ThemeMode.light;
     notifyListeners();
+    await _localStorage.setSetting(_themeKey, _themeMode.name);
   }
 
-  /// Set outbreak data
-  void setOutbreakData(List<OutbreakData> data) {
-    _outbreaks = data;
+  Future<void> setShareReports(bool value) async {
+    _shareReports = value;
     notifyListeners();
+    await _localStorage.setSetting(_shareKey, value ? '1' : '0');
+    if (value && _isOnline) unawaited(syncPendingData());
   }
 
-  /// Logout user
+  /// Logout: remove everything about this user from the phone.
   Future<void> logout() async {
+    for (final scan in _scanResults) {
+      await _localStorage.deleteLocalImage(scan.imagePath);
+    }
+    await _localStorage.clearAllData();
+    await _guard('reminders', _notificationService.cancelAllNotifications);
     _currentUser = null;
+    _currentScanResult = null;
     _scanResults = [];
     _schedules = [];
     _statistics = {};
-    await _localStorage.clearAllData();
+    _themeMode = ThemeMode.light;
+    _shareReports = false;
     notifyListeners();
   }
 }

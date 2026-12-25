@@ -77,11 +77,10 @@ class TreatmentSchedule {
       isWeatherSensitive: parseBool(json['weather_sensitive'], false),
       linkedFarmId: json['linked_farm_id'],
       reminderMinutesBefore: json['reminder_minutes_before'] ?? 30,
-      tags: json['tags'] != null
-          ? List<String>.from(
-              json['tags'].split(',').where((t) => t.isNotEmpty),
-            )
-          : [],
+      tags: [
+        for (final tag in (json['tags'] as String? ?? '').split(','))
+          if (tag.isNotEmpty) tag,
+      ],
     );
   }
 
@@ -108,19 +107,23 @@ class TreatmentSchedule {
     };
   }
 
+  /// Whole calendar days from today to the schedule. Negative when past.
+  int get daysFromToday {
+    final now = DateTime.now();
+    return DateTime.utc(
+      scheduledDate.year,
+      scheduledDate.month,
+      scheduledDate.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  }
+
   /// Get status text
   String get statusText {
-    if (isCompleted) {
-      return 'Selesai';
-    } else if (scheduledDate.isBefore(DateTime.now())) {
-      return 'Terlambat';
-    } else if (scheduledDate.difference(DateTime.now()).inDays == 0) {
-      return 'Hari Ini';
-    } else if (scheduledDate.difference(DateTime.now()).inDays == 1) {
-      return 'Besok';
-    } else {
-      return '${scheduledDate.difference(DateTime.now()).inDays} hari lagi';
-    }
+    if (isCompleted) return 'Selesai';
+    if (isOverdue) return 'Terlambat';
+    if (daysFromToday == 0) return 'Hari Ini';
+    if (daysFromToday == 1) return 'Besok';
+    return '$daysFromToday hari lagi';
   }
 
   /// Get emoji for treatment type
@@ -239,26 +242,61 @@ class TreatmentSchedule {
     }
   }
 
-  /// Get next occurrence date for recurring schedule
+  /// Date of the next round of a recurring schedule, or null.
   DateTime? getNextOccurrence() {
-    if (recurrence == RecurrenceType.none || !isCompleted) return null;
+    final date = scheduledDate;
+    DateTime inDays(int days) => DateTime(
+      date.year,
+      date.month,
+      date.day + days,
+      date.hour,
+      date.minute,
+    );
 
     switch (recurrence) {
-      case RecurrenceType.daily:
-        return scheduledDate.add(const Duration(days: 1));
-      case RecurrenceType.weekly:
-        return scheduledDate.add(const Duration(days: 7));
-      case RecurrenceType.biweekly:
-        return scheduledDate.add(const Duration(days: 14));
-      case RecurrenceType.monthly:
-        return DateTime(
-          scheduledDate.year,
-          scheduledDate.month + 1,
-          scheduledDate.day,
-        );
-      default:
+      case RecurrenceType.none:
         return null;
+      case RecurrenceType.daily:
+        return inDays(1);
+      case RecurrenceType.weekly:
+        return inDays(7);
+      case RecurrenceType.biweekly:
+        return inDays(14);
+      case RecurrenceType.monthly:
+        // 31 January is followed by 28 or 29 February, not by 3 March.
+        final lastDay = DateTime(date.year, date.month + 2, 0).day;
+        return DateTime(
+          date.year,
+          date.month + 1,
+          date.day > lastDay ? lastDay : date.day,
+          date.hour,
+          date.minute,
+        );
     }
+  }
+
+  /// The schedule to create when this one is completed, or null.
+  TreatmentSchedule? nextRound(String id) {
+    final next = getNextOccurrence();
+    if (next == null) return null;
+    return TreatmentSchedule(
+      id: id,
+      scanResultId: scanResultId,
+      treatmentName: treatmentName,
+      treatmentType: treatmentType,
+      description: description,
+      dosage: dosage,
+      scheduledDate: next,
+      isNotificationEnabled: isNotificationEnabled,
+      notes: notes,
+      reminderDaysBefore: reminderDaysBefore,
+      recurrence: recurrence,
+      priority: priority,
+      isWeatherSensitive: isWeatherSensitive,
+      linkedFarmId: linkedFarmId,
+      reminderMinutesBefore: reminderMinutesBefore,
+      tags: tags,
+    );
   }
 
   /// Check if schedule is overdue
