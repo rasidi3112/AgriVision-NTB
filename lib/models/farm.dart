@@ -235,8 +235,22 @@ class FarmActivity {
     'image_path': imagePath,
   };
 
-  String get typeEmoji {
-    switch (type) {
+  String get typeEmoji => type.emoji;
+  String get typeText => type.label;
+}
+
+enum ActivityType {
+  planting,
+  fertilizing,
+  spraying,
+  watering,
+  weeding,
+  harvesting,
+  observation,
+  other;
+
+  String get emoji {
+    switch (this) {
       case ActivityType.planting:
         return '🌱';
       case ActivityType.fertilizing:
@@ -256,8 +270,8 @@ class FarmActivity {
     }
   }
 
-  String get typeText {
-    switch (type) {
+  String get label {
+    switch (this) {
       case ActivityType.planting:
         return 'Penanaman';
       case ActivityType.fertilizing:
@@ -276,17 +290,6 @@ class FarmActivity {
         return 'Lainnya';
     }
   }
-}
-
-enum ActivityType {
-  planting,
-  fertilizing,
-  spraying,
-  watering,
-  weeding,
-  harvesting,
-  observation,
-  other,
 }
 
 // Farm Statistics Summary

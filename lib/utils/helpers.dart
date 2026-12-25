@@ -23,3 +23,10 @@ String getSafeDateLocaleFromCode(String langCode) {
   }
   return 'id';
 }
+
+/// 1250000 becomes "Rp 1.250.000".
+String formatRupiah(double amount) => NumberFormat.currency(
+  locale: 'id',
+  symbol: 'Rp ',
+  decimalDigits: 0,
+).format(amount);

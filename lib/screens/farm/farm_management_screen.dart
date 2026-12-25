@@ -13,7 +13,7 @@ import '../../widgets/common_widgets.dart';
 import '../../data/ntb_regions.dart';
 import '../scan/scan_screen.dart';
 import '../calendar/calendar_screen.dart';
-import '../history/history_screen.dart';
+import 'farm_activity_screen.dart';
 
 class FarmManagementScreen extends StatefulWidget {
   const FarmManagementScreen({super.key});
@@ -516,15 +516,16 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildActionButton(
-                            icon: Icons.history,
-                            label: 'farm.history'.tr(),
+                            icon: Icons.receipt_long,
+                            label: 'activity.title'.tr(),
                             color: Colors.orange,
                             onTap: () {
                               Navigator.pop(context);
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const HistoryScreen(),
+                                  builder: (_) =>
+                                      FarmActivityScreen(farm: farm),
                                 ),
                               );
                             },
