@@ -5,6 +5,10 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppConfig {
+  /// Address of the AgriVision backend. Set it at build time:
+  /// `flutter run --dart-define-from-file=config/dev.json`
+  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
   // Azure Custom Vision Configuration
   static String get customVisionEndpoint =>
       dotenv.env['CUSTOM_VISION_ENDPOINT'] ?? '';
@@ -44,10 +48,10 @@ class AppConfig {
   static const String appTagline = 'Petani Cerdas, Pertanian Sehat';
 
   // NTB Region Bounds (Nusa Tenggara Barat)
-  static const double ntbMinLat = -9.0;
+  static const double ntbMinLat = -9.2;
   static const double ntbMaxLat = -8.0;
-  static const double ntbMinLng = 115.5;
-  static const double ntbMaxLng = 119.5;
+  static const double ntbMinLng = 115.7;
+  static const double ntbMaxLng = 119.4;
 
   // Default Location (Mataram, NTB)
   static const double defaultLat = -8.5833;
