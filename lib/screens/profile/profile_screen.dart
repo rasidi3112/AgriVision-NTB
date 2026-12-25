@@ -878,9 +878,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('about.version'.tr(
-                          namedArgs: {'version': AppConfig.appVersion},
-                        )),
+            Text(
+              'about.version'.tr(namedArgs: {'version': AppConfig.appVersion}),
+            ),
             const SizedBox(height: 16),
             Text('about.description'.tr()),
             const SizedBox(height: 16),

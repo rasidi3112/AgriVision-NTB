@@ -51,9 +51,15 @@ class Farm {
     village: json['village'] ?? '',
     district: json['district'] ?? '',
     regency: json['regency'] ?? '',
-    plantingDate: DateTime.parse(json['planting_date'] ?? DateTime.now().toIso8601String()),
+    plantingDate: DateTime.parse(
+      json['planting_date'] ?? DateTime.now().toIso8601String(),
+    ),
     currentGrowthStage: json['current_growth_stage'] ?? '',
-    activities: (json['activities'] as List?)?.map((a) => FarmActivity.fromJson(a)).toList() ?? [],
+    activities:
+        (json['activities'] as List?)
+            ?.map((a) => FarmActivity.fromJson(a))
+            .toList() ??
+        [],
     scanResultIds: List<String>.from(json['scan_result_ids'] ?? []),
     status: FarmStatus.values[json['status'] ?? 0],
     notes: json['notes'],
@@ -61,44 +67,64 @@ class Farm {
   );
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'user_id': userId, 'name': name, 'plant_type': plantType,
-    'area': area, 'latitude': latitude, 'longitude': longitude,
-    'village': village, 'district': district, 'regency': regency,
+    'id': id,
+    'user_id': userId,
+    'name': name,
+    'plant_type': plantType,
+    'area': area,
+    'latitude': latitude,
+    'longitude': longitude,
+    'village': village,
+    'district': district,
+    'regency': regency,
     'planting_date': plantingDate.toIso8601String(),
     'current_growth_stage': currentGrowthStage,
     'activities': activities.map((a) => a.toJson()).toList(),
-    'scan_result_ids': scanResultIds, 'status': status.index,
-    'notes': notes, 'image_path': imagePath,
+    'scan_result_ids': scanResultIds,
+    'status': status.index,
+    'notes': notes,
+    'image_path': imagePath,
   };
 
   String get fullLocation => '$village, $district, $regency';
-  
+
   int get daysAfterPlanting => DateTime.now().difference(plantingDate).inDays;
-  
+
   String get dapText => '$daysAfterPlanting HST';
 
   String get statusEmoji {
     switch (status) {
-      case FarmStatus.preparation: return '🌱';
-      case FarmStatus.growing: return '🌿';
-      case FarmStatus.flowering: return '🌸';
-      case FarmStatus.harvesting: return '🌾';
-      case FarmStatus.fallow: return '🏜️';
-      case FarmStatus.problem: return '⚠️';
+      case FarmStatus.preparation:
+        return '🌱';
+      case FarmStatus.growing:
+        return '🌿';
+      case FarmStatus.flowering:
+        return '🌸';
+      case FarmStatus.harvesting:
+        return '🌾';
+      case FarmStatus.fallow:
+        return '🏜️';
+      case FarmStatus.problem:
+        return '⚠️';
     }
   }
 
   String get statusText {
     switch (status) {
-      case FarmStatus.preparation: return 'Persiapan Lahan';
-      case FarmStatus.growing: return 'Masa Pertumbuhan';
-      case FarmStatus.flowering: return 'Masa Pembungaan';
-      case FarmStatus.harvesting: return 'Masa Panen';
-      case FarmStatus.fallow: return 'Bera/Istirahat';
-      case FarmStatus.problem: return 'Ada Masalah';
+      case FarmStatus.preparation:
+        return 'Persiapan Lahan';
+      case FarmStatus.growing:
+        return 'Masa Pertumbuhan';
+      case FarmStatus.flowering:
+        return 'Masa Pembungaan';
+      case FarmStatus.harvesting:
+        return 'Masa Panen';
+      case FarmStatus.fallow:
+        return 'Bera/Istirahat';
+      case FarmStatus.problem:
+        return 'Ada Masalah';
     }
   }
-
 
   // Estimated harvest date
   DateTime? getEstimatedHarvestDate(int totalGrowthDays) {
@@ -114,12 +140,23 @@ class Farm {
   }
 
   Farm copyWith({
-    String? id, String? userId, String? name, String? plantType,
-    double? area, double? latitude, double? longitude,
-    String? village, String? district, String? regency,
-    DateTime? plantingDate, String? currentGrowthStage,
-    List<FarmActivity>? activities, List<String>? scanResultIds,
-    FarmStatus? status, String? notes, String? imagePath,
+    String? id,
+    String? userId,
+    String? name,
+    String? plantType,
+    double? area,
+    double? latitude,
+    double? longitude,
+    String? village,
+    String? district,
+    String? regency,
+    DateTime? plantingDate,
+    String? currentGrowthStage,
+    List<FarmActivity>? activities,
+    List<String>? scanResultIds,
+    FarmStatus? status,
+    String? notes,
+    String? imagePath,
   }) => Farm(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -141,14 +178,7 @@ class Farm {
   );
 }
 
-enum FarmStatus {
-  preparation,
-  growing,
-  flowering,
-  harvesting,
-  fallow,
-  problem,
-}
+enum FarmStatus { preparation, growing, flowering, harvesting, fallow, problem }
 
 class FarmActivity {
   final String id;
@@ -186,34 +216,56 @@ class FarmActivity {
   );
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'farm_id': farmId, 'date': date.toIso8601String(),
-    'type': type.index, 'description': description, 'cost': cost,
-    'pesticide_id': pesticideId, 'notes': notes, 'image_path': imagePath,
+    'id': id,
+    'farm_id': farmId,
+    'date': date.toIso8601String(),
+    'type': type.index,
+    'description': description,
+    'cost': cost,
+    'pesticide_id': pesticideId,
+    'notes': notes,
+    'image_path': imagePath,
   };
 
   String get typeEmoji {
     switch (type) {
-      case ActivityType.planting: return '🌱';
-      case ActivityType.fertilizing: return '💚';
-      case ActivityType.spraying: return '💨';
-      case ActivityType.watering: return '💧';
-      case ActivityType.weeding: return '🌿';
-      case ActivityType.harvesting: return '🌾';
-      case ActivityType.observation: return '👁️';
-      case ActivityType.other: return '📝';
+      case ActivityType.planting:
+        return '🌱';
+      case ActivityType.fertilizing:
+        return '💚';
+      case ActivityType.spraying:
+        return '💨';
+      case ActivityType.watering:
+        return '💧';
+      case ActivityType.weeding:
+        return '🌿';
+      case ActivityType.harvesting:
+        return '🌾';
+      case ActivityType.observation:
+        return '👁️';
+      case ActivityType.other:
+        return '📝';
     }
   }
 
   String get typeText {
     switch (type) {
-      case ActivityType.planting: return 'Penanaman';
-      case ActivityType.fertilizing: return 'Pemupukan';
-      case ActivityType.spraying: return 'Penyemprotan';
-      case ActivityType.watering: return 'Penyiraman';
-      case ActivityType.weeding: return 'Penyiangan';
-      case ActivityType.harvesting: return 'Panen';
-      case ActivityType.observation: return 'Pengamatan';
-      case ActivityType.other: return 'Lainnya';
+      case ActivityType.planting:
+        return 'Penanaman';
+      case ActivityType.fertilizing:
+        return 'Pemupukan';
+      case ActivityType.spraying:
+        return 'Penyemprotan';
+      case ActivityType.watering:
+        return 'Penyiraman';
+      case ActivityType.weeding:
+        return 'Penyiangan';
+      case ActivityType.harvesting:
+        return 'Panen';
+      case ActivityType.observation:
+        return 'Pengamatan';
+      case ActivityType.other:
+        return 'Lainnya';
     }
   }
 }
@@ -257,8 +309,9 @@ class FarmStats {
     for (final farm in farms) {
       total += farm.area;
       farmsByPlant[farm.plantType] = (farmsByPlant[farm.plantType] ?? 0) + 1;
-      areaByPlant[farm.plantType] = (areaByPlant[farm.plantType] ?? 0) + farm.area;
-      
+      areaByPlant[farm.plantType] =
+          (areaByPlant[farm.plantType] ?? 0) + farm.area;
+
       if (farm.status == FarmStatus.problem) problems++;
       if (farm.status != FarmStatus.fallow) active++;
     }

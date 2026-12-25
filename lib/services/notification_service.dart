@@ -20,7 +20,6 @@ class NotificationService {
   bool _isInitialized = false;
   bool _notificationsEnabled = true;
 
-  
   static const String _channelTreatment = 'treatment_reminders';
   static const String _channelUrgent = 'urgent_reminders';
   static const String _channelGeneral = 'general';
