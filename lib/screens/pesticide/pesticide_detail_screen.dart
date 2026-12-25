@@ -2,6 +2,7 @@
 // Detail pestisida/obat pertanian
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../models/pesticide.dart';
@@ -189,29 +190,37 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
               ),
               child: Row(
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Harga di Toko NTB',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        pesticide.priceRange,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: _getTypeColor(),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Perkiraan Harga',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[500],
+                          ),
                         ),
-                      ),
-                      Text(
-                        'per ${pesticide.packaging}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          pesticide.priceRange,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: _getTypeColor(),
+                          ),
+                        ),
+                        Text(
+                          'per ${pesticide.packaging}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   ElevatedButton.icon(
                     onPressed: () => _showNearbyShops(context),
                     icon: const Icon(Icons.store, size: 18),
@@ -546,7 +555,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
   }
 
   void _showNearbyShops(BuildContext context) {
-    final shops = AgroShop.getVerifiedShops();
+    final shops = AgroShop.ntbShops;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -576,7 +585,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
-                      'Toko Terdekat',
+                      'Toko Pertanian',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -591,6 +600,30 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
               ),
             ),
             const Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                'shop.sample_notice'.tr(),
+                style: TextStyle(color: Colors.orange[900], fontSize: 13),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => launchUrl(
+                    Uri.https('www.google.com', '/maps/search/', {
+                      'api': '1',
+                      'query': 'toko pertanian',
+                    }),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  icon: const Icon(Icons.map),
+                  label: Text('shop.find_on_maps'.tr()),
+                ),
+              ),
+            ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),
@@ -671,40 +704,6 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.phone, size: 16),
-                                label: Text('common.call'.tr()),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.grey[700],
-                                  side: BorderSide(color: Colors.grey[300]!),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.directions, size: 16),
-                                label: Text('common.route'.tr()),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: _getTypeColor(),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                ),
                               ),
                             ),
                           ],

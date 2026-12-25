@@ -95,7 +95,8 @@ class AgroShop {
     (p) => p.toLowerCase().contains(productType.toLowerCase()),
   );
 
-  // Contoh toko pertanian di NTB
+  // Contoh toko, bukan data nyata. Ganti dengan toko yang sudah didatangi atau
+  // dihubungi, lalu isi phone, rating, dan isVerified.
   static List<AgroShop> ntbShops = [
     // ========== LOMBOK TENGAH ==========
     AgroShop(
@@ -107,8 +108,7 @@ class AgroShop {
       regency: 'Lombok Tengah',
       latitude: -8.7218,
       longitude: 116.2769,
-      phone: '0370-655123',
-      whatsapp: '081234567890',
+      phone: '',
       availableProducts: [
         'pestisida',
         'pupuk',
@@ -118,9 +118,6 @@ class AgroShop {
       ],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:00 - 17:00',
-      rating: 4.5,
-      reviewCount: 48,
-      isVerified: true,
     ),
     AgroShop(
       id: 'shop_2',
@@ -131,13 +128,10 @@ class AgroShop {
       regency: 'Lombok Tengah',
       latitude: -8.6789,
       longitude: 116.3456,
-      phone: '0370-641234',
+      phone: '',
       availableProducts: ['pestisida', 'pupuk', 'benih sayuran', 'mulsa'],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '08:00 - 16:00',
-      rating: 4.2,
-      reviewCount: 32,
-      isVerified: true,
     ),
 
     // ========== LOMBOK TIMUR ==========
@@ -150,8 +144,7 @@ class AgroShop {
       regency: 'Lombok Timur',
       latitude: -8.6513,
       longitude: 116.5247,
-      phone: '0376-21456',
-      whatsapp: '082345678901',
+      phone: '',
       availableProducts: [
         'pestisida',
         'pupuk',
@@ -169,9 +162,6 @@ class AgroShop {
         'Minggu',
       ],
       openHours: '06:00 - 18:00',
-      rating: 4.7,
-      reviewCount: 89,
-      isVerified: true,
     ),
     AgroShop(
       id: 'shop_4',
@@ -182,8 +172,7 @@ class AgroShop {
       regency: 'Lombok Timur',
       latitude: -8.6589,
       longitude: 116.5312,
-      phone: '0376-23789',
-      whatsapp: '081987654321',
+      phone: '',
       availableProducts: [
         'pestisida',
         'pupuk',
@@ -194,9 +183,6 @@ class AgroShop {
       ],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:30 - 17:00',
-      rating: 4.4,
-      reviewCount: 56,
-      isVerified: true,
     ),
     AgroShop(
       id: 'shop_5',
@@ -207,12 +193,10 @@ class AgroShop {
       regency: 'Lombok Timur',
       latitude: -8.5934,
       longitude: 116.5678,
-      phone: '081234123456',
+      phone: '',
       availableProducts: ['pestisida', 'pupuk', 'benih'],
       openDays: ['Senin', 'Rabu', 'Sabtu'],
       openHours: '07:00 - 14:00',
-      rating: 4.0,
-      reviewCount: 15,
     ),
 
     // ========== LOMBOK BARAT ==========
@@ -225,8 +209,7 @@ class AgroShop {
       regency: 'Lombok Barat',
       latitude: -8.5789,
       longitude: 116.2134,
-      phone: '0370-671234',
-      whatsapp: '085678901234',
+      phone: '',
       availableProducts: [
         'pestisida',
         'pupuk',
@@ -236,9 +219,6 @@ class AgroShop {
       ],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:00 - 17:00',
-      rating: 4.3,
-      reviewCount: 41,
-      isVerified: true,
     ),
     AgroShop(
       id: 'shop_7',
@@ -249,12 +229,10 @@ class AgroShop {
       regency: 'Lombok Barat',
       latitude: -8.6567,
       longitude: 116.1234,
-      phone: '0370-681567',
+      phone: '',
       availableProducts: ['pestisida', 'pupuk', 'benih padi', 'benih jagung'],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:30 - 16:30',
-      rating: 4.1,
-      reviewCount: 27,
     ),
 
     // ========== MATARAM ==========
@@ -267,8 +245,7 @@ class AgroShop {
       regency: 'Kota Mataram',
       latitude: -8.6013,
       longitude: 116.1456,
-      phone: '0370-632456',
-      whatsapp: '081345678912',
+      phone: '',
       availableProducts: [
         'pestisida lengkap',
         'pupuk',
@@ -278,9 +255,7 @@ class AgroShop {
       ],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '08:00 - 17:00',
-      rating: 4.8,
-      reviewCount: 124,
-      isVerified: true,
+
       notes: 'Toko terlengkap di Mataram',
     ),
     AgroShop(
@@ -292,12 +267,10 @@ class AgroShop {
       regency: 'Kota Mataram',
       latitude: -8.5845,
       longitude: 116.0823,
-      phone: '0370-621789',
+      phone: '',
       availableProducts: ['pestisida', 'pupuk', 'benih sayuran'],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:00 - 16:00',
-      rating: 4.0,
-      reviewCount: 18,
     ),
 
     // ========== SUMBAWA ==========
@@ -310,8 +283,7 @@ class AgroShop {
       regency: 'Sumbawa',
       latitude: -8.4889,
       longitude: 117.4234,
-      phone: '0371-21345',
-      whatsapp: '082456789012',
+      phone: '',
       availableProducts: [
         'pestisida',
         'pupuk',
@@ -321,9 +293,6 @@ class AgroShop {
       ],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:00 - 17:00',
-      rating: 4.4,
-      reviewCount: 52,
-      isVerified: true,
     ),
 
     // ========== BIMA ==========
@@ -336,14 +305,10 @@ class AgroShop {
       regency: 'Kota Bima',
       latitude: -8.4634,
       longitude: 118.7289,
-      phone: '0374-43567',
-      whatsapp: '081567890123',
+      phone: '',
       availableProducts: ['pestisida', 'pupuk', 'benih bawang', 'benih jagung'],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:00 - 17:00',
-      rating: 4.5,
-      reviewCount: 38,
-      isVerified: true,
     ),
 
     // ========== DOMPU ==========
@@ -356,12 +321,10 @@ class AgroShop {
       regency: 'Dompu',
       latitude: -8.5345,
       longitude: 118.4567,
-      phone: '0373-21456',
+      phone: '',
       availableProducts: ['pestisida', 'pupuk', 'benih'],
       openDays: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
       openHours: '07:30 - 16:00',
-      rating: 4.2,
-      reviewCount: 24,
     ),
   ];
 
