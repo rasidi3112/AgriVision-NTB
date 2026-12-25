@@ -1,5 +1,11 @@
 # Perubahan
 
+## 2.1.1 — 25 Desember 2026
+
+- Jawaban konsultasi memakai ensiklopedia aplikasi sebagai rujukan, tanpa angka dosis atau nama
+  varietas karangan.
+- Tanda Markdown tidak lagi muncul di chat atau dibacakan oleh fitur suara.
+
 ## 2.1.0 — 25 Desember 2026
 
 - Diagnosis foto dan konsultasi memakai Groq dengan satu API key, menggantikan Azure.

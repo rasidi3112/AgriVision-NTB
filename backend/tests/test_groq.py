@@ -119,6 +119,7 @@ def test_consult_sends_the_scan_and_the_conversation(client, groq):
     body = QUESTION | {
         "language": "sas",
         "scan": {"plant": "Padi", "disease": "Blas Padi", "severity": 12},
+        "reference": "Blas disebabkan {jamur} Pyricularia.",
     }
     assert client.post("/api/v1/consult", json=body).json() == {
         "answer": "Jaga sanitasi."
@@ -128,6 +129,7 @@ def test_consult_sends_the_scan_and_the_conversation(client, groq):
     assert system["role"] == "system"
     assert "Blas Padi" in system["content"]
     assert "Sasak" in system["content"]
+    assert "{jamur} Pyricularia" in system["content"]
     assert question == QUESTION["messages"][0]
 
 

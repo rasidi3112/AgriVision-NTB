@@ -118,7 +118,16 @@ void main() {
     expect(messages, hasLength(2));
     expect(
       messages.first['content'],
-      allOf(contains('Sasak'), contains('Blas')),
+      allOf(contains('Sasak'), contains('Pyricularia')),
+    );
+  });
+
+  test('Markdown marks are removed from an answer', () {
+    expect(
+      ConsultationService.plainText(
+        '## Langkah\n1. **Sanitasi**  \n   - Cabut *Pyricularia*\n* Jaga jarak 2*3 m',
+      ),
+      'Langkah\n1. Sanitasi\n   • Cabut Pyricularia\n• Jaga jarak 2*3 m',
     );
   });
 

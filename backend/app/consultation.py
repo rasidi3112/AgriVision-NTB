@@ -26,6 +26,7 @@ class ConsultationRequest(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=20)
     language: Literal["id", "en", "sas", "smw", "mbj"] = "id"
     scan: ScanContext | None = None
+    reference: str | None = Field(default=None, max_length=4000)
 
 
 def build_messages(request: ConsultationRequest) -> list[dict]:
@@ -40,6 +41,8 @@ def build_messages(request: ConsultationRequest) -> list[dict]:
             system += f"- Keyakinan dugaan: {scan.confidence:.0f} dari 100\n"
         if scan.severity is not None:
             system += f"- Bagian daun bergejala: {scan.severity:.0f}%\n"
+    if request.reference:
+        system += PROMPTS["reference"].replace("{reference}", request.reference)
     return [
         {"role": "system", "content": system},
         *(m.model_dump() for m in request.messages),

@@ -177,6 +177,12 @@ class GroqService {
           '${(scan['severity'] as num).toStringAsFixed(0)}%',
         );
     }
+    final reference = request['reference'] as String?;
+    if (reference != null) {
+      system.write(
+        (prompts['reference'] as String).replaceAll('{reference}', reference),
+      );
+    }
     return _complete({
       'model': chatModel,
       'messages': [
