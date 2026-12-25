@@ -66,6 +66,14 @@ class Farm {
     imagePath: json['image_path'],
   );
 
+  /// Reads a row of the farms table, which stores the status by name.
+  factory Farm.fromDatabase(Map<String, dynamic> row) => Farm.fromJson({
+    ...row,
+    'status':
+        (FarmStatus.values.asNameMap()[row['status']] ?? FarmStatus.growing)
+            .index,
+  });
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'user_id': userId,
