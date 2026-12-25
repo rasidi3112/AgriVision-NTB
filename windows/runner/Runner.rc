@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.agrivision" "\0"
-            VALUE "FileDescription", "agrivision_ntb" "\0"
+            VALUE "FileDescription", "AgriVision NTB" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "agrivision_ntb" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.agrivision. All rights reserved." "\0"
             VALUE "OriginalFilename", "agrivision_ntb.exe" "\0"
-            VALUE "ProductName", "agrivision_ntb" "\0"
+            VALUE "ProductName", "AgriVision NTB" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

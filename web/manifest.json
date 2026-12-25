@@ -1,6 +1,6 @@
 {
-    "name": "agrivision_ntb",
-    "short_name": "agrivision_ntb",
+    "name": "AgriVision NTB",
+    "short_name": "AgriVision",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
