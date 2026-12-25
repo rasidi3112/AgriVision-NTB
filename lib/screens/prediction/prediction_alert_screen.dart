@@ -4,8 +4,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:provider/provider.dart';
 import '../../models/prediction.dart';
 import '../../models/disease.dart';
+import '../../providers/field_provider.dart';
+import '../../services/weather_alert_service.dart';
+import '../../services/weather_service.dart';
+import '../../widgets/district_picker.dart';
 import '../encyclopedia/disease_detail_screen.dart';
 
 class PredictionAlertScreen extends StatefulWidget {
@@ -18,77 +23,13 @@ class PredictionAlertScreen extends StatefulWidget {
 class _PredictionAlertScreenState extends State<PredictionAlertScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  String _selectedRegency = 'Lombok Tengah';
-
-  final List<String> _regencies = [
-    'Lombok Tengah',
-    'Lombok Timur',
-    'Lombok Barat',
-    'Lombok Utara',
-    'Sumbawa',
-    'Dompu',
-    'Bima',
-  ];
-
-  // Simulated predictions based on current conditions
-  List<DiseasePrediction> get _predictions {
-    return PredictionEngine.generatePredictions(
-      regency: _selectedRegency,
-      plantType: 'rice', // Could be dynamic based on user's farms
-      temperature: 27,
-      humidity: 88,
-      rainfall: 120,
-      month: DateTime.now().month,
-    );
-  }
-
-  // Simulated alerts
-  final List<EarlyWarningAlert> _alerts = [
-    EarlyWarningAlert(
-      id: 'alert_1',
-      title: 'Waspada Serangan Wereng di Lombok Tengah',
-      message:
-          'Populasi wereng coklat meningkat di beberapa titik Kecamatan Praya. Lakukan monitoring intensif dan siapkan insektisida.',
-      type: AlertType.pestInfestation,
-      severity: AlertSeverity.warning,
-      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-      regionAffected: 'Lombok Tengah',
-      actionItems: [
-        'Pasang perangkap lampu',
-        'Monitor populasi harian',
-        'Siapkan insektisida sistemik',
-      ],
-    ),
-    EarlyWarningAlert(
-      id: 'alert_2',
-      title: 'Potensi Hujan Lebat 3 Hari ke Depan',
-      message:
-          'BMKG memprediksi curah hujan tinggi di wilayah NTB. Hindari penyemprotan dan amankan hasil panen.',
-      type: AlertType.weatherWarning,
-      severity: AlertSeverity.urgent,
-      createdAt: DateTime.now().subtract(const Duration(hours: 8)),
-      actionItems: [
-        'Tunda aktivitas penyemprotan',
-        'Percepat panen jika sudah siap',
-        'Periksa drainase lahan',
-      ],
-    ),
-    EarlyWarningAlert(
-      id: 'alert_3',
-      title: 'Harga Bawang Merah Naik 15%',
-      message:
-          'Harga bawang merah di pasar NTB naik signifikan. Petani bawang disarankan mempertimbangkan waktu panen optimal.',
-      type: AlertType.marketPrice,
-      severity: AlertSeverity.info,
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-      actionItems: ['Pantau harga pasar harian', 'Koordinasi dengan pengepul'],
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<FieldProvider>().loadWeather();
+    });
   }
 
   @override
@@ -222,74 +163,59 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
   Widget _buildPredictionsTab() {
     return Column(
       children: [
-        // Region Selector
-        Container(
-          padding: const EdgeInsets.all(16),
-          color: Colors.white,
-          child: Row(
-            children: [
-              Icon(Icons.location_on, color: Colors.grey[600], size: 20),
-              const SizedBox(width: 8),
-              Text('prediction.select_region'.tr() + ': '),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedRegency,
-                      isExpanded: true,
-                      icon: const Icon(Icons.keyboard_arrow_down),
-                      items: _regencies
-                          .map(
-                            (r) => DropdownMenuItem(value: r, child: Text(r)),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        if (v != null) setState(() => _selectedRegency = v);
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        const DistrictBar(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(
+            'prediction.basis'.tr(),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         ),
 
         // Predictions List
         Expanded(
-          child: _predictions.isEmpty
-              ? _buildEmptyState()
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _predictions.length,
-                  itemBuilder: (context, index) {
-                    return _PredictionCard(
-                      prediction: _predictions[index],
-                      index: index,
-                    );
-                  },
-                ),
+          child: _withWeather((report) {
+            final predictions = PredictionEngine.predict(report.forecast);
+            if (predictions.isEmpty) return _buildEmptyState(report);
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: predictions.length,
+              itemBuilder: (context, index) =>
+                  _PredictionCard(prediction: predictions[index], index: index),
+            );
+          }),
         ),
       ],
     );
   }
 
-  Widget _buildAlertsTab() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _alerts.length,
-      itemBuilder: (context, index) {
-        return _AlertCard(alert: _alerts[index], index: index);
-      },
-    );
+  /// Builds [child] with the forecast, or says that there is none.
+  Widget _withWeather(Widget Function(WeatherReport report) child) {
+    final field = context.watch<FieldProvider>();
+    final report = field.weather;
+    if (report != null) return child(report);
+    if (field.isLoadingWeather) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return WeatherUnavailableView(onRetry: () => field.loadWeather());
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildAlertsTab() {
+    return _withWeather((report) {
+      final alerts = context.read<FieldProvider>().alertsFor(const []);
+      return ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: alerts.length,
+        itemBuilder: (context, index) => _AlertCard(
+          alert: alerts[index],
+          location: report.district.name,
+          index: index,
+        ),
+      );
+    });
+  }
+
+  Widget _buildEmptyState(WeatherReport report) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -306,7 +232,10 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            '${'prediction.safe_condition'.tr()} $_selectedRegency',
+            'prediction.no_match'.tr(
+              namedArgs: {'place': report.district.name},
+            ),
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: Colors.grey[600]),
           ),
         ],
@@ -418,21 +347,17 @@ class _PredictionCard extends StatelessWidget {
                     Icon(Icons.schedule, size: 18, color: Colors.grey[600]),
                     const SizedBox(width: 8),
                     Text(
-                      prediction.isImminent
-                          ? '${'prediction.in_days'.tr()} ${prediction.daysUntilOutbreak} ${'prediction.days'.tr()}'
-                          : '${prediction.daysUntilOutbreak} ${'prediction.days_until'.tr()}',
+                      'prediction.favourable_days'.tr(
+                        namedArgs: {
+                          'count': '${prediction.favourableDays.length}',
+                          'total': '${prediction.forecastDays}',
+                        },
+                      ),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: prediction.isImminent
-                            ? Colors.red[700]
-                            : Colors.grey[700],
+                        color: Colors.grey[700],
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      prediction.confidenceText.split(' ')[0],
-                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                     ),
                   ],
                 ),
@@ -606,10 +531,15 @@ class _PredictionCard extends StatelessWidget {
 }
 
 class _AlertCard extends StatelessWidget {
-  final EarlyWarningAlert alert;
+  final WeatherAlert alert;
+  final String location;
   final int index;
 
-  const _AlertCard({required this.alert, required this.index});
+  const _AlertCard({
+    required this.alert,
+    required this.location,
+    required this.index,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -637,11 +567,7 @@ class _AlertCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  PredictionUIHelper.getAlertTypeIcon(alert.type),
-                  size: 24,
-                  color: _getSeverityColor(),
-                ),
+                Icon(alert.category.icon, size: 24, color: _getSeverityColor()),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -679,11 +605,11 @@ class _AlertCard extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // Action Items
-                if (alert.actionItems.isNotEmpty) ...[
+                if (alert.actionText != null) ...[
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,
-                    children: alert.actionItems.map((item) {
+                    children: [alert.actionText!].map((item) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -702,11 +628,13 @@ class _AlertCard extends StatelessWidget {
                               color: Colors.grey[600],
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              item,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[700],
+                            Flexible(
+                              child: Text(
+                                item,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey[700],
+                                ),
                               ),
                             ),
                           ],
@@ -723,10 +651,10 @@ class _AlertCard extends StatelessWidget {
                     Icon(Icons.access_time, size: 14, color: Colors.grey[400]),
                     const SizedBox(width: 6),
                     Text(
-                      _formatTime(alert.createdAt),
+                      _formatTime(alert.timestamp),
                       style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                     ),
-                    if (alert.regionAffected != null) ...[
+                    ...[
                       const SizedBox(width: 16),
                       Icon(
                         Icons.location_on,
@@ -735,7 +663,7 @@ class _AlertCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        alert.regionAffected!,
+                        location,
                         style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                       ),
                     ],
@@ -749,18 +677,7 @@ class _AlertCard extends StatelessWidget {
     ).animate().fadeIn(delay: (80 * index).ms).slideX(begin: 0.05, end: 0);
   }
 
-  Color _getSeverityColor() {
-    switch (alert.severity) {
-      case AlertSeverity.info:
-        return Colors.blue[600]!;
-      case AlertSeverity.warning:
-        return Colors.amber[700]!;
-      case AlertSeverity.urgent:
-        return Colors.orange[700]!;
-      case AlertSeverity.emergency:
-        return Colors.red[700]!;
-    }
-  }
+  Color _getSeverityColor() => alert.level.color;
 
   String _formatTime(DateTime time) {
     final diff = DateTime.now().difference(time);
@@ -783,21 +700,6 @@ class PredictionUIHelper {
         return Icons.info_outline;
       case RiskLevel.low:
         return Icons.check_circle_outline;
-    }
-  }
-
-  static IconData getAlertTypeIcon(AlertType type) {
-    switch (type) {
-      case AlertType.pestInfestation:
-        return Icons.bug_report;
-      case AlertType.diseaseOutbreak:
-        return Icons.coronavirus;
-      case AlertType.weatherWarning:
-        return Icons.thunderstorm;
-      case AlertType.marketPrice:
-        return Icons.attach_money;
-      case AlertType.generalInfo:
-        return Icons.info;
     }
   }
 }

@@ -3,12 +3,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
 import '../../models/weather.dart';
-import '../../data/ntb_regions.dart';
+import '../../models/prediction.dart';
+import '../../providers/field_provider.dart';
+import '../../utils/helpers.dart';
+import '../../widgets/district_picker.dart';
 
 class WeatherDashboardScreen extends StatefulWidget {
   const WeatherDashboardScreen({super.key});
@@ -18,497 +20,46 @@ class WeatherDashboardScreen extends StatefulWidget {
 }
 
 class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
-  bool _isLoading = true;
-
-  // Data Kabupaten dan Kecamatan NTB dengan koordinat
-  final Map<String, List<Map<String, dynamic>>> _ntbLocations = {
-    'Kota Mataram': [
-      {'name': 'Ampenan', 'lat': -8.5833, 'lon': 116.0833},
-      {'name': 'Cakranegara', 'lat': -8.5903, 'lon': 116.1328},
-      {'name': 'Mataram', 'lat': -8.5833, 'lon': 116.1167},
-      {'name': 'Sekarbela', 'lat': -8.6022, 'lon': 116.0872},
-      {'name': 'Selaparang', 'lat': -8.5750, 'lon': 116.1083},
-      {'name': 'Sandubaya', 'lat': -8.5944, 'lon': 116.1500},
-    ],
-    'Lombok Barat': [
-      {'name': 'Gerung', 'lat': -8.6567, 'lon': 116.1103},
-      {'name': 'Kediri', 'lat': -8.6833, 'lon': 116.1333},
-      {'name': 'Kuripan', 'lat': -8.6500, 'lon': 116.0667},
-      {'name': 'Labuapi', 'lat': -8.6167, 'lon': 116.0833},
-      {'name': 'Lembar', 'lat': -8.7333, 'lon': 116.0667},
-      {'name': 'Lingsar', 'lat': -8.5667, 'lon': 116.1833},
-      {'name': 'Narmada', 'lat': -8.5667, 'lon': 116.2167},
-      {'name': 'Sekotong', 'lat': -8.7500, 'lon': 115.9833},
-      {'name': 'Batu Layar', 'lat': -8.5333, 'lon': 116.0667},
-      {'name': 'Gunungsari', 'lat': -8.5333, 'lon': 116.1167},
-    ],
-    'Lombok Tengah': [
-      {'name': 'Praya', 'lat': -8.7167, 'lon': 116.2833},
-      {'name': 'Praya Barat', 'lat': -8.8000, 'lon': 116.1833},
-      {'name': 'Praya Barat Daya', 'lat': -8.8333, 'lon': 116.1333},
-      {'name': 'Praya Tengah', 'lat': -8.7500, 'lon': 116.3000},
-      {'name': 'Praya Timur', 'lat': -8.7333, 'lon': 116.3667},
-      {'name': 'Pujut', 'lat': -8.8500, 'lon': 116.2833},
-      {'name': 'Janapria', 'lat': -8.7000, 'lon': 116.3333},
-      {'name': 'Kopang', 'lat': -8.6667, 'lon': 116.3000},
-      {'name': 'Batukliang', 'lat': -8.6333, 'lon': 116.2833},
-      {'name': 'Batukliang Utara', 'lat': -8.6000, 'lon': 116.3167},
-      {'name': 'Jonggat', 'lat': -8.6667, 'lon': 116.2500},
-      {'name': 'Pringgarata', 'lat': -8.6333, 'lon': 116.3333},
-    ],
-    'Lombok Timur': [
-      {'name': 'Selong', 'lat': -8.6500, 'lon': 116.5333},
-      {'name': 'Masbagik', 'lat': -8.6333, 'lon': 116.4500},
-      {'name': 'Aikmel', 'lat': -8.5667, 'lon': 116.4333},
-      {'name': 'Pringgabaya', 'lat': -8.5500, 'lon': 116.5500},
-      {'name': 'Sukamulia', 'lat': -8.6167, 'lon': 116.5000},
-      {'name': 'Labuhan Haji', 'lat': -8.5000, 'lon': 116.5833},
-      {'name': 'Sakra', 'lat': -8.7000, 'lon': 116.4667},
-      {'name': 'Terara', 'lat': -8.6667, 'lon': 116.4167},
-      {'name': 'Montong Gading', 'lat': -8.6000, 'lon': 116.3833},
-      {'name': 'Sikur', 'lat': -8.5667, 'lon': 116.5000},
-      {'name': 'Sembalun', 'lat': -8.4000, 'lon': 116.5333},
-    ],
-    'Lombok Utara': [
-      {'name': 'Tanjung', 'lat': -8.3500, 'lon': 116.1500},
-      {'name': 'Pemenang', 'lat': -8.4000, 'lon': 116.0833},
-      {'name': 'Gangga', 'lat': -8.3167, 'lon': 116.1833},
-      {'name': 'Kayangan', 'lat': -8.2833, 'lon': 116.2333},
-      {'name': 'Bayan', 'lat': -8.2667, 'lon': 116.3667},
-    ],
-    'Sumbawa Barat': [
-      {'name': 'Taliwang', 'lat': -8.7431, 'lon': 116.8525},
-      {'name': 'Seteluk', 'lat': -8.7000, 'lon': 116.8000},
-      {'name': 'Brang Rea', 'lat': -8.7833, 'lon': 116.9167},
-      {'name': 'Brang Ene', 'lat': -8.6667, 'lon': 116.8833},
-      {'name': 'Jereweh', 'lat': -8.7167, 'lon': 116.7500},
-      {'name': 'Maluk', 'lat': -8.7833, 'lon': 116.7000},
-      {'name': 'Sekongkang', 'lat': -8.8167, 'lon': 116.6667},
-    ],
-    'Sumbawa': [
-      {'name': 'Sumbawa', 'lat': -8.5000, 'lon': 117.4333},
-      {'name': 'Labuhan Badas', 'lat': -8.5333, 'lon': 117.3667},
-      {'name': 'Unter Iwes', 'lat': -8.4500, 'lon': 117.4000},
-      {'name': 'Moyohulu', 'lat': -8.4000, 'lon': 117.3333},
-      {'name': 'Moyohilir', 'lat': -8.4167, 'lon': 117.5000},
-      {'name': 'Empang', 'lat': -8.6500, 'lon': 117.7167},
-      {'name': 'Alas', 'lat': -8.5500, 'lon': 117.0000},
-      {'name': 'Utan', 'lat': -8.4333, 'lon': 117.1667},
-      {'name': 'Buer', 'lat': -8.5000, 'lon': 117.1333},
-    ],
-    'Dompu': [
-      {'name': 'Dompu', 'lat': -8.5333, 'lon': 118.4667},
-      {'name': 'Woja', 'lat': -8.5000, 'lon': 118.5167},
-      {'name': 'Kilo', 'lat': -8.6000, 'lon': 118.5500},
-      {'name': 'Kempo', 'lat': -8.6833, 'lon': 118.4333},
-      {'name': 'Hu\'u', 'lat': -8.5667, 'lon': 118.5833},
-      {'name': 'Pajo', 'lat': -8.4500, 'lon': 118.5000},
-      {'name': 'Pekat', 'lat': -8.4000, 'lon': 118.3833},
-      {'name': 'Manggelewa', 'lat': -8.4667, 'lon': 118.3500},
-    ],
-    'Kota Bima': [
-      {'name': 'Raba', 'lat': -8.4667, 'lon': 118.7500},
-      {'name': 'Rasanae Barat', 'lat': -8.4667, 'lon': 118.7167},
-      {'name': 'Rasanae Timur', 'lat': -8.4500, 'lon': 118.7333},
-      {'name': 'Asakota', 'lat': -8.4333, 'lon': 118.6833},
-      {'name': 'Mpunda', 'lat': -8.4833, 'lon': 118.7333},
-    ],
-    'Kabupaten Bima': [
-      {'name': 'Woha', 'lat': -8.5283, 'lon': 118.7239},
-      {'name': 'Belo', 'lat': -8.5167, 'lon': 118.7833},
-      {'name': 'Palibelo', 'lat': -8.5333, 'lon': 118.6500},
-      {'name': 'Wawo', 'lat': -8.5667, 'lon': 118.8167},
-      {'name': 'Sape', 'lat': -8.5833, 'lon': 119.0000},
-      {'name': 'Lambu', 'lat': -8.4667, 'lon': 118.9500},
-      {'name': 'Wera', 'lat': -8.3833, 'lon': 118.9167},
-      {'name': 'Langgudu', 'lat': -8.5500, 'lon': 118.5333},
-      {'name': 'Tambora', 'lat': -8.2833, 'lon': 118.0000},
-      {'name': 'Sanggar', 'lat': -8.3500, 'lon': 118.1000},
-    ],
-  };
-
-  String _selectedKabupaten = 'Kota Mataram';
-  int _selectedKecamatanIndex = 0;
-
-  Weather _currentWeather = Weather(
-    date: DateTime.now(),
-    temperature: 0,
-    humidity: 0,
-    rainfall: 0,
-    windSpeed: 0,
-    condition: 'partly_cloudy',
-    description: 'Memuat data...',
-    uvIndex: 0,
-    cloudCover: 0,
-    locationName: 'Lombok Tengah',
-  );
-
-  List<Weather> _forecast = [];
+  late Weather _currentWeather;
 
   @override
   void initState() {
     super.initState();
-    _fetchWeatherData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<FieldProvider>().loadWeather();
+    });
   }
-
-  Future<void> _fetchWeatherData() async {
-    try {
-      // Get kecamatan name for BMKG API
-      final kecamatanList = _ntbLocations[_selectedKabupaten]!;
-      final kecamatanName =
-          kecamatanList[_selectedKecamatanIndex]['name'] as String;
-
-      // Get adm4 code from NTBRegions (for BMKG API)
-      final adm4Code = NTBRegions.getAdm4Code(
-        _selectedKabupaten,
-        kecamatanName,
-      );
-
-      if (adm4Code == null) {
-        throw Exception('Kode wilayah tidak ditemukan');
-      }
-
-      // Fetch from BMKG API
-      final bmkgUrl = Uri.parse(
-        'https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=$adm4Code',
-      );
-
-      final bmkgResponse = await http
-          .get(bmkgUrl)
-          .timeout(
-            const Duration(seconds: 15),
-            onTimeout: () => throw Exception('Koneksi timeout'),
-          );
-
-      if (bmkgResponse.statusCode == 200) {
-        final data = json.decode(bmkgResponse.body);
-        if (data['data'] != null && data['data'].isNotEmpty) {
-          if (mounted) _parseBmkgData(data);
-        } else {
-          throw Exception('Data cuaca tidak tersedia');
-        }
-      } else {
-        throw Exception('Gagal mengambil data: ${bmkgResponse.statusCode}');
-      }
-    } catch (e) {
-      debugPrint('BMKG Error: $e');
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        // Show error message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal memuat data cuaca: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
-  }
-
-  void _parseBmkgData(Map<String, dynamic> data) {
-    try {
-      final lokasi = data['lokasi'];
-      final cuacaList = data['data'][0]['cuaca'][0] as List;
-
-      // Find current/closest forecast
-      final now = DateTime.now();
-      Map<String, dynamic>? currentForecast;
-
-      for (var forecast in cuacaList) {
-        final forecastTime = DateTime.parse(forecast['local_datetime']);
-        if (forecastTime.isAfter(now.subtract(const Duration(hours: 3)))) {
-          currentForecast = forecast;
-          break;
-        }
-      }
-
-      currentForecast ??= cuacaList.first;
-
-      setState(() {
-        _currentWeather = Weather(
-          date: DateTime.now(),
-          temperature: (currentForecast!['t'] as num).toDouble(),
-          humidity: (currentForecast['hu'] as num).toDouble(),
-          rainfall: (currentForecast['tp'] as num?)?.toDouble() ?? 0,
-          windSpeed: (currentForecast['ws'] as num).toDouble(),
-          condition: _mapBmkgCondition(currentForecast['weather_desc'] ?? ''),
-          description: currentForecast['weather_desc'] ?? '',
-          uvIndex: 5, // BMKG tidak provide UV index langsung
-          cloudCover: (currentForecast['tcc'] as num?)?.toDouble() ?? 0,
-          locationName: '${lokasi['kecamatan']}, ${lokasi['kotkab']}',
-        );
-
-        // Parse forecast data
-        _forecast = [];
-        final allCuaca = data['data'][0]['cuaca'] as List;
-        for (int i = 0; i < allCuaca.length && i < 7; i++) {
-          final dayList = allCuaca[i] as List;
-          if (dayList.isNotEmpty) {
-            // Get mid-day forecast
-            final midDayForecast = dayList.length > 2
-                ? dayList[2]
-                : dayList.first;
-            _forecast.add(
-              Weather(
-                date: DateTime.now().add(Duration(days: i)),
-                temperature: (midDayForecast['t'] as num).toDouble(),
-                humidity: (midDayForecast['hu'] as num).toDouble(),
-                rainfall: (midDayForecast['tp'] as num?)?.toDouble() ?? 0,
-                windSpeed: (midDayForecast['ws'] as num).toDouble(),
-                condition: _mapBmkgCondition(
-                  midDayForecast['weather_desc'] ?? '',
-                ),
-                description: midDayForecast['weather_desc'] ?? '',
-                uvIndex: 5,
-                cloudCover: (midDayForecast['tcc'] as num?)?.toDouble() ?? 0,
-                locationName: '${lokasi['kecamatan']}, ${lokasi['kotkab']}',
-              ),
-            );
-          }
-        }
-
-        _isLoading = false;
-      });
-    } catch (e) {
-      debugPrint('Parse BMKG Error: $e');
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
-
-  String _mapBmkgCondition(String weatherDesc) {
-    final desc = weatherDesc.toLowerCase();
-    if (desc.contains('cerah')) return 'sunny';
-    if (desc.contains('berawan sebagian')) return 'partly_cloudy';
-    if (desc.contains('berawan')) return 'cloudy';
-    if (desc.contains('hujan ringan') || desc.contains('gerimis'))
-      return 'light_rain';
-    if (desc.contains('hujan sedang')) return 'rain';
-    if (desc.contains('hujan lebat') || desc.contains('hujan petir'))
-      return 'heavy_rain';
-    if (desc.contains('kabut') || desc.contains('asap')) return 'cloudy';
-    return 'partly_cloudy';
-  }
-
-  void _showLocationPicker() {
-    String tempKabupaten = _selectedKabupaten;
-    int tempKecamatan = _selectedKecamatanIndex;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) {
-          final kecamatanList = _ntbLocations[tempKabupaten]!;
-
-          return Container(
-            height: MediaQuery.of(context).size.height * 0.7,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: Column(
-              children: [
-                // Handle bar
-                Container(
-                  margin: const EdgeInsets.only(top: 12),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                // Title
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on,
-                        color: AppTheme.primaryGreen,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'weather_dash.select_location'.tr(),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                // Kabupaten Selection
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kabupaten/Kota',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        value: tempKabupaten,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: Colors.grey[100],
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                        ),
-                        items: _ntbLocations.keys.map((kabupaten) {
-                          return DropdownMenuItem(
-                            value: kabupaten,
-                            child: Text(kabupaten),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          setModalState(() {
-                            tempKabupaten = value!;
-                            tempKecamatan = 0;
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                // Kecamatan Selection
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kecamatan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  ),
-                ),
-                // Kecamatan List
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: kecamatanList.length,
-                    itemBuilder: (context, index) {
-                      final kec = kecamatanList[index];
-                      final isSelected = index == tempKecamatan;
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppTheme.primaryGreen.withOpacity(0.1)
-                              : Colors.grey[50],
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppTheme.primaryGreen
-                                : Colors.transparent,
-                            width: 2,
-                          ),
-                        ),
-                        child: ListTile(
-                          title: Text(
-                            kec['name'],
-                            style: TextStyle(
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? AppTheme.primaryGreen
-                                  : Colors.black87,
-                            ),
-                          ),
-                          trailing: isSelected
-                              ? const Icon(
-                                  Icons.check_circle,
-                                  color: AppTheme.primaryGreen,
-                                )
-                              : null,
-                          onTap: () {
-                            setModalState(() {
-                              tempKecamatan = index;
-                            });
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                // Confirm Button
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        setState(() {
-                          _selectedKabupaten = tempKabupaten;
-                          _selectedKecamatanIndex = tempKecamatan;
-                          _isLoading = true;
-                        });
-                        _fetchWeatherData();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryGreen,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text('common.confirm'.tr()),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  // Note: Open-Meteo functions removed - now using BMKG API only
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFFF0F4F8),
-        body: Center(child: CircularProgressIndicator()),
+    final field = context.watch<FieldProvider>();
+    final report = field.weather;
+    if (report == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF0F4F8),
+        appBar: AppBar(
+          backgroundColor: AppTheme.primaryGreen,
+          foregroundColor: Colors.white,
+        ),
+        body: Column(
+          children: [
+            const DistrictBar(),
+            Expanded(
+              child: field.isLoadingWeather
+                  ? const Center(child: CircularProgressIndicator())
+                  : WeatherUnavailableView(onRetry: () => field.loadWeather()),
+            ),
+          ],
+        ),
       );
     }
 
-    final recommendation = _currentWeather.farmingRecommendation;
-    final diseaseRisks = _currentWeather.diseaseRisks;
+    _currentWeather = report.current;
+    // Advice is for the whole day, not only for the current three hours.
+    final today = report.forecast.today ?? report.current;
+    final bestDay = report.forecast.bestDayForSpraying;
+    final recommendation = today.farmingRecommendation;
+    final diseaseRisks = PredictionEngine.predict(report.forecast);
     final seasonInfo = NTBSeasonalData.getCurrentSeason();
 
     return Scaffold(
@@ -562,7 +113,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                             ),
                             const SizedBox(width: 6),
                             GestureDetector(
-                              onTap: _showLocationPicker,
+                              onTap: () => showDistrictPicker(context),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -571,7 +122,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        _selectedKabupaten,
+                                        report.district.regency,
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 14,
@@ -579,7 +130,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                         ),
                                       ),
                                       Text(
-                                        'Kec. ${_ntbLocations[_selectedKabupaten]![_selectedKecamatanIndex]['name']}',
+                                        'Kec. ${report.district.name}',
                                         style: TextStyle(
                                           color: Colors.white.withOpacity(0.8),
                                           fontSize: 12,
@@ -677,12 +228,12 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                               ),
                               _buildWeatherStat(
                                 Icons.air,
-                                '${_currentWeather.windSpeed} km/h',
+                                '${_currentWeather.windSpeed.toStringAsFixed(0)} km/jam',
                                 'weather_dash.wind'.tr(),
                               ),
                               _buildWeatherStat(
                                 Icons.umbrella_outlined,
-                                '${_currentWeather.rainfall} mm',
+                                today.rainText,
                                 'weather_dash.rainfall'.tr(),
                               ),
                             ],
@@ -802,6 +353,50 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
             ).animate().fadeIn().slideY(begin: 0.1, end: 0),
           ),
 
+          if (report.isStale)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text(
+                  'weather_dash.stale'.tr(
+                    namedArgs: {
+                      'time': DateFormat(
+                        'd MMM HH:mm',
+                        getSafeDateLocale(context),
+                      ).format(report.fetchedAt),
+                    },
+                  ),
+                  style: TextStyle(color: Colors.orange[800], fontSize: 13),
+                ),
+              ),
+            ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Row(
+                children: [
+                  const Icon(Icons.event_available, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      bestDay == null
+                          ? 'weather_dash.no_spray_day'.tr()
+                          : 'weather_dash.best_spray_day'.tr(
+                              namedArgs: {
+                                'day': DateFormat(
+                                  'EEEE, d MMMM',
+                                  getSafeDateLocale(context),
+                                ).format(bestDay.date),
+                              },
+                            ),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           // Disease Risk Alert
           if (diseaseRisks.isNotEmpty)
             SliverToBoxAdapter(
@@ -862,7 +457,8 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                         ),
                                       ),
                                       Text(
-                                        risk.reason,
+                                        '${risk.riskText}. '
+                                        '${risk.contributingFactors.join(', ')}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.red[700],
@@ -909,10 +505,10 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                     height: 130,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemCount: _forecast.length,
+                      itemCount: report.forecast.dailyForecast.length,
                       itemBuilder: (context, index) {
                         return _ForecastCard(
-                          weather: _forecast[index],
+                          weather: report.forecast.dailyForecast[index],
                           isToday: index == 0,
                         );
                       },
@@ -946,7 +542,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                   Row(
                     children: [
                       Icon(
-                        _getSeasonIcon(seasonInfo.seasonName),
+                        _getSeasonIcon(seasonInfo.season),
                         size: 28,
                         color: AppTheme.primaryGreen,
                       ),
@@ -1193,9 +789,9 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
     return Icons.cloud;
   }
 
-  Color _getRiskColor(String level) {
-    if (level == 'tinggi') return Colors.red;
-    if (level == 'sedang') return Colors.orange;
+  Color _getRiskColor(RiskLevel level) {
+    if (level.index >= RiskLevel.high.index) return Colors.red;
+    if (level == RiskLevel.moderate) return Colors.orange;
     return Colors.green;
   }
 
@@ -1319,14 +915,14 @@ class _ForecastCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${weather.temperature.toInt()}°C',
+                  '${weather.minTemperature?.round()}-${weather.maxTemperature?.round()}°C',
                   style: const TextStyle(
                     fontSize: 48,
                     fontWeight: FontWeight.w200,
                   ),
                 ),
                 Text(
-                  weather.condition.replaceAll('_', ' ').toUpperCase(),
+                  weather.conditionText.toUpperCase(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -1340,15 +936,17 @@ class _ForecastCard extends StatelessWidget {
                   children: [
                     _buildDetailItem(
                       Icons.water_drop_outlined,
-                      '${weather.rainfall.toStringAsFixed(1)} mm',
+                      weather.isRainy
+                          ? '${weather.rainText} · ${weather.rainyHours} jam'
+                          : weather.rainText,
                       'weather_dash.rainfall'.tr(),
                       Colors.blue,
                     ),
                     _buildDetailItem(
-                      Icons.wb_sunny_outlined,
-                      '${weather.uvIndex}',
-                      'weather.uv_index'.tr(),
-                      Colors.orange,
+                      Icons.opacity,
+                      '${weather.humidity.toStringAsFixed(0)}%',
+                      'weather_dash.humidity'.tr(),
+                      Colors.teal,
                     ),
                   ],
                 ),
@@ -1395,7 +993,7 @@ class _ForecastCard extends StatelessWidget {
                 color: isToday ? Colors.white : Colors.black87,
               ),
             ),
-            if (weather.rainfall > 0)
+            if (weather.isRainy)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -1405,7 +1003,7 @@ class _ForecastCard extends StatelessWidget {
                     color: isToday ? Colors.white70 : Colors.blue[300],
                   ),
                   Text(
-                    '${weather.rainfall.toInt()}mm',
+                    '${weather.rainyHours} jam',
                     style: TextStyle(
                       fontSize: 9,
                       color: isToday ? Colors.white70 : Colors.blue[400],
