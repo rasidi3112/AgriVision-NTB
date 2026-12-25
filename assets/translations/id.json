@@ -27,7 +27,8 @@
         "main_features": "Fitur Utama",
         "upcoming_treatments": "Jadwal Perawatan",
         "schedules": "Jadwal",
-        "search_placeholder": "Cari penyakit tanaman..."
+        "search_placeholder": "Cari penyakit tanaman...",
+        "field_alerts": "Peringatan Lahan"
     },
     "scan": {
         "title": "Scan Daun",
@@ -51,7 +52,14 @@
         "failed_capture": "Gagal mengambil foto. Silakan coba lagi.",
         "failed_gallery": "Gagal memilih foto dari galeri.",
         "congratulations": "Selamat!",
-        "healthy_message": "Tanaman {plant} Anda dalam kondisi sehat. Terus jaga dengan perawatan yang baik!"
+        "healthy_message": "Tanaman {plant} Anda dalam kondisi sehat. Terus jaga dengan perawatan yang baik!",
+        "pending_title": "Menunggu Diagnosis",
+        "status_pending": "Menunggu",
+        "uncertain_title": "Belum Dapat Dipastikan",
+        "status_uncertain": "Belum pasti",
+        "possibly": "Kemungkinan: {disease}",
+        "pending_message": "Foto sudah tersimpan, tetapi belum didiagnosis karena server tidak dapat dihubungi. Ini bukan tanda tanaman sehat. Diagnosis dicoba lagi otomatis saat ada internet.",
+        "uncertain_message": "Hasilnya belum cukup jelas untuk dijadikan pegangan. Coba foto ulang satu daun dari jarak 10-20 cm dengan cahaya cukup, atau tanyakan kepada penyuluh."
     },
     "consultation": {
         "title": "Konsultasi AI",
@@ -98,7 +106,16 @@
         "quick_ask_schedule": "Kapan jadwal penyemprotan yang tepat?",
         "quick_ask_organic": "Adakah alternatif penanganan organik?",
         "powered_by": "Didukung oleh Microsoft Azure AI",
-        "typing": "Mengetik..."
+        "typing": "Mengetik...",
+        "welcome": "Selamat datang di Konsultasi AgriVision! 🌱\n\nTanyakan tentang perawatan tanaman, penyakit, atau pemupukan.\n\nContoh:\n• Bagaimana cara mengatasi blas padi?\n• Kapan waktu terbaik menyemprot?",
+        "welcome_scan": "Hasil scan {plant} Anda menunjukkan dugaan {disease}, dengan sekitar {severity}% bagian daun bergejala. Saya siapkan sarannya.",
+        "first_question": "Tanaman {plant} saya diduga terkena {disease}. Apa yang harus saya lakukan?",
+        "error_unreachable": "⚠️ Server tidak dapat dihubungi. Periksa koneksi internet Anda.",
+        "error_rate_limited": "⚠️ Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi satu menit lagi.",
+        "error_not_configured": "⚠️ Aplikasi ini belum dihubungkan ke server konsultasi.",
+        "error_service": "⚠️ Layanan konsultasi sedang bermasalah. Coba lagi nanti.",
+        "from_encyclopedia": "Sementara itu, ini informasi dari ensiklopedia di aplikasi:",
+        "offline_general": "Saran umum:\n1. Pisahkan tanaman yang sakit dari yang sehat\n2. Siram bagian pangkal, jangan membasahi daun\n3. Jaga sirkulasi udara di sekitar tanaman\n4. Hubungi penyuluh pertanian (PPL) setempat"
     },
     "map": {
         "title": "Peta Sebaran Penyakit",
@@ -115,7 +132,13 @@
         "resolved": "Selesai",
         "first_reported": "Pertama dilaporkan",
         "last_reported": "Terakhir dilaporkan",
-        "cases": "Kasus"
+        "cases": "Kasus",
+        "source_own": "Scan saya",
+        "source_community": "Komunitas",
+        "areas": "Area",
+        "no_location": "Lokasi tidak tersedia. Aktifkan GPS dan izin lokasi.",
+        "empty": "Belum ada laporan penyakit dalam 30 hari terakhir.",
+        "empty_offline": "Data komunitas tidak tersedia, dan belum ada temuan dari scan Anda dalam 30 hari terakhir."
     },
     "calendar": {
         "title": "Jadwal Perawatan",
@@ -198,7 +221,9 @@
         "hectare": "Hektar",
         "total_scan": "Total Scan",
         "diseases": "Penyakit",
-        "schedule": "Jadwal"
+        "schedule": "Jadwal",
+        "share_reports": "Bagikan Laporan Anonim",
+        "share_reports_desc": "Kirim temuan penyakit tanpa nama dan foto, lokasi dibulatkan ±1 km"
     },
     "common": {
         "save": "Simpan",
@@ -432,11 +457,11 @@
     },
     "prediction": {
         "title": "Prediksi & Peringatan",
-        "subtitle": "Sistem peringatan dini AI",
+        "subtitle": "Risiko penyakit dari prakiraan cuaca BMKG",
         "tab_predictions": "Prediksi Wabah",
         "tab_alerts": "Peringatan Aktif",
         "select_region": "Wilayah",
-        "no_predictions": "Tidak Ada Prediksi Wabah",
+        "no_predictions": "Tidak Ada Risiko dari Cuaca",
         "safe_condition": "Kondisi saat ini aman untuk",
         "risk_level": "Tingkat Risiko",
         "risk_low": "Rendah",
@@ -459,7 +484,10 @@
         "minutes_ago": "menit lalu",
         "hours_ago": "jam lalu",
         "days_ago": "hari lalu",
-        "confidence": "Kepercayaan"
+        "confidence": "Kepercayaan",
+        "basis": "Dihitung dengan aturan cuaca, bukan kepastian wabah. Gunakan untuk memutuskan kapan memeriksa lahan.",
+        "no_match": "Cuaca di {place} tidak cocok dengan aturan risiko mana pun. Tetap periksa lahan secara rutin.",
+        "favourable_days": "Cuaca mendukung pada {count} dari {total} hari"
     },
     "farm": {
         "title": "Lahan Saya",
@@ -487,7 +515,9 @@
         "flowering": "Berbunga",
         "harvesting": "Panen",
         "fallow": "Bera",
-        "problem": "Masalah"
+        "problem": "Masalah",
+        "empty_title": "Belum ada lahan",
+        "empty_subtitle": "Tambahkan lahan pertama Anda untuk mencatat tanam, biaya, dan panen."
     },
     "disease_section": {
         "about_disease": "Tentang Penyakit",
@@ -644,7 +674,12 @@
         "condition_light_rain": "Gerimis ringan, aktivitas outdoor masih bisa.",
         "condition_rain": "Hujan, tunda penyemprotan pestisida.",
         "condition_heavy_rain": "Hujan lebat, waspada saluran irigasi.",
-        "condition_normal": "Kondisi cuaca normal."
+        "condition_normal": "Kondisi cuaca normal.",
+        "search_district": "Cari kecamatan atau kabupaten",
+        "unavailable": "Prakiraan BMKG tidak dapat dimuat. Periksa koneksi internet Anda.",
+        "stale": "BMKG tidak dapat dihubungi. Ini prakiraan yang diambil {time}.",
+        "best_spray_day": "Hari terbaik untuk menyemprot: {day}",
+        "no_spray_day": "Tidak ada hari yang cocok untuk menyemprot dalam 3 hari ini"
     },
     "notification": {
         "treatment_reminder": "Pengingat Perawatan",
@@ -940,7 +975,12 @@
         "sync_now": "Sinkronkan Sekarang",
         "auto_sync": "Sinkronisasi Otomatis",
         "pending_sync": "Menunggu sinkronisasi",
-        "items_to_sync": "item untuk disinkronkan"
+        "items_to_sync": "item untuk disinkronkan",
+        "running": "Sinkronisasi sedang berjalan",
+        "offline": "Tidak ada koneksi internet",
+        "not_configured": "Aplikasi ini belum dihubungkan ke server",
+        "partial": "{count} data belum berhasil. Akan dicoba lagi nanti.",
+        "done": "Selesai: {count} data diperbarui"
     },
     "offline": {
         "mode": "Mode Offline",

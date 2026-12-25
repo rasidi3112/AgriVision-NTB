@@ -432,11 +432,9 @@
     },
     "prediction": {
         "title": "Prediksi & Peringatan",
-        "subtitle": "Sistem peringatan dini AI",
         "tab_predictions": "Prediksi Wabah",
         "tab_alerts": "Peringatan Aktif",
         "select_region": "Wilayah",
-        "no_predictions": "Ndek Araq Prediksi Wabah",
         "safe_condition": "Kondisi jelo niki aman isik",
         "risk_level": "Tingkat Risiko",
         "risk_low": "Enteng",

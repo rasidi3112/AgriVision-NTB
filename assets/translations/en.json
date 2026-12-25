@@ -27,7 +27,8 @@
         "main_features": "Main Features",
         "upcoming_treatments": "Upcoming Treatments",
         "schedules": "Schedules",
-        "search_placeholder": "Search plant diseases..."
+        "search_placeholder": "Search plant diseases...",
+        "field_alerts": "Field Alerts"
     },
     "scan": {
         "title": "Scan Leaf",
@@ -51,7 +52,14 @@
         "failed_capture": "Failed to capture. Please try again.",
         "failed_gallery": "Failed to pick photo from gallery.",
         "congratulations": "Congratulations!",
-        "healthy_message": "Your {plant} plant is in healthy condition. Keep up the good care!"
+        "healthy_message": "Your {plant} plant is in healthy condition. Keep up the good care!",
+        "pending_title": "Waiting for Diagnosis",
+        "status_pending": "Waiting",
+        "uncertain_title": "Not Certain Yet",
+        "status_uncertain": "Uncertain",
+        "possibly": "Possibly: {disease}",
+        "pending_message": "The photo is saved but not diagnosed, because the server could not be reached. This does not mean the plant is healthy. The diagnosis is tried again when you are online.",
+        "uncertain_message": "The result is not clear enough to rely on. Take another photo of one leaf from 10-20 cm in good light, or ask an extension officer."
     },
     "consultation": {
         "title": "AI Consultation",
@@ -98,7 +106,16 @@
         "quick_ask_schedule": "When is the right spraying schedule?",
         "quick_ask_organic": "Are there organic treatment alternatives?",
         "powered_by": "Powered by Microsoft Azure AI",
-        "typing": "Typing..."
+        "typing": "Typing...",
+        "welcome": "Welcome to AgriVision Consultation! 🌱\n\nAsk about crop care, diseases, or fertilizer.\n\nExamples:\n• How do I treat rice blast?\n• When is the best time to spray?",
+        "welcome_scan": "The scan of your {plant} suggests {disease}, with symptoms on about {severity}% of the leaf. I am preparing advice.",
+        "first_question": "My {plant} may have {disease}. What should I do?",
+        "error_unreachable": "⚠️ The server cannot be reached. Check your internet connection.",
+        "error_rate_limited": "⚠️ Too many questions in a short time. Try again in a minute.",
+        "error_not_configured": "⚠️ This app is not connected to a consultation server yet.",
+        "error_service": "⚠️ The consultation service has a problem. Try again later.",
+        "from_encyclopedia": "Meanwhile, this is what the built-in encyclopedia says:",
+        "offline_general": "General advice:\n1. Separate sick plants from healthy ones\n2. Water at the base and keep the leaves dry\n3. Keep air moving around the plants\n4. Contact your local extension officer"
     },
     "map": {
         "title": "Disease Outbreak Map",
@@ -115,7 +132,13 @@
         "resolved": "Resolved",
         "first_reported": "First reported",
         "last_reported": "Last reported",
-        "cases": "Cases"
+        "cases": "Cases",
+        "source_own": "My scans",
+        "source_community": "Community",
+        "areas": "Areas",
+        "no_location": "Location is not available. Turn on GPS and allow location access.",
+        "empty": "No disease reports in the last 30 days.",
+        "empty_offline": "Community data is not available, and your scans have no findings in the last 30 days."
     },
     "calendar": {
         "title": "Treatment Schedule",
@@ -198,7 +221,9 @@
         "hectare": "Hectare",
         "total_scan": "Total Scans",
         "diseases": "Diseases",
-        "schedule": "Schedules"
+        "schedule": "Schedules",
+        "share_reports": "Share Anonymous Reports",
+        "share_reports_desc": "Send findings without name or photo, location rounded to about 1 km"
     },
     "common": {
         "save": "Save",
@@ -432,11 +457,11 @@
     },
     "prediction": {
         "title": "Prediction & Alerts",
-        "subtitle": "AI early warning system",
+        "subtitle": "Disease risk from the BMKG forecast",
         "tab_predictions": "Outbreak Predictions",
         "tab_alerts": "Active Alerts",
         "select_region": "Region",
-        "no_predictions": "No Outbreak Predictions",
+        "no_predictions": "No Weather Risk",
         "safe_condition": "Current conditions are safe for",
         "risk_level": "Risk Level",
         "risk_low": "Low",
@@ -459,7 +484,10 @@
         "severity_emergency": "Emergency",
         "minutes_ago": "minutes ago",
         "hours_ago": "hours ago",
-        "days_ago": "days ago"
+        "days_ago": "days ago",
+        "basis": "Calculated from weather rules, not a certain outbreak. Use it to decide when to check your field.",
+        "no_match": "The weather in {place} matches none of the risk rules. Keep checking your field regularly.",
+        "favourable_days": "Favourable weather on {count} of {total} days"
     },
     "farm": {
         "title": "My Farms",
@@ -487,7 +515,9 @@
         "harvesting": "Harvesting",
         "fallow": "Fallow",
         "problem": "Problem",
-        "farm_name": "Farm Name"
+        "farm_name": "Farm Name",
+        "empty_title": "No farms yet",
+        "empty_subtitle": "Add your first farm to record planting, costs, and harvest."
     },
     "disease_section": {
         "about_disease": "About Disease",
@@ -644,7 +674,12 @@
         "condition_rain": "Rainy, postpone pesticide spraying.",
         "condition_heavy_rain": "Heavy rain, watch irrigation channels.",
         "condition_normal": "Normal weather conditions.",
-        "select_location": "Select Location"
+        "select_location": "Select Location",
+        "search_district": "Search district or regency",
+        "unavailable": "The BMKG forecast could not be loaded. Check your internet connection.",
+        "stale": "BMKG cannot be reached. This forecast is from {time}.",
+        "best_spray_day": "Best day to spray: {day}",
+        "no_spray_day": "No suitable day to spray in these 3 days"
     },
     "notification": {
         "treatment_reminder": "Treatment Reminder",
@@ -940,7 +975,12 @@
         "sync_now": "Sync Now",
         "auto_sync": "Auto Sync",
         "pending_sync": "Pending sync",
-        "items_to_sync": "items to sync"
+        "items_to_sync": "items to sync",
+        "running": "Sync is already running",
+        "offline": "No internet connection",
+        "not_configured": "This app is not connected to a server yet",
+        "partial": "{count} items failed. They will be tried again later.",
+        "done": "Done: {count} items updated"
     },
     "offline": {
         "mode": "Offline Mode",
