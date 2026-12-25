@@ -17,7 +17,9 @@ import '../scan/scan_result_screen.dart';
 import '../scan/scan_screen.dart';
 import '../consultation/consultation_screen.dart';
 import '../map/outbreak_map_screen.dart';
+import '../calculator/calculator_screen.dart';
 import '../calendar/calendar_screen.dart';
+import '../search/search_screen.dart';
 import '../history/history_screen.dart';
 import '../encyclopedia/encyclopedia_screen.dart';
 import '../plant_guide/plant_guide_screen.dart';
@@ -211,26 +213,31 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 20),
-          // Search bar (decorative)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withAlpha(50),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withAlpha(100)),
+          GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SearchScreen()),
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.search, color: Colors.white70),
-                const SizedBox(width: 12),
-                Text(
-                  'home.search_placeholder'.tr(),
-                  style: TextStyle(
-                    color: Colors.white.withAlpha(180),
-                    fontSize: 14,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(50),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white.withAlpha(100)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.search, color: Colors.white70),
+                  const SizedBox(width: 12),
+                  Text(
+                    'home.search_placeholder'.tr(),
+                    style: TextStyle(
+                      color: Colors.white.withAlpha(180),
+                      fontSize: 14,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ).animate().fadeIn(delay: 400.ms, duration: 500.ms),
         ],
@@ -244,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: SizedBox(
-        height: 120,
+        height: 136,
         child: Row(
           children: [
             Expanded(
@@ -330,7 +337,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: 1.1,
+            childAspectRatio: 0.92,
             children: [
               FeatureCard(
                     icon: Icons.camera_alt,
@@ -582,11 +589,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   ),
                   StatusBadge(
                     text: schedule.statusText,
-                    color:
-                        schedule.scheduledDate
-                                .difference(DateTime.now())
-                                .inDays ==
-                            0
+                    color: schedule.isOverdue || schedule.daysFromToday == 0
                         ? AppTheme.dangerRed
                         : AppTheme.infoBlue,
                   ),
@@ -642,6 +645,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         'subtitle': 'more_features.farm_desc'.tr(),
         'color': const Color(0xFF2E7D32),
         'screen': const FarmManagementScreen(),
+      },
+      {
+        'icon': Icons.calculate_rounded,
+        'title': 'more_features.calculator'.tr(),
+        'subtitle': 'more_features.calculator_desc'.tr(),
+        'color': const Color(0xFF6D4C41),
+        'screen': const CalculatorScreen(),
       },
     ];
 
