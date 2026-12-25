@@ -81,7 +81,15 @@ class ScanResult {
     return 'Tinggi';
   }
 
+  /// False when the photo shows no leaf from close by, so nothing was measured.
+  bool get hasSeverity => !isHealthy && severityPercentage > 0;
+
+  String get severityPercentText =>
+      hasSeverity ? '${severityPercentage.toStringAsFixed(0)}%' : '-';
+
   String get severityText {
+    if (isDiseased && !hasSeverity) return 'Terdeteksi';
+    if (isDiseased && severityLevel == SeverityLevel.healthy) return 'Ringan';
     switch (severityLevel) {
       case SeverityLevel.healthy:
         return 'Sehat';

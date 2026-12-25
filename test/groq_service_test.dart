@@ -53,7 +53,10 @@ void main() {
         'certainty': 'medium',
       }),
     ).classify(leafImage(), 'Padi');
-    expect((result.single.tag, result.single.probability), ('rice_blast', 0.7));
+    expect(
+      (result.predictions.single.tag, result.predictions.single.probability),
+      ('rice_blast', 0.7),
+    );
     expect(sent.single.headers['Authorization'], 'Bearer gsk-test');
 
     final schema = body()['response_format']['json_schema']['schema'];
@@ -69,7 +72,24 @@ void main() {
     final result = await service(
       answer({'diagnosis': 'unknown', 'certainty': 'low'}),
     ).classify(leafImage(), 'Padi');
-    expect(result, isEmpty);
+    expect(result.predictions, isEmpty);
+  });
+
+  test('waits when Groq asks for a short pause', () async {
+    final replies = [
+      http.Response('{}', 429, headers: {'retry-after': '0.01'}),
+      answer({
+        'diagnosis': 'healthy',
+        'certainty': 'high',
+        'leaf_closeup': false,
+      }),
+    ];
+    final groq = GroqService(
+      httpClient: MockClient((_) async => replies.removeAt(0)),
+    );
+    final result = await groq.classify(leafImage(), 'Padi');
+    expect(result.predictions.single.tag, 'healthy');
+    expect(result.isLeafCloseup, isFalse);
   });
 
   test('refuses a disease that was not offered, or a free text', () {

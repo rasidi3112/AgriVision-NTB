@@ -430,9 +430,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 Column(
                   children: [
                     SeverityIndicator(
-                      percentage: result.isHealthy
-                          ? 0
-                          : result.severityPercentage,
+                      percentage: result.hasSeverity
+                          ? result.severityPercentage
+                          : 0,
                       size: 50,
                     ),
                     const SizedBox(height: 4),

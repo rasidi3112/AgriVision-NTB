@@ -78,21 +78,16 @@ class DiagnosisService {
     SeverityMeasurement measurement,
   ) async {
     try {
-      final List<Prediction> predictions;
-      if (await _groq.isConfigured) {
-        predictions = await _groq.classify(bytes, scan.plantType);
-      } else {
-        final body = await _api.postImage(
-          '/api/v1/classify',
-          bytes,
-          fields: {'plant': scan.plantType},
-        );
-        predictions = [
-          for (final item in body['predictions'] as List)
-            Prediction.fromJson(item as Map<String, dynamic>),
-        ];
-      }
-      return interpret(scan, predictions, measurement);
+      final assessment = await _groq.isConfigured
+          ? await _groq.classify(bytes, scan.plantType)
+          : LeafAssessment.fromJson(
+              await _api.postImage(
+                '/api/v1/classify',
+                bytes,
+                fields: {'plant': scan.plantType},
+              ),
+            );
+      return interpret(scan, assessment, measurement);
     } on ApiException catch (error) {
       debugPrint('Diagnosis: $error');
       return null;
@@ -106,18 +101,25 @@ class DiagnosisService {
   /// photo and never from the classifier's confidence.
   static ScanResult interpret(
     ScanResult scan,
-    List<Prediction> predictions,
-    SeverityMeasurement measurement,
+    LeafAssessment assessment,
+    SeverityMeasurement photo,
   ) {
+    final predictions = assessment.predictions;
+    final measurement = assessment.isLeafCloseup
+        ? photo
+        : SeverityMeasurement.none;
     if (predictions.isEmpty) {
-      return scan.copyWith(status: DiagnosisStatus.uncertain);
+      return scan.copyWith(
+        status: DiagnosisStatus.uncertain,
+        severityLevel: measurement.level,
+        severityPercentage: measurement.percentage,
+      );
     }
     final top = predictions.reduce(
       (a, b) => b.probability > a.probability ? b : a,
     );
     final healthyTag = isHealthyTag(top.tag);
-    final clear =
-        top.probability >= minimumProbability && measurement.leafDetected;
+    final clear = top.probability >= minimumProbability && photo.leafDetected;
 
     final DiagnosisStatus status;
     if (!clear) {

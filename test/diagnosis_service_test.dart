@@ -16,9 +16,13 @@ ScanResult interpret(
   String tag,
   double probability, [
   SeverityMeasurement measurement = leaf12,
+  bool isCloseup = true,
 ]) => DiagnosisService.interpret(
   scanResult(status: DiagnosisStatus.pending, diseaseId: null),
-  [Prediction(tag: tag, probability: probability)],
+  LeafAssessment(
+    predictions: [Prediction(tag: tag, probability: probability)],
+    isLeafCloseup: isCloseup,
+  ),
   measurement,
 );
 
@@ -49,6 +53,16 @@ void main() {
         interpret('healthy', 0.95, yellow).status,
         DiagnosisStatus.uncertain,
       );
+    });
+
+    test('ripe grain on a whole plant is not measured as symptoms', () {
+      const grain = SeverityMeasurement(leafDetected: true, percentage: 67);
+      final healthy = interpret('healthy', 0.9, grain, false);
+      expect(healthy.status, DiagnosisStatus.healthy);
+      final sick = interpret('rice_blast', 0.9, grain, false);
+      expect(sick.status, DiagnosisStatus.diseased);
+      expect(sick.severityPercentText, '-');
+      expect(sick.severityText, 'Terdeteksi');
     });
 
     test('a photo without a leaf stays uncertain', () {

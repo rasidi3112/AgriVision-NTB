@@ -69,7 +69,8 @@ class ConsultationService {
           'plant': scan.plantType,
           'disease': scan.detectedDisease?.nameIndonesia,
           if (!scan.isPending) 'confidence': scan.confidenceScore.clamp(0, 100),
-          'severity': scan.severityPercentage.clamp(0, 100),
+          if (scan.hasSeverity)
+            'severity': scan.severityPercentage.clamp(0, 100),
         },
     };
     if (await _groq.isConfigured) {

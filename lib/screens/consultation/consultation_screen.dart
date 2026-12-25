@@ -70,13 +70,16 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       ChatMessage(
         content: disease == null
             ? 'consultation.welcome'.tr()
-            : 'consultation.welcome_scan'.tr(
-                namedArgs: {
-                  'plant': scan!.plantType,
-                  'disease': disease.nameIndonesia,
-                  'severity': scan.severityPercentage.toStringAsFixed(0),
-                },
-              ),
+            : (scan!.hasSeverity
+                      ? 'consultation.welcome_scan'
+                      : 'consultation.welcome_scan_short')
+                  .tr(
+                    namedArgs: {
+                      'plant': scan.plantType,
+                      'disease': disease.nameIndonesia,
+                      'severity': scan.severityPercentage.toStringAsFixed(0),
+                    },
+                  ),
         isUser: false,
         timestamp: DateTime.now(),
       ),

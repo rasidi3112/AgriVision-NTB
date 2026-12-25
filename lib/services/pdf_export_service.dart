@@ -301,7 +301,9 @@ class PdfExportService {
               ),
               _buildTableRow(
                 t['severity']!,
-                '${result.severityText} (${result.severityPercentage.toStringAsFixed(1)}%)',
+                result.hasSeverity
+                    ? '${result.severityText} (${result.severityPercentText})'
+                    : '-',
               ),
               _buildTableRow(t['scanId']!, _shortId(result).toUpperCase()),
             ],
@@ -590,7 +592,7 @@ Date: ${result.scanDate.toIso8601String()}
 Plant: ${result.plantType}
 Status: ${result.status.name}
 Disease: ${result.detectedDisease?.name ?? '-'}
-Severity: ${result.severityPercentage.toStringAsFixed(0)}%
+Severity: ${result.severityPercentText}
 Confidence: ${result.confidenceText}
 ''';
 

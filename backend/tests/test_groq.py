@@ -52,6 +52,7 @@ def classify(client, plant="Padi", image=None):
 def diagnosis(name: str, certainty: str = "high") -> dict:
     return {
         "visible_symptoms": "bercak",
+        "leaf_closeup": True,
         "diagnosis": name,
         "certainty": certainty,
     }
@@ -63,7 +64,10 @@ QUESTION = {"messages": [{"role": "user", "content": "Daun padi saya bercak"}]}
 def test_classify_offers_only_the_diseases_of_the_crop(client, groq):
     groq.answer(diagnosis("rice_blast", "medium"))
     body = classify(client).json()
-    assert body == {"predictions": [{"tag": "rice_blast", "probability": 0.7}]}
+    assert body == {
+        "predictions": [{"tag": "rice_blast", "probability": 0.7}],
+        "leaf_closeup": True,
+    }
 
     assert groq.requests[0].headers["Authorization"] == "Bearer gsk-test-key"
     assert groq.body["model"] == "qwen/qwen3.8-27b"
@@ -147,6 +151,25 @@ def test_groq_errors_do_not_leak_details(client, groq, reply, expected):
     for response in (classify(client), client.post("/api/v1/consult", json=QUESTION)):
         assert response.status_code == expected
         assert "gsk" not in response.text
+
+
+def test_a_short_pause_is_waited_out(client, groq):
+    good = {"choices": [{"message": {"content": "Siap."}}]}
+    replies = [
+        httpx.Response(429, headers={"retry-after": "0"}),
+        httpx.Response(200, json=good),
+    ]
+    client.app.state.http = httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: replies.pop(0))
+    )
+    response = client.post("/api/v1/consult", json=QUESTION)
+    assert response.json() == {"answer": "Siap."}
+
+
+def test_a_long_pause_is_not(client, groq):
+    groq.reply = httpx.Response(429, headers={"retry-after": "3600"})
+    assert client.post("/api/v1/consult", json=QUESTION).status_code == 429
+    assert len(groq.requests) == 1
 
 
 def test_an_answer_in_the_wrong_format_becomes_502(client, groq):

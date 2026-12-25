@@ -79,8 +79,8 @@ class GroqService {
     ),
   );
 
-  /// Returns at most one prediction. An empty list means "not clear".
-  Future<List<Prediction>> classify(Uint8List photo, String plant) async {
+  /// Gives at most one prediction. No prediction means "not clear".
+  Future<LeafAssessment> classify(Uint8List photo, String plant) async {
     final image = await compute(preparePhoto, photo);
     if (image == null) throw const ApiException(ApiFailure.rejected);
     final diseases = candidates(plant);
@@ -125,13 +125,19 @@ class GroqService {
             'type': 'object',
             'properties': {
               'visible_symptoms': {'type': 'string'},
+              'leaf_closeup': {'type': 'boolean'},
               'diagnosis': {
                 'type': 'string',
                 'enum': [for (final d in diseases) d.id, 'healthy', 'unknown'],
               },
               'certainty': {'type': 'string', 'enum': _certainty.keys.toList()},
             },
-            'required': ['visible_symptoms', 'diagnosis', 'certainty'],
+            'required': [
+              'visible_symptoms',
+              'leaf_closeup',
+              'diagnosis',
+              'certainty',
+            ],
             'additionalProperties': false,
           },
         },
@@ -149,11 +155,17 @@ class GroqService {
     if (diagnosis is! String || probability == null) {
       throw const ApiException(ApiFailure.serviceError);
     }
-    if (diagnosis == 'unknown') return const [];
+    final isCloseup = (result as Map)['leaf_closeup'] == true;
+    if (diagnosis == 'unknown') {
+      return LeafAssessment(predictions: const [], isLeafCloseup: isCloseup);
+    }
     if (diagnosis != 'healthy' && !diseases.any((d) => d.id == diagnosis)) {
       throw const ApiException(ApiFailure.serviceError);
     }
-    return [Prediction(tag: diagnosis, probability: probability)];
+    return LeafAssessment(
+      predictions: [Prediction(tag: diagnosis, probability: probability)],
+      isLeafCloseup: isCloseup,
+    );
   }
 
   /// [request] has the same form as the body of /api/v1/consult.
@@ -171,11 +183,14 @@ class GroqService {
       system
         ..writeln('\nHasil scan petani:')
         ..writeln('- Tanaman: ${scan['plant']}')
-        ..writeln('- Dugaan penyakit: ${scan['disease'] ?? 'belum diketahui'}')
-        ..writeln(
+        ..writeln('- Dugaan penyakit: ${scan['disease'] ?? 'belum diketahui'}');
+      final severity = scan['severity'] as num?;
+      if (severity != null) {
+        system.writeln(
           '- Bagian daun bergejala: '
-          '${(scan['severity'] as num).toStringAsFixed(0)}%',
+          '${severity.toStringAsFixed(0)}%',
         );
+      }
     }
     final reference = request['reference'] as String?;
     if (reference != null) {
@@ -235,10 +250,20 @@ class GroqService {
     throw const ApiException(ApiFailure.serviceError);
   }
 
+  /// The free plan allows about two photos per minute. Groq then says how long to
+  /// wait, so a short pause is waited out instead of failing the scan.
   Future<http.Response> _request(Future<http.Response> Function() send) async {
-    final http.Response response;
+    http.Response response;
     try {
       response = await send().timeout(_timeout);
+      for (var i = 0; i < 2 && response.statusCode == 429; i++) {
+        final wait = double.tryParse(response.headers['retry-after'] ?? '');
+        if (wait == null || wait > 30) break;
+        await Future<void>.delayed(
+          Duration(milliseconds: (wait * 1000).ceil()),
+        );
+        response = await send().timeout(_timeout);
+      }
     } on TimeoutException {
       throw const ApiException(ApiFailure.unreachable);
     } on SocketException {

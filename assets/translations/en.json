@@ -117,7 +117,8 @@
         "error_service": "⚠️ The consultation service has a problem. Try again later.",
         "from_encyclopedia": "Meanwhile, this is what the built-in encyclopedia says:",
         "offline_general": "General advice:\n1. Separate sick plants from healthy ones\n2. Water at the base and keep the leaves dry\n3. Keep air moving around the plants\n4. Contact your local extension officer",
-        "error_invalid_key": "⚠️ Groq rejected the API key. Check it in the Profile menu."
+        "error_invalid_key": "⚠️ Groq rejected the API key. Check it in the Profile menu.",
+        "welcome_scan_short": "The scan of your {plant} suggests {disease}. I am preparing advice."
     },
     "map": {
         "title": "Disease Outbreak Map",
@@ -976,7 +977,8 @@
         "weather_warning": "Weather warning: {warning}",
         "error_occurred": "An error occurred: {error}",
         "language_info": "Voice language follows app language",
-        "accessibility_note": "This feature helps elderly farmers who have difficulty reading"
+        "accessibility_note": "This feature helps elderly farmers who have difficulty reading",
+        "scan_result_disease_short": "Scan result shows your {plant} plant is detected with {disease}. Please see treatment recommendations below."
     },
     "sync": {
         "syncing": "Syncing...",

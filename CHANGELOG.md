@@ -1,5 +1,11 @@
 # Perubahan
 
+## 2.1.2 — 25 Desember 2026
+
+- Bulir padi yang matang tidak lagi dihitung sebagai gejala. Keparahan hanya diukur dari foto daun
+  dari dekat.
+- Aplikasi menunggu dan mencoba lagi saat batas per menit Groq tercapai.
+
 ## 2.1.1 — 25 Desember 2026
 
 - Jawaban konsultasi memakai ensiklopedia aplikasi sebagai rujukan, tanpa angka dosis atau nama

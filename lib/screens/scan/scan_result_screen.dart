@@ -220,8 +220,7 @@ class ScanResultScreen extends StatelessWidget {
                       Expanded(
                         child: _buildInfoCard(
                           title: 'scan.severity'.tr(),
-                          value:
-                              '${scanResult.severityPercentage.toStringAsFixed(0)}%',
+                          value: scanResult.severityPercentText,
                           icon: Icons.speed,
                           color: _getSeverityColor(),
                         ),
@@ -350,15 +349,18 @@ class ScanResultScreen extends StatelessWidget {
                                         'plant': scanResult.plantType,
                                       },
                                     )
-                                  : 'voice.scan_result_disease'.tr(
-                                      namedArgs: {
-                                        'plant': scanResult.plantType,
-                                        'disease': diseaseName,
-                                        'severity': scanResult
-                                            .severityPercentage
-                                            .toStringAsFixed(0),
-                                      },
-                                    );
+                                  : (scanResult.hasSeverity
+                                            ? 'voice.scan_result_disease'
+                                            : 'voice.scan_result_disease_short')
+                                        .tr(
+                                          namedArgs: {
+                                            'plant': scanResult.plantType,
+                                            'disease': diseaseName,
+                                            'severity': scanResult
+                                                .severityPercentage
+                                                .toStringAsFixed(0),
+                                          },
+                                        );
                               voiceService.speak(
                                 message,
                                 ignoreEnabledState: true,
@@ -418,8 +420,7 @@ class ScanResultScreen extends StatelessWidget {
                           onPressed: () async {
                             // Share result with image
                             final diseaseText = scanTitle(scanResult);
-                            final severityText =
-                                '${scanResult.severityPercentage.toStringAsFixed(0)}%';
+                            final severityText = scanResult.severityPercentText;
                             final shareText =
                                 '''
 🌿 Hasil Scan AgriVision NTB

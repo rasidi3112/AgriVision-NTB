@@ -100,10 +100,9 @@ def create_app() -> FastAPI:
         plant: str = Form(default="", max_length=60),
     ) -> dict:
         data = await read_image(file)
-        predictions = await vision.classify(
+        return await vision.classify(
             data, plant, get_settings(), request.app.state.http
         )
-        return {"predictions": predictions}
 
     @app.post(
         "/api/v1/consult",

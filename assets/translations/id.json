@@ -117,7 +117,8 @@
         "error_service": "⚠️ Layanan konsultasi sedang bermasalah. Coba lagi nanti.",
         "from_encyclopedia": "Sementara itu, ini informasi dari ensiklopedia di aplikasi:",
         "offline_general": "Saran umum:\n1. Pisahkan tanaman yang sakit dari yang sehat\n2. Siram bagian pangkal, jangan membasahi daun\n3. Jaga sirkulasi udara di sekitar tanaman\n4. Hubungi penyuluh pertanian (PPL) setempat",
-        "error_invalid_key": "⚠️ Groq menolak API key. Periksa kembali di menu Profil."
+        "error_invalid_key": "⚠️ Groq menolak API key. Periksa kembali di menu Profil.",
+        "welcome_scan_short": "Hasil scan {plant} Anda menunjukkan dugaan {disease}. Saya siapkan sarannya."
     },
     "map": {
         "title": "Peta Sebaran Penyakit",
@@ -976,7 +977,8 @@
         "weather_warning": "Peringatan cuaca: {warning}",
         "error_occurred": "Terjadi kesalahan: {error}",
         "language_info": "Bahasa suara mengikuti bahasa aplikasi",
-        "accessibility_note": "Fitur ini membantu petani lansia yang kesulitan membaca"
+        "accessibility_note": "Fitur ini membantu petani lansia yang kesulitan membaca",
+        "scan_result_disease_short": "Hasil scan menunjukkan tanaman {plant} terdeteksi penyakit {disease}. Silakan lihat rekomendasi pengobatan di bawah."
     },
     "sync": {
         "syncing": "Menyinkronkan...",

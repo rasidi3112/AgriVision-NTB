@@ -87,13 +87,19 @@ def build_request(image_url: str, plant: str, model: str) -> dict:
                     "type": "object",
                     "properties": {
                         "visible_symptoms": {"type": "string"},
+                        "leaf_closeup": {"type": "boolean"},
                         "diagnosis": {
                             "type": "string",
                             "enum": [*(d["id"] for d in options), HEALTHY, UNKNOWN],
                         },
                         "certainty": {"type": "string", "enum": list(CERTAINTY)},
                     },
-                    "required": ["visible_symptoms", "diagnosis", "certainty"],
+                    "required": [
+                        "visible_symptoms",
+                        "leaf_closeup",
+                        "diagnosis",
+                        "certainty",
+                    ],
                     "additionalProperties": False,
                 },
             },
@@ -103,19 +109,26 @@ def build_request(image_url: str, plant: str, model: str) -> dict:
 
 async def classify(
     image: bytes, plant: str, settings: Settings, client: httpx.AsyncClient
-) -> list[dict]:
-    """Return at most one prediction. An empty list means "not clear"."""
+) -> dict:
+    """Return at most one prediction. An empty list means "not clear".
+
+    ``leaf_closeup`` tells the app whether a leaf severity makes sense at all.
+    """
     body = build_request(prepare(image), plant, settings.groq_vision_model)
     answer = await groq.complete(body, settings, client)
     try:
         result = json.loads(answer)
         diagnosis = result["diagnosis"]
         probability = CERTAINTY[result["certainty"]]
+        closeup = result["leaf_closeup"] is True
     except (KeyError, TypeError, ValueError) as error:
         raise UpstreamError("Groq did not follow the answer format") from error
 
     if diagnosis == UNKNOWN:
-        return []
+        return {"predictions": [], "leaf_closeup": closeup}
     if diagnosis != HEALTHY and diagnosis not in {d["id"] for d in candidates(plant)}:
         raise UpstreamError("Groq named a disease that is not in the list")
-    return [{"tag": diagnosis, "probability": probability}]
+    return {
+        "predictions": [{"tag": diagnosis, "probability": probability}],
+        "leaf_closeup": closeup,
+    }
