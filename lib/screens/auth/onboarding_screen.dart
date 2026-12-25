@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../config/app_theme.dart';
+import '../../data/ntb_regions.dart';
 import '../../models/user.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/common_widgets.dart';
@@ -387,8 +388,36 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     onChanged: (value) {
                       setState(() {
                         _selectedRegency = value!;
+                        _selectedDistrict = NTBRegions.districtsOf(value).first;
                       });
                     },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // District dropdown
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('district_$_selectedRegency'),
+                    value: _selectedDistrict,
+                    decoration: InputDecoration(
+                      labelText: 'profile.district'.tr(),
+                      prefixIcon: const Icon(
+                        Icons.map,
+                        color: AppTheme.primaryGreen,
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    items: [
+                      for (final name in NTBRegions.districtsOf(
+                        _selectedRegency,
+                      ))
+                        DropdownMenuItem(value: name, child: Text(name)),
+                    ],
+                    onChanged: (value) =>
+                        setState(() => _selectedDistrict = value!),
                   ),
                   const SizedBox(height: 16),
 
@@ -568,7 +597,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       name: 'Petani NTB',
       phone: '',
       village: '',
-      district: '',
+      district: 'Praya',
       regency: 'Lombok Tengah',
       registeredAt: DateTime.now(),
     );
