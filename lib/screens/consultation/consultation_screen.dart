@@ -9,7 +9,10 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../services/voice_output_service.dart';
 import '../../config/app_theme.dart';
 import '../../providers/app_provider.dart';
-import '../../services/azure_openai_service.dart';
+import '../../models/scan_result.dart';
+import '../../services/api_client.dart';
+import '../../services/consultation_service.dart';
+import '../../services/offline_advisor.dart';
 import '../../widgets/common_widgets.dart';
 import '../../models/treatment_schedule.dart';
 
@@ -23,62 +26,70 @@ class ConsultationScreen extends StatefulWidget {
 class _ConsultationScreenState extends State<ConsultationScreen> {
   final TextEditingController _questionController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final AzureOpenAIService _aiService = AzureOpenAIService();
+  final ConsultationService _service = ConsultationService();
+
+  /// What was really said. Welcome and error texts are not part of it.
+  final List<ConsultationMessage> _conversation = [];
+  ScanResult? _scan;
 
   // Voice Chat
   final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isListening = false;
   bool _speechAvailable = false;
 
-  List<ChatMessage> _messages = [];
+  final List<ChatMessage> _messages = [];
   bool _isLoading = false;
-  String _selectedLanguage = 'id';
+  late String _selectedLanguage = context.locale.languageCode;
 
   @override
   void initState() {
     super.initState();
-    _initializeConsultation();
+    _initSpeech();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_messages.isEmpty) _initializeConsultation();
   }
 
   @override
   void dispose() {
     _questionController.dispose();
     _scrollController.dispose();
+    _speech.cancel();
     super.dispose();
   }
 
   void _initializeConsultation() {
-    final provider = Provider.of<AppProvider>(context, listen: false);
-    final scanResult = provider.currentScanResult;
+    final scan = context.read<AppProvider>().currentScanResult;
+    final disease = scan?.detectedDisease;
+    if (scan != null && disease != null) _scan = scan;
 
-    // Add welcome message
     _messages.add(
       ChatMessage(
-        content:
-            '''
-Selamat datang di Konsultasi AI AgriVision! 🌱
-
-Saya adalah asisten pertanian AI yang akan membantu Anda menangani masalah tanaman.
-
-${scanResult != null && scanResult.detectedDisease != null ? 'Saya melihat tanaman ${scanResult.plantType} Anda terdeteksi terkena **${scanResult.detectedDisease!.nameIndonesia}** dengan tingkat keparahan ${scanResult.severityPercentage.toStringAsFixed(0)}%.\n\nApa yang ingin Anda ketahui tentang penyakit ini?' : 'Silakan tanyakan apa saja tentang perawatan tanaman, penanganan penyakit, atau pemupukan.'}
-
-**Contoh pertanyaan:**
-• "Bagaimana cara mengobati penyakit ini?"
-• "Pestisida apa yang cocok?"
-• "Berapa dosis yang tepat?"
-• "Kapan waktu terbaik menyemprot?"
-''',
+        content: disease == null
+            ? 'consultation.welcome'.tr()
+            : 'consultation.welcome_scan'.tr(
+                namedArgs: {
+                  'plant': scan!.plantType,
+                  'disease': disease.nameIndonesia,
+                  'severity': scan.severityPercentage.toStringAsFixed(0),
+                },
+              ),
         isUser: false,
         timestamp: DateTime.now(),
       ),
     );
 
-    // If there's a scan result with disease, auto-consult
-    if (scanResult != null && scanResult.detectedDisease != null) {
-      _autoConsult(scanResult);
+    if (disease != null) {
+      final question = 'consultation.first_question'.tr(
+        namedArgs: {'plant': scan!.plantType, 'disease': disease.nameIndonesia},
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _ask(question);
+      });
     }
-
-    _initSpeech();
   }
 
   void _initSpeech() async {
@@ -86,13 +97,13 @@ ${scanResult != null && scanResult.detectedDisease != null ? 'Saya melihat tanam
       _speechAvailable = await _speech.initialize(
         onStatus: (status) {
           debugPrint('Speech status: $status');
-          if (status == 'notListening' || status == 'done') {
+          if (mounted && (status == 'notListening' || status == 'done')) {
             setState(() => _isListening = false);
           }
         },
         onError: (errorNotification) {
           debugPrint('Speech error: $errorNotification');
-          setState(() => _isListening = false);
+          if (mounted) setState(() => _isListening = false);
         },
       );
       if (mounted) setState(() {});
@@ -130,6 +141,7 @@ ${scanResult != null && scanResult.detectedDisease != null ? 'Saya melihat tanam
 
       _speech.listen(
         onResult: (result) {
+          if (!mounted) return;
           setState(() {
             _questionController.text = result.recognizedWords;
             // If final result, send it automatically if desired,
@@ -151,167 +163,88 @@ ${scanResult != null && scanResult.detectedDisease != null ? 'Saya melihat tanam
     }
   }
 
-  Future<void> _autoConsult(dynamic scanResult) async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      final response = await _aiService.getConsultation(
-        scanResult: scanResult,
-        language: _selectedLanguage,
-      );
-
-      if (response != null) {
-        if (!mounted) return;
-        setState(() {
-          _messages.add(
-            ChatMessage(
-              content: response.responseText,
-              isUser: false,
-              timestamp: DateTime.now(),
-            ),
-          );
-        });
-
-        // Update scan result with AI response
-        if (mounted) {
-          Provider.of<AppProvider>(
-            context,
-            listen: false,
-          ).updateScanResultWithAIResponse(
-            scanResult.id,
-            response.responseText,
-          );
-        }
-
-        _scrollToBottom();
-      }
-    } catch (e) {
-      _addErrorMessage();
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
   Future<void> _sendMessage() async {
     final question = _questionController.text.trim();
     if (question.isEmpty || _isLoading) return;
+    _questionController.clear();
+    await _ask(question);
+  }
 
-    // Add user message
+  Future<void> _ask(String question) async {
+    if (_isLoading) return;
+    _conversation.add(ConsultationMessage.user(question));
     setState(() {
       _messages.add(
         ChatMessage(content: question, isUser: true, timestamp: DateTime.now()),
       );
       _isLoading = true;
     });
-
-    _questionController.clear();
     _scrollToBottom();
 
+    String? answer;
+    ApiFailure? failure;
     try {
-      final provider = Provider.of<AppProvider>(context, listen: false);
-      final scanResult = provider.currentScanResult;
-
-      String? response;
-
-      // Always try API first, regardless of connectivity check
-      // (connectivity_plus sometimes reports wrong on iOS Simulator)
-
-      if (scanResult != null && scanResult.detectedDisease != null) {
-        // Follow-up question based on context
-        final context = _messages
-            .where((m) => !m.isUser)
-            .map((m) => m.content)
-            .join('\n');
-
-        response = await _aiService.askFollowUp(
-          context: context,
-          question: question,
-          language: _selectedLanguage,
-        );
-      } else {
-        // Try general consultation via API
-        // Create a dummy scan result for general questions
-        response = await _aiService.askFollowUp(
-          context: 'Saya adalah asisten pertanian AI untuk petani NTB.',
-          question: question,
-          language: _selectedLanguage,
-        );
-      }
-
-      // If API call succeeded
-      if (response != null) {
-        setState(() {
-          _messages.add(
-            ChatMessage(
-              content: response!,
-              isUser: false,
-              timestamp: DateTime.now(),
-            ),
-          );
-        });
-      } else {
-        // API failed, use offline response
-        setState(() {
-          _messages.add(
-            ChatMessage(
-              content: _getOfflineResponse(question),
-              isUser: false,
-              timestamp: DateTime.now(),
-            ),
-          );
-        });
-      }
-
-      _scrollToBottom();
-    } catch (e) {
-      _addErrorMessage();
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      answer = await _service.ask(
+        _conversation,
+        language: _selectedLanguage,
+        scan: _scan,
+      );
+    } on ApiException catch (error) {
+      failure = error.failure;
     }
-  }
+    if (!mounted) return;
 
-  String _getOfflineResponse(String question) {
-    return '''
-⚠️ **Mode Offline**
+    if (answer != null) {
+      final isFirstAnswer = _conversation.length == 1;
+      _conversation.add(ConsultationMessage.assistant(answer));
+      if (isFirstAnswer && _scan != null) {
+        context.read<AppProvider>().updateScanResultWithAIResponse(
+          _scan!.id,
+          answer,
+        );
+      }
+    } else {
+      // Keep user and assistant turns alternating in the next request.
+      _conversation.removeLast();
+    }
 
-Saat ini Anda tidak terhubung ke internet, sehingga saya tidak dapat memberikan saran yang spesifik.
-
-**Saran Umum:**
-1. Pisahkan tanaman yang terinfeksi dari tanaman sehat
-2. Jangan menyiram daun, siram bagian pangkal saja
-3. Pastikan sirkulasi udara baik di sekitar tanaman
-4. Kunjungi toko pertanian terdekat untuk konsultasi langsung
-
-Saat Anda online, saya akan dapat memberikan saran yang lebih akurat berdasarkan kondisi tanaman Anda.
-''';
-  }
-
-  void _addErrorMessage() {
     setState(() {
       _messages.add(
         ChatMessage(
-          content: '''
-❌ **Maaf, terjadi kesalahan**
-
-Tidak dapat menghubungi server AI saat ini. Silakan coba lagi dalam beberapa saat.
-
-**Tips:**
-- Periksa koneksi internet Anda
-- Coba kirim ulang pertanyaan
-- Jika masalah berlanjut, hubungi support
-''',
+          content: answer ?? _offlineAnswer(question, failure!),
           isUser: false,
           timestamp: DateTime.now(),
-          isError: true,
+          isError: answer == null,
         ),
       );
+      _isLoading = false;
     });
+    _scrollToBottom();
+  }
+
+  /// Says why the assistant did not answer, then helps with what the phone
+  /// already knows.
+  String _offlineAnswer(String question, ApiFailure failure) {
+    final String reason;
+    switch (failure) {
+      case ApiFailure.unreachable:
+        reason = 'consultation.error_unreachable'.tr();
+      case ApiFailure.rateLimited:
+        reason = 'consultation.error_rate_limited'.tr();
+      case ApiFailure.notConfigured:
+        reason = 'consultation.error_not_configured'.tr();
+      case ApiFailure.rejected:
+      case ApiFailure.serviceError:
+        reason = 'consultation.error_service'.tr();
+    }
+    final local = OfflineAdvisor.answer(
+      question,
+      scanned: _scan?.detectedDisease,
+    );
+    final advice = local == null
+        ? 'consultation.offline_general'.tr()
+        : '${'consultation.from_encyclopedia'.tr()}\n\n$local';
+    return '$reason\n\n$advice';
   }
 
   void _scrollToBottom() {
@@ -365,14 +298,18 @@ Tidak dapat menghubungi server AI saat ini. Silakan coba lagi dalam beberapa saa
               });
             },
             itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'id',
-                child: Text('🇮🇩 ${'language.indonesian'.tr()}'),
-              ),
-              PopupMenuItem(
-                value: 'sasak',
-                child: Text('🏝️ ${'language.sasak'.tr()}'),
-              ),
+              for (final (code, key) in const [
+                ('id', 'indonesian'),
+                ('en', 'english'),
+                ('sas', 'sasak'),
+                ('smw', 'samawa'),
+                ('mbj', 'mbojo'),
+              ])
+                CheckedPopupMenuItem(
+                  value: code,
+                  checked: _selectedLanguage == code,
+                  child: Text('language.$key'.tr()),
+                ),
             ],
           ),
         ],
