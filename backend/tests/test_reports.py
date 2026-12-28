@@ -38,6 +38,19 @@ def test_the_exact_position_is_not_stored(client):
     assert (outbreak["latitude"], outbreak["longitude"]) == (-8.71, 116.28)
 
 
+def test_grouped_coordinates_keep_the_storage_precision(client):
+    positions = [(-8.71, 116.27), (-8.72, 116.28), (-8.74, 116.30)]
+    for number, (latitude, longitude) in enumerate(positions, start=10):
+        client.post(
+            "/api/v1/reports",
+            json=report(number, latitude=latitude, longitude=longitude),
+        )
+
+    outbreak = client.get("/api/v1/outbreaks").json()["outbreaks"][0]
+    assert outbreak["latitude"] == round(outbreak["latitude"], 2)
+    assert outbreak["longitude"] == round(outbreak["longitude"], 2)
+
+
 def test_sending_a_report_twice_counts_once(client):
     assert client.post("/api/v1/reports", json=report()).status_code == 201
     again = client.post("/api/v1/reports", json=report())
