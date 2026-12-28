@@ -75,13 +75,11 @@ Untuk menyimpannya, pakai paket berbayar dengan disk dan arahkan `DATABASE_PATH`
 ## Cara kerja
 
 **Diagnosis.** Model hanya boleh memilih penyakit tanaman itu dari ensiklopedia aplikasi, "sehat",
-atau "tidak tahu". Keyakinannya berupa kata (rendah, sedang, tinggi) yang dipetakan ke 0,4, 0,7, dan
-0,9. Angka itu urutan, bukan akurasi yang terukur. Foto diperkecil dan metadatanya dibuang sebelum
-dikirim.
+atau "tidak tahu". Keyakinan rendah, sedang, dan tinggi dipetakan ke 0,4, 0,7, dan 0,9. Angka itu
+urutan, bukan akurasi terukur. Foto diperkecil dan metadatanya dibuang sebelum dikirim.
 
-**Keparahan.** Gambar disegmentasi berdasarkan warna HSV. Hijau dihitung sebagai jaringan sehat,
-kuning sampai cokelat sebagai jaringan bergejala, dan hanya piksel di dalam garis luar daun yang
-dihitung. Hasilnya perkiraan dari warna, bukan diagnosis.
+**Keparahan.** Dihitung dari warna HSV di dalam garis luar daun: hijau berarti sehat, kuning sampai
+cokelat berarti bergejala. Hasilnya perkiraan, bukan diagnosis.
 
 | Bagian bergejala | Tingkat |
 |------------------|---------|
@@ -92,7 +90,7 @@ dihitung. Hasilnya perkiraan dari warna, bukan diagnosis.
 | > 50% | `critical` |
 
 **Wabah.** Laporan dikelompokkan per penyakit, tanaman, dan petak 0,1° (sekitar 11 km). Status
-dihitung dari jumlah laporan pada paruh terbaru periode dibandingkan paruh sebelumnya.
+membandingkan jumlah laporan pada paruh terbaru periode dengan paruh sebelumnya.
 
 ## Privasi
 
