@@ -184,6 +184,12 @@ class GroqService {
         ..writeln('\nHasil scan petani:')
         ..writeln('- Tanaman: ${scan['plant']}')
         ..writeln('- Dugaan penyakit: ${scan['disease'] ?? 'belum diketahui'}');
+      final confidence = scan['confidence'] as num?;
+      if (confidence != null) {
+        system.writeln(
+          '- Keyakinan dugaan: ${confidence.toStringAsFixed(0)} dari 100',
+        );
+      }
       final severity = scan['severity'] as num?;
       if (severity != null) {
         system.writeln(
