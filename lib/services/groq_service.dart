@@ -258,7 +258,7 @@ class GroqService {
       response = await send().timeout(_timeout);
       for (var i = 0; i < 2 && response.statusCode == 429; i++) {
         final wait = double.tryParse(response.headers['retry-after'] ?? '');
-        if (wait == null || wait > 30) break;
+        if (wait == null || !wait.isFinite || wait < 0 || wait > 30) break;
         await Future<void>.delayed(
           Duration(milliseconds: (wait * 1000).ceil()),
         );

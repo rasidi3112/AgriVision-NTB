@@ -92,6 +92,19 @@ void main() {
     expect(result.isLeafCloseup, isFalse);
   });
 
+  test('does not retry invalid retry-after values', () async {
+    for (final retryAfter in ['-1', 'NaN', 'Infinity', '31']) {
+      sent.clear();
+      await expectLater(
+        service(
+          http.Response('{}', 429, headers: {'retry-after': retryAfter}),
+        ).classify(leafImage(), 'Padi'),
+        failsWith(ApiFailure.rateLimited),
+      );
+      expect(sent, hasLength(1), reason: retryAfter);
+    }
+  });
+
   test('refuses a disease that was not offered, or a free text', () {
     for (final reply in [
       answer({'diagnosis': 'chili_anthracnose', 'certainty': 'high'}),
