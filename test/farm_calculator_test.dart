@@ -50,4 +50,27 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('rejects non-finite quantities', () {
+    final rice = Plant.getById('rice')!;
+    for (final amount in [double.nan, double.infinity]) {
+      expect(
+        () => FarmCalculator.fertilizer(rice, amount),
+        throwsArgumentError,
+      );
+      expect(
+        () => FarmCalculator.spray(
+          hectares: amount,
+          dosePerLitre: 1,
+          litresPerHectare: 1,
+          tankLitres: 1,
+        ),
+        throwsArgumentError,
+      );
+    }
+    expect(
+      () => FertilizerNeed(product: 'Urea', minimum: 1, maximum: 1).sacks(0),
+      throwsArgumentError,
+    );
+  });
 }

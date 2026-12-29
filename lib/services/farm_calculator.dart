@@ -18,7 +18,12 @@ class FertilizerNeed {
   });
 
   /// Whole sacks of [sackKg] kilograms that cover the maximum.
-  int sacks([double sackKg = 50]) => (maximum / sackKg).ceil();
+  int sacks([double sackKg = 50]) {
+    if (!sackKg.isFinite || sackKg <= 0) {
+      throw ArgumentError.value(sackKg, 'sackKg');
+    }
+    return (maximum / sackKg).ceil();
+  }
 }
 
 class FertilizerPlan {
@@ -66,7 +71,9 @@ class FarmCalculator {
   /// Fertilizer for [amount] hectares, or for [amount] trees when the guide
   /// counts per tree (one year).
   static FertilizerPlan fertilizer(Plant plant, double amount) {
-    if (amount <= 0) throw ArgumentError.value(amount, 'amount');
+    if (!amount.isFinite || amount <= 0) {
+      throw ArgumentError.value(amount, 'amount');
+    }
     final guide = plant.nutrientRequirement;
     final needs = <FertilizerNeed>[];
     final notes = <String>[];
@@ -118,7 +125,9 @@ class FarmCalculator {
       litresPerHectare,
       tankLitres,
     ]) {
-      if (value <= 0) throw ArgumentError('All values must be above zero');
+      if (!value.isFinite || value <= 0) {
+        throw ArgumentError('All values must be finite and above zero');
+      }
     }
     final solution = hectares * litresPerHectare;
     // Guards against 16.000000000000004 becoming one tank too many.
