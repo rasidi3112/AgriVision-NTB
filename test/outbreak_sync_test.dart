@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:agrivision_ntb/data/ntb_regions.dart';
 import 'package:agrivision_ntb/models/outbreak_data.dart';
 import 'package:agrivision_ntb/models/scan_result.dart';
+import 'package:agrivision_ntb/services/api_client.dart';
 import 'package:agrivision_ntb/services/outbreak_service.dart';
 import 'package:agrivision_ntb/services/sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,41 @@ void main() {
   });
 
   group('OutbreakService', () {
+    test('maps malformed community timestamps to a service error', () async {
+      final service = OutbreakService(
+        api: fakeApi(
+          (_) async => jsonResponse({
+            'outbreaks': [
+              {
+                'id': 'report-area',
+                'disease_id': 'rice_blast',
+                'disease_name': 'Blas Padi',
+                'latitude': -8.71,
+                'longitude': 116.28,
+                'report_count': 1,
+                'average_severity': 20,
+                'first_reported_at': 'not-a-date',
+                'last_reported_at': '2026-12-25T00:00:00Z',
+                'status': 'active',
+                'affected_crop': 'Padi',
+              },
+            ],
+          }),
+        ),
+      );
+
+      await expectLater(
+        service.loadCommunity(),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.failure,
+            'failure',
+            ApiFailure.serviceError,
+          ),
+        ),
+      );
+    });
+
     test('groups own findings by disease and district', () {
       final areas = OutbreakService.fromScans([
         for (var i = 0; i < 3; i++) scanResult(id: 'scan-$i', severity: 30),

@@ -27,6 +27,8 @@ class OutbreakService {
       ];
     } on TypeError {
       throw const ApiException(ApiFailure.serviceError);
+    } on FormatException {
+      throw const ApiException(ApiFailure.serviceError);
     }
   }
 
