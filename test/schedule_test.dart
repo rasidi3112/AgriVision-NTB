@@ -3,6 +3,7 @@ import 'package:agrivision_ntb/providers/app_provider.dart';
 import 'package:agrivision_ntb/services/notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'helpers.dart';
 
@@ -24,6 +25,16 @@ void main() {
   setUp(() {
     ignoreNotifications();
     SharedPreferences.setMockInitialValues({});
+  });
+
+  test('scheduling initializes the local timezone', () async {
+    await NotificationService().scheduleTreatmentReminder(
+      schedule(
+        DateTime.now().add(const Duration(hours: 2)),
+        RecurrenceType.none,
+      ),
+    );
+    expect(tz.local.name, 'Asia/Makassar');
   });
 
   test('monthly schedules stay inside the month', () {

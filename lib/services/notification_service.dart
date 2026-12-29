@@ -175,6 +175,8 @@ class NotificationService {
       return;
     }
 
+    if (!_isInitialized) await initialize();
+
     final exactScheduledTime = schedule.scheduledDate;
 
     debugPrint('NotificationService: Scheduling "${schedule.treatmentName}"');
