@@ -3,9 +3,9 @@
     "short_name": "AgriVision",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "AgriVision NTB - AI-Powered Plant Disease Detection for Farmers",
+    "background_color": "#1F5B35",
+    "theme_color": "#1F5B35",
+    "description": "Deteksi penyakit tanaman, cuaca, dan catatan lahan untuk petani NTB",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,7 +1,7 @@
 name: agrivision_ntb
-description: "AgriVision NTB - AI-Powered Plant Disease Detection for Farmers"
+description: "Deteksi penyakit tanaman, cuaca, dan catatan lahan untuk petani NTB"
 publish_to: 'none'
-version: 2.1.2+5
+version: 2.2.0+6
 
 environment:
   sdk: ^3.8.0
@@ -14,8 +14,6 @@ dependencies:
   
   # UI & Icons
   cupertino_icons: ^1.0.8
-  google_fonts: ^6.1.0
-  flutter_animate: ^4.3.0
   
   # Camera & Image
   camera: ^0.11.0
