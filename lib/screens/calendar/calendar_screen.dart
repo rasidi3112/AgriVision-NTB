@@ -2,7 +2,6 @@
 // Layar jadwal perawatan tanaman
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
@@ -41,27 +40,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
             slivers: [
               // App bar
               SliverAppBar(
-                expandedHeight: 120,
                 pinned: true,
-                backgroundColor: AppTheme.primaryGreen,
-                flexibleSpace: FlexibleSpaceBar(
-                  title: Text(
-                    'calendar.title'.tr(),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                  ),
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                    ),
-                  ),
-                ),
+                title: Text('calendar.title'.tr()),
                 actions: [
                   IconButton(
                     onPressed: () => _showAddScheduleDialog(context, provider),
-                    icon: const Icon(Icons.add_circle_outline),
+                    tooltip: 'calendar.add_schedule'.tr(),
+                    icon: const Icon(Icons.add),
                   ),
                 ],
               ),
@@ -94,7 +79,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               'd MMMM yyyy',
                               getSafeDateLocale(context),
                             ).format(_selectedDate),
-                            style: TextStyle(color: Colors.grey.shade600),
+                            style: TextStyle(color: context.colors.muted),
                           ),
                         ],
                       ),
@@ -102,7 +87,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         StatusBadge(
                           text:
                               '${selectedDaySchedules.length} ${'home.schedules'.tr()}',
-                          color: AppTheme.primaryGreen,
+                          color: context.colors.green,
                           icon: Icons.event,
                         ),
                     ],
@@ -146,11 +131,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'calendar.upcoming'.tr(),
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
                     ],
                   ),
                 ),
@@ -162,11 +142,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   key: const ValueKey('empty_upcoming'),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: GlassCard(
+                    child: AppCard(
                       margin: EdgeInsets.zero,
                       child: Row(
                         children: [
-                          const Text('✅', style: TextStyle(fontSize: 32)),
+                          Icon(
+                            Icons.task_alt,
+                            size: 28,
+                            color: context.colors.green,
+                          ),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(
@@ -181,7 +165,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 Text(
                                   'calendar.no_schedule'.tr(),
                                   style: TextStyle(
-                                    color: Colors.grey.shade600,
+                                    color: context.colors.muted,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -228,9 +212,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.cardShadow,
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         children: [
@@ -288,7 +272,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           day,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.grey.shade600,
+                            color: context.colors.muted,
                             fontWeight: FontWeight.w500,
                             fontSize: 12,
                           ),
@@ -348,11 +332,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     color: isSelected
                         ? AppTheme.primaryGreen
                         : isToday
-                        ? AppTheme.primaryGreen.withAlpha(30)
+                        ? context.colors.greenTint
                         : null,
                     borderRadius: BorderRadius.circular(8),
                     border: isToday && !isSelected
-                        ? Border.all(color: AppTheme.primaryGreen)
+                        ? Border.all(color: context.colors.green)
                         : null,
                   ),
                   child: Stack(
@@ -361,7 +345,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Text(
                         '$dayOffset',
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black87,
+                          color: isSelected
+                              ? Colors.white
+                              : context.colors.text,
                           fontWeight: isSelected || isToday
                               ? FontWeight.bold
                               : FontWeight.normal,
@@ -376,7 +362,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? Colors.white
-                                  : AppTheme.primaryGreen,
+                                  : context.colors.green,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -399,285 +385,261 @@ class _CalendarScreenState extends State<CalendarScreen> {
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child:
-          Dismissible(
-                key: Key(schedule.id),
-                // Left completes the schedule, right deletes it.
-                direction: DismissDirection.horizontal,
-                background: Container(
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.only(left: 20),
-                  decoration: BoxDecoration(
-                    color: AppTheme.dangerRed,
-                    borderRadius: BorderRadius.circular(16),
+      child: Dismissible(
+        key: Key(schedule.id),
+        // Left completes the schedule, right deletes it.
+        direction: DismissDirection.horizontal,
+        background: Container(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.only(left: 20),
+          decoration: BoxDecoration(
+            color: AppTheme.dangerRed,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.delete, color: Colors.white, size: 32),
+        ),
+        secondaryBackground: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 20),
+          decoration: BoxDecoration(
+            color: AppTheme.primaryGreen,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.check, color: Colors.white, size: 32),
+        ),
+        confirmDismiss: (direction) async {
+          final deleting = direction == DismissDirection.startToEnd;
+          return await showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(
+                deleting
+                    ? 'calendar.delete_question'.tr()
+                    : 'calendar.complete_confirm'.tr(),
+              ),
+              content: Text(
+                deleting
+                    ? schedule.treatmentName
+                    : 'calendar.complete_question'.tr(),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text('common.cancel'.tr()),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: deleting
+                        ? AppTheme.dangerRed
+                        : AppTheme.successGreen,
+                    foregroundColor: Colors.white,
                   ),
-                  child: const Icon(
-                    Icons.delete,
-                    color: Colors.white,
-                    size: 32,
+                  child: Text(
+                    deleting ? 'common.delete'.tr() : 'calendar.completed'.tr(),
                   ),
                 ),
-                secondaryBackground: Container(
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 20),
-                  decoration: BoxDecoration(
-                    color: AppTheme.successGreen,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 32),
-                ),
-                confirmDismiss: (direction) async {
-                  final deleting = direction == DismissDirection.startToEnd;
-                  return await showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: Text(
-                        deleting
-                            ? 'calendar.delete_question'.tr()
-                            : 'calendar.complete_confirm'.tr(),
-                      ),
-                      content: Text(
-                        deleting
-                            ? schedule.treatmentName
-                            : 'calendar.complete_question'.tr(),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          child: Text('common.cancel'.tr()),
-                        ),
-                        ElevatedButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: deleting
-                                ? AppTheme.dangerRed
-                                : AppTheme.successGreen,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Text(
-                            deleting
-                                ? 'common.delete'.tr()
-                                : 'calendar.completed'.tr(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                onDismissed: (direction) {
-                  if (direction == DismissDirection.startToEnd) {
-                    provider.deleteSchedule(schedule.id);
-                    return;
-                  }
-                  provider.completeSchedule(schedule.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '${schedule.treatmentName} ${'common.done'.tr()}',
-                      ),
-                      backgroundColor: AppTheme.successGreen,
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
+              ],
+            ),
+          );
+        },
+        onDismissed: (direction) {
+          if (direction == DismissDirection.startToEnd) {
+            provider.deleteSchedule(schedule.id);
+            return;
+          }
+          provider.completeSchedule(schedule.id);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('${schedule.treatmentName} ${'common.done'.tr()}'),
+              backgroundColor: AppTheme.successGreen,
+            ),
+          );
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: context.colors.line),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        // Color indicator based on treatment type
+                        // Icon of the treatment type
                         Container(
-                          width: 6,
-                          height: 100,
-                          color: schedule.typeColor,
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Row(
-                              children: [
-                                // Emoji container with type color
-                                Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: schedule.typeColor.withAlpha(30),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      schedule.typeEmoji,
-                                      style: const TextStyle(fontSize: 24),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      // Title row with priority
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              schedule.treatmentName,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                          ),
-                                          // Priority indicator
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: schedule.priorityColor
-                                                  .withAlpha(20),
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  schedule.priorityIcon,
-                                                  size: 12,
-                                                  color: schedule.priorityColor,
-                                                ),
-                                                const SizedBox(width: 2),
-                                                Text(
-                                                  schedule.priorityText,
-                                                  style: TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w600,
-                                                    color:
-                                                        schedule.priorityColor,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      // Info row
-                                      Row(
-                                        children: [
-                                          if (schedule.dosage.isNotEmpty) ...[
-                                            Icon(
-                                              Icons.science_outlined,
-                                              size: 12,
-                                              color: Colors.grey.shade500,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              schedule.dosage,
-                                              style: TextStyle(
-                                                color: Colors.grey.shade600,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                          ],
-                                          // Recurrence badge
-                                          if (schedule.recurrence !=
-                                              RecurrenceType.none) ...[
-                                            Icon(
-                                              Icons.repeat,
-                                              size: 12,
-                                              color: AppTheme.infoBlue,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              schedule.recurrenceText,
-                                              style: TextStyle(
-                                                color: AppTheme.infoBlue,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                      // Time until
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        schedule.timeUntil,
-                                        style: TextStyle(
-                                          color: schedule.isOverdue
-                                              ? AppTheme.dangerRed
-                                              : Colors.grey.shade500,
-                                          fontSize: 11,
-                                          fontWeight: schedule.isOverdue
-                                              ? FontWeight.w600
-                                              : FontWeight.normal,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Time column
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      DateFormat(
-                                        'HH:mm',
-                                      ).format(schedule.scheduledDate),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
-                                        color: schedule.typeColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Geser',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.grey.shade400,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 2),
-                                        Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 10,
-                                          color: Colors.grey.shade400,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: schedule.typeColor.withAlpha(30),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              schedule.typeIcon,
+                              size: 24,
+                              color: context.colors.green,
                             ),
                           ),
                         ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Title row with priority
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      schedule.treatmentName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ),
+                                  // Priority indicator
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: schedule.priorityColor.withAlpha(
+                                        20,
+                                      ),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          schedule.priorityIcon,
+                                          size: 12,
+                                          color: schedule.priorityColor,
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          schedule.priorityText,
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w600,
+                                            color: schedule.priorityColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              // Info row
+                              Row(
+                                children: [
+                                  if (schedule.dosage.isNotEmpty) ...[
+                                    Icon(
+                                      Icons.science_outlined,
+                                      size: 12,
+                                      color: context.colors.muted,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      schedule.dosage,
+                                      style: TextStyle(
+                                        color: context.colors.muted,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                  ],
+                                  // Recurrence badge
+                                  if (schedule.recurrence !=
+                                      RecurrenceType.none) ...[
+                                    Icon(
+                                      Icons.repeat,
+                                      size: 12,
+                                      color: context.colors.info,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      schedule.recurrenceText,
+                                      style: TextStyle(
+                                        color: context.colors.info,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              // Time until
+                              const SizedBox(height: 4),
+                              Text(
+                                schedule.timeUntil,
+                                style: TextStyle(
+                                  color: schedule.isOverdue
+                                      ? context.colors.red
+                                      : context.colors.muted,
+                                  fontSize: 11,
+                                  fontWeight: schedule.isOverdue
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Time column
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              DateFormat(
+                                'HH:mm',
+                              ).format(schedule.scheduledDate),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                color: context.colors.text,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Geser',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: context.colors.muted,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 10,
+                                  color: context.colors.muted,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
                 ),
-              )
-              .animate(delay: Duration(milliseconds: index * 100))
-              .fadeIn()
-              .slideX(begin: 0.2),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -686,7 +648,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: GlassCard(
+      child: AppCard(
         margin: EdgeInsets.zero,
         onTap: () {
           setState(() {
@@ -696,7 +658,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         },
         child: Row(
           children: [
-            Text(schedule.typeEmoji, style: const TextStyle(fontSize: 28)),
+            Icon(schedule.typeIcon, size: 28, color: context.colors.green),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -711,7 +673,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       'd MMM yyyy',
                       getSafeDateLocale(context),
                     ).format(schedule.scheduledDate),
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    style: TextStyle(color: context.colors.muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -785,8 +747,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             maxHeight: MediaQuery.of(context).size.height * 0.85,
           ),
           decoration: BoxDecoration(
-            color: Colors.grey.shade50,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            color: context.colors.sunk,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -795,17 +757,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
               Container(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.colors.surface,
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(28),
+                    top: Radius.circular(16),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(8),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  border: Border.all(color: context.colors.line),
                 ),
                 child: Column(
                   children: [
@@ -813,7 +769,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: context.colors.line,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -823,8 +779,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            gradient: AppTheme.primaryGradient,
-                            borderRadius: BorderRadius.circular(14),
+                            color: AppTheme.primaryGreen,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.add_task,
@@ -853,7 +809,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 ).format(selectedDate),
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey.shade600,
+                                  color: context.colors.muted,
                                 ),
                               ),
                             ],
@@ -861,7 +817,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.close, color: Colors.grey.shade400),
+                          icon: Icon(Icons.close, color: context.colors.muted),
                         ),
                       ],
                     ),
@@ -880,15 +836,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(6),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          color: context.colors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: context.colors.line),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -897,7 +847,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               children: [
                                 Icon(
                                   Icons.edit_note,
-                                  color: AppTheme.primaryGreen,
+                                  color: context.colors.green,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -906,7 +856,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.grey.shade700,
+                                    color: context.colors.muted,
                                   ),
                                 ),
                               ],
@@ -921,11 +871,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               decoration: InputDecoration(
                                 hintText: 'calendar.hint_name'.tr(),
                                 hintStyle: TextStyle(
-                                  color: Colors.grey.shade400,
+                                  color: context.colors.muted,
                                   fontWeight: FontWeight.normal,
                                 ),
                                 filled: true,
-                                fillColor: Colors.grey.shade50,
+                                fillColor: context.colors.sunk,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide.none,
@@ -945,15 +895,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(6),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          color: context.colors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: context.colors.line),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -962,7 +906,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               children: [
                                 Icon(
                                   Icons.category,
-                                  color: AppTheme.primaryGreen,
+                                  color: context.colors.green,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -971,7 +915,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.grey.shade700,
+                                    color: context.colors.muted,
                                   ),
                                 ),
                               ],
@@ -999,12 +943,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     decoration: BoxDecoration(
                                       color: isSelected
                                           ? color.withAlpha(25)
-                                          : Colors.grey.shade50,
+                                          : context.colors.sunk,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
                                         color: isSelected
                                             ? color
-                                            : Colors.grey.shade200,
+                                            : context.colors.line,
                                         width: isSelected ? 2 : 1,
                                       ),
                                     ),
@@ -1016,7 +960,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                           size: 18,
                                           color: isSelected
                                               ? color
-                                              : Colors.grey.shade500,
+                                              : context.colors.muted,
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
@@ -1028,7 +972,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                                 : FontWeight.w500,
                                             color: isSelected
                                                 ? color
-                                                : Colors.grey.shade600,
+                                                : context.colors.muted,
                                           ),
                                         ),
                                       ],
@@ -1046,15 +990,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(6),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          color: context.colors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: context.colors.line),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1063,7 +1001,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               children: [
                                 Icon(
                                   Icons.science,
-                                  color: AppTheme.primaryGreen,
+                                  color: context.colors.green,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -1072,7 +1010,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.grey.shade700,
+                                    color: context.colors.muted,
                                   ),
                                 ),
                                 const Spacer(),
@@ -1082,14 +1020,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.grey.shade100,
+                                    color: context.colors.sunk,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     'common.optional'.tr(),
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: Colors.grey.shade500,
+                                      color: context.colors.muted,
                                     ),
                                   ),
                                 ),
@@ -1105,11 +1043,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               decoration: InputDecoration(
                                 hintText: 'calendar.hint_dosage'.tr(),
                                 hintStyle: TextStyle(
-                                  color: Colors.grey.shade400,
+                                  color: context.colors.muted,
                                   fontWeight: FontWeight.normal,
                                 ),
                                 filled: true,
-                                fillColor: Colors.grey.shade50,
+                                fillColor: context.colors.sunk,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide.none,
@@ -1129,15 +1067,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(6),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          color: context.colors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: context.colors.line),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1146,7 +1078,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               children: [
                                 Icon(
                                   Icons.schedule,
-                                  color: AppTheme.primaryGreen,
+                                  color: context.colors.green,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -1155,7 +1087,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.grey.shade700,
+                                    color: context.colors.muted,
                                   ),
                                 ),
                               ],
@@ -1183,10 +1115,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
-                                        color: Colors.grey.shade50,
+                                        color: context.colors.sunk,
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: Colors.grey.shade200,
+                                          color: context.colors.line,
                                         ),
                                       ),
                                       child: Row(
@@ -1194,7 +1126,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                           Icon(
                                             Icons.calendar_today,
                                             size: 20,
-                                            color: AppTheme.primaryGreen,
+                                            color: context.colors.green,
                                           ),
                                           const SizedBox(width: 12),
                                           Column(
@@ -1205,7 +1137,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                                 'calendar.date'.tr(),
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: Colors.grey.shade500,
+                                                  color: context.colors.muted,
                                                 ),
                                               ),
                                               const SizedBox(height: 2),
@@ -1243,10 +1175,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
-                                        color: Colors.grey.shade50,
+                                        color: context.colors.sunk,
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: Colors.grey.shade200,
+                                          color: context.colors.line,
                                         ),
                                       ),
                                       child: Row(
@@ -1254,7 +1186,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                           Icon(
                                             Icons.access_time,
                                             size: 20,
-                                            color: AppTheme.primaryGreen,
+                                            color: context.colors.green,
                                           ),
                                           const SizedBox(width: 12),
                                           Column(
@@ -1265,7 +1197,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                                 'calendar.time'.tr(),
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: Colors.grey.shade500,
+                                                  color: context.colors.muted,
                                                 ),
                                               ),
                                               const SizedBox(height: 2),
@@ -1384,7 +1316,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           child: Row(
