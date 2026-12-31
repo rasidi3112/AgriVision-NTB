@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../services/weather_alert_service.dart';
 import '../config/app_theme.dart';
+import 'common_widgets.dart';
 
 /// Widget card untuk single alert
 class WeatherAlertCard extends StatelessWidget {
@@ -28,8 +28,8 @@ class WeatherAlertCard extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: Colors.red.shade400,
-          borderRadius: BorderRadius.circular(16),
+          color: AppTheme.dangerRed,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: const Icon(Icons.delete, color: Colors.white),
       ),
@@ -38,19 +38,12 @@ class WeatherAlertCard extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            color: context.colors.surface,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: alert.level.color.withValues(alpha: 0.3),
               width: 1.5,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: alert.level.color.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +86,7 @@ class WeatherAlertCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade800,
+                              color: context.colors.text,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -102,14 +95,14 @@ class WeatherAlertCard extends StatelessWidget {
                               Icon(
                                 alert.category.icon,
                                 size: 12,
-                                color: Colors.grey.shade500,
+                                color: context.colors.muted,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 alert.category.name,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Colors.grey.shade500,
+                                  color: context.colors.muted,
                                 ),
                               ),
                             ],
@@ -149,7 +142,7 @@ class WeatherAlertCard extends StatelessWidget {
                       alert.message,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey.shade700,
+                        color: context.colors.muted,
                         height: 1.4,
                       ),
                     ),
@@ -166,29 +159,18 @@ class WeatherAlertCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryGreen.withValues(
-                                alpha: 0.1,
-                              ),
+                              color: context.colors.greenTint,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppTheme.primaryGreen.withValues(
-                                  alpha: 0.3,
-                                ),
-                              ),
+                              border: Border.all(color: context.colors.line),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  '🌱',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                                const SizedBox(width: 4),
                                 Text(
                                   plant,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: AppTheme.primaryGreen,
+                                    color: context.colors.green,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -248,118 +230,48 @@ class WeatherAlertSummary extends StatelessWidget {
     String cardSubtitle;
 
     if (dangerCount > 0) {
-      cardColor = AlertLevel.danger.color;
+      cardColor = context.colors.red;
       cardIcon = Icons.dangerous_rounded;
-      cardTitle = '$dangerCount Peringatan Bahaya!';
+      cardTitle = '$dangerCount peringatan bahaya';
       cardSubtitle = 'Perlu tindakan segera';
     } else if (warningCount > 0) {
-      cardColor = AlertLevel.warning.color;
+      cardColor = context.colors.amber;
       cardIcon = Icons.warning_amber_rounded;
-      cardTitle = '$warningCount Perlu Perhatian';
+      cardTitle = '$warningCount perlu perhatian';
       cardSubtitle = 'Pantau kondisi tanaman Anda';
     } else {
-      cardColor = AppTheme.successGreen;
+      cardColor = context.colors.green;
       cardIcon = Icons.check_circle_outline;
-      cardTitle = 'Kondisi Aman';
+      cardTitle = 'Kondisi aman';
       cardSubtitle = 'Tidak ada peringatan saat ini';
     }
 
-    return GestureDetector(
+    return AppCard(
       onTap: onViewAll,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [cardColor, cardColor.withValues(alpha: 0.8)],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: cardColor.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Icon
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(cardIcon, color: Colors.white, size: 28),
-            ),
-            const SizedBox(width: 16),
-            // Text
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    cardTitle,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    cardSubtitle,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Count badges
-            Row(
-              children: [
-                if (dangerCount > 0)
-                  _buildCountBadge(dangerCount, AlertLevel.danger),
-                if (warningCount > 0)
-                  _buildCountBadge(warningCount, AlertLevel.warning),
-              ],
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: Colors.white.withValues(alpha: 0.7),
-              size: 18,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCountBadge(int count, AlertLevel level) {
-    return Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Row(
         children: [
-          Icon(level.icon, size: 14, color: level.color),
-          const SizedBox(width: 4),
-          Text(
-            '$count',
-            style: TextStyle(
-              color: level.color,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+          Icon(cardIcon, color: cardColor, size: 30),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  cardTitle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  cardSubtitle,
+                  style: TextStyle(color: context.colors.muted, fontSize: 14),
+                ),
+              ],
             ),
           ),
+          Icon(Icons.chevron_right, color: context.colors.muted),
         ],
       ),
     );
@@ -387,9 +299,9 @@ class WeatherAlertsSheet extends StatelessWidget {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         children: [
@@ -399,7 +311,7 @@ class WeatherAlertsSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: context.colors.line,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -408,9 +320,9 @@ class WeatherAlertsSheet extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.notifications_active,
-                  color: AppTheme.primaryGreen,
+                  color: context.colors.green,
                   size: 28,
                 ),
                 const SizedBox(width: 12),
@@ -429,7 +341,7 @@ class WeatherAlertsSheet extends StatelessWidget {
                         '${alerts.length} peringatan aktif',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey.shade600,
+                          color: context.colors.muted,
                         ),
                       ),
                     ],
@@ -448,19 +360,19 @@ class WeatherAlertsSheet extends StatelessWidget {
             child: Row(
               children: [
                 _buildSummaryChip(
-                  '🚨',
+                  AlertLevel.danger.icon,
                   '${counts[AlertLevel.danger] ?? 0} Bahaya',
                   AlertLevel.danger.color,
                 ),
                 const SizedBox(width: 10),
                 _buildSummaryChip(
-                  '⚠️',
+                  AlertLevel.warning.icon,
                   '${counts[AlertLevel.warning] ?? 0} Perhatian',
                   AlertLevel.warning.color,
                 ),
                 const SizedBox(width: 10),
                 _buildSummaryChip(
-                  'ℹ️',
+                  AlertLevel.info.icon,
                   '${counts[AlertLevel.info] ?? 0} Info',
                   AlertLevel.info.color,
                 ),
@@ -479,7 +391,7 @@ class WeatherAlertsSheet extends StatelessWidget {
                         Icon(
                           Icons.check_circle_outline,
                           size: 64,
-                          color: AppTheme.successGreen.withValues(alpha: 0.5),
+                          color: context.colors.green,
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -487,7 +399,7 @@ class WeatherAlertsSheet extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade600,
+                            color: context.colors.text,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -495,7 +407,7 @@ class WeatherAlertsSheet extends StatelessWidget {
                           'Kondisi cuaca aman untuk pertanian',
                           style: TextStyle(
                             fontSize: 14,
-                            color: Colors.grey.shade500,
+                            color: context.colors.muted,
                           ),
                         ),
                       ],
@@ -507,12 +419,9 @@ class WeatherAlertsSheet extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final alert = alerts[index];
                       return WeatherAlertCard(
-                            alert: alert,
-                            onTap: () => _handleAlertTap(context, alert),
-                          )
-                          .animate()
-                          .fadeIn(delay: Duration(milliseconds: index * 100))
-                          .slideY(begin: 0.1);
+                        alert: alert,
+                        onTap: () => _handleAlertTap(context, alert),
+                      );
                     },
                   ),
           ),
@@ -521,7 +430,7 @@ class WeatherAlertsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryChip(String emoji, String text, Color color) {
+  Widget _buildSummaryChip(IconData icon, String text, Color color) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -533,7 +442,7 @@ class WeatherAlertsSheet extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
+            Icon(icon, size: 16, color: color),
             const SizedBox(width: 6),
             Text(
               text,
@@ -585,7 +494,7 @@ class WeatherAlertBanner extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: alert.level.color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: alert.level.color.withValues(alpha: 0.3)),
         ),
         child: Row(
@@ -601,14 +510,14 @@ class WeatherAlertBanner extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.grey.shade800,
+                      color: context.colors.muted,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     alert.message,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 11, color: context.colors.muted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -618,10 +527,10 @@ class WeatherAlertBanner extends StatelessWidget {
             if (onDismiss != null)
               GestureDetector(
                 onTap: onDismiss,
-                child: Icon(Icons.close, size: 18, color: Colors.grey.shade400),
+                child: Icon(Icons.close, size: 18, color: context.colors.muted),
               )
             else
-              Icon(Icons.chevron_right, size: 20, color: Colors.grey.shade400),
+              Icon(Icons.chevron_right, size: 20, color: context.colors.muted),
           ],
         ),
       ),
@@ -641,9 +550,9 @@ class _DiseasePreventionSheet extends StatelessWidget {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         children: [
@@ -653,7 +562,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: context.colors.line,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -662,13 +571,8 @@ class _DiseasePreventionSheet extends StatelessWidget {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  alert.level.color,
-                  alert.level.color.withValues(alpha: 0.8),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
+              color: context.colors.surface,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
@@ -727,7 +631,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
                     _buildSection(
                       icon: Icons.eco,
                       title: 'Tanaman Terdampak',
-                      color: AppTheme.primaryGreen,
+                      color: context.colors.green,
                       child: Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -738,20 +642,14 @@ class _DiseasePreventionSheet extends StatelessWidget {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryGreen.withValues(
-                                alpha: 0.1,
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: AppTheme.primaryGreen.withValues(
-                                  alpha: 0.3,
-                                ),
-                              ),
+                              color: context.colors.greenTint,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: context.colors.line),
                             ),
                             child: Text(
-                              '🌱 $plant',
-                              style: const TextStyle(
-                                color: AppTheme.primaryGreen,
+                              plant,
+                              style: TextStyle(
+                                color: context.colors.green,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -767,10 +665,16 @@ class _DiseasePreventionSheet extends StatelessWidget {
                     _buildSection(
                       icon: Icons.search,
                       title: 'Gejala',
-                      color: Colors.orange,
+                      color: context.colors.amber,
                       child: Column(
                         children: (prevention['symptoms'] as List<String>)
-                            .map((s) => _buildBulletPoint(s, Colors.orange))
+                            .map(
+                              (s) => _buildBulletPoint(
+                                context,
+                                s,
+                                context.colors.amber,
+                              ),
+                            )
                             .toList(),
                       ),
                     ),
@@ -781,12 +685,15 @@ class _DiseasePreventionSheet extends StatelessWidget {
                   _buildSection(
                     icon: Icons.shield,
                     title: 'Langkah Pencegahan',
-                    color: AppTheme.primaryGreen,
+                    color: context.colors.green,
                     child: Column(
                       children: (prevention['prevention'] as List<String>)
                           .asMap()
                           .entries
-                          .map((e) => _buildNumberedStep(e.key + 1, e.value))
+                          .map(
+                            (e) =>
+                                _buildNumberedStep(context, e.key + 1, e.value),
+                          )
                           .toList(),
                     ),
                   ),
@@ -797,10 +704,16 @@ class _DiseasePreventionSheet extends StatelessWidget {
                     _buildSection(
                       icon: Icons.medical_services,
                       title: 'Pengobatan',
-                      color: Colors.blue,
+                      color: context.colors.green,
                       child: Column(
                         children: (prevention['treatment'] as List<String>)
-                            .map((t) => _buildBulletPoint(t, Colors.blue))
+                            .map(
+                              (t) => _buildBulletPoint(
+                                context,
+                                t,
+                                context.colors.green,
+                              ),
+                            )
                             .toList(),
                       ),
                     ),
@@ -811,15 +724,15 @@ class _DiseasePreventionSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.amber.shade200),
+                      color: context.colors.amberTint,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: context.colors.line),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.lightbulb,
-                          color: Colors.amber.shade700,
+                          color: context.colors.amber,
                           size: 28,
                         ),
                         const SizedBox(width: 12),
@@ -831,7 +744,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
                                 'Tips Cepat',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.amber.shade800,
+                                  color: context.colors.amber,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -840,7 +753,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
                                     alert.actionText ??
                                     'Pantau tanaman secara rutin.',
                                 style: TextStyle(
-                                  color: Colors.amber.shade900,
+                                  color: context.colors.amber,
                                   fontSize: 13,
                                 ),
                               ),
@@ -869,7 +782,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -909,7 +822,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildBulletPoint(String text, Color color) {
+  Widget _buildBulletPoint(BuildContext context, String text, Color color) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -925,7 +838,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: Colors.grey.shade700, height: 1.4),
+              style: TextStyle(color: context.colors.muted, height: 1.4),
             ),
           ),
         ],
@@ -933,7 +846,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildNumberedStep(int number, String text) {
+  Widget _buildNumberedStep(BuildContext context, int number, String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -961,7 +874,7 @@ class _DiseasePreventionSheet extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: Colors.grey.shade700, height: 1.4),
+              style: TextStyle(color: context.colors.muted, height: 1.4),
             ),
           ),
         ],

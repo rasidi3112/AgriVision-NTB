@@ -2,7 +2,6 @@
 // Screen untuk prediksi wabah dan peringatan dini
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../models/prediction.dart';
@@ -12,6 +11,7 @@ import '../../services/weather_alert_service.dart';
 import '../../services/weather_service.dart';
 import '../../widgets/district_picker.dart';
 import '../encyclopedia/disease_detail_screen.dart';
+import '../../config/app_theme.dart';
 
 class PredictionAlertScreen extends StatefulWidget {
   const PredictionAlertScreen({super.key});
@@ -41,114 +41,18 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: context.colors.background,
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           SliverAppBar(
-            expandedHeight: 220,
-            floating: false,
             pinned: true,
-            backgroundColor: const Color(0xFFE53935),
-            elevation: 0,
-            leading: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-                color: Colors.white,
-                onPressed: () => Navigator.pop(context),
-                tooltip: 'Kembali',
-              ),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFE53935), Color(0xFFC62828)],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 80, 24, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.auto_graph_rounded,
-                                color: Colors.white,
-                                size: 28,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'prediction.title'.tr(),
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    'prediction.subtitle'.tr(),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(56),
-              child: Container(
-                color: Colors.white,
-                child: TabBar(
-                  controller: _tabController,
-                  labelColor: const Color(0xFFE53935),
-                  unselectedLabelColor: Colors.grey[500],
-                  indicatorColor: const Color(0xFFE53935),
-                  indicatorWeight: 3,
-                  labelStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  tabs: [
-                    Tab(
-                      icon: Icon(Icons.auto_graph_rounded),
-                      text: 'prediction.tab_predictions'.tr(),
-                    ),
-                    Tab(
-                      icon: Icon(Icons.warning_amber_rounded),
-                      text: 'prediction.tab_alerts'.tr(),
-                    ),
-                  ],
-                ),
-              ),
+            title: Text('prediction.title'.tr()),
+            bottom: TabBar(
+              controller: _tabController,
+              tabs: [
+                Tab(text: 'prediction.tab_predictions'.tr()),
+                Tab(text: 'prediction.tab_alerts'.tr()),
+              ],
             ),
           ),
         ],
@@ -168,7 +72,7 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
             'prediction.basis'.tr(),
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 12, color: context.colors.muted),
           ),
         ),
 
@@ -220,14 +124,18 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_circle_outline, size: 80, color: Colors.green[200]),
+          Icon(
+            Icons.check_circle_outline,
+            size: 80,
+            color: context.colors.green,
+          ),
           const SizedBox(height: 16),
           Text(
             'prediction.no_predictions'.tr(),
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.grey[800],
+              color: context.colors.text,
             ),
           ),
           const SizedBox(height: 8),
@@ -236,7 +144,7 @@ class _PredictionAlertScreenState extends State<PredictionAlertScreen>
               namedArgs: {'place': report.district.name},
             ),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 14, color: context.colors.muted),
           ),
         ],
       ),
@@ -255,15 +163,9 @@ class _PredictionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: _getRiskColor().withValues(alpha: 0.2),
-            blurRadius: 15,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         children: [
@@ -271,9 +173,9 @@ class _PredictionCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: _getRiskColor().withValues(alpha: 0.1),
+              color: _getRiskColor(context).withValues(alpha: 0.1),
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
+                top: Radius.circular(16),
               ),
             ),
             child: Row(
@@ -282,14 +184,14 @@ class _PredictionCard extends StatelessWidget {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: _getRiskColor().withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(14),
+                    color: _getRiskColor(context).withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
                     child: Icon(
                       PredictionUIHelper.getRiskIcon(prediction.riskLevel),
                       size: 28,
-                      color: _getRiskColor(),
+                      color: _getRiskColor(context),
                     ),
                   ),
                 ),
@@ -303,12 +205,15 @@ class _PredictionCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: _getRiskColor(),
+                          color: _getRiskColor(context),
                         ),
                       ),
                       Text(
                         prediction.plantType,
-                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.muted,
+                        ),
                       ),
                     ],
                   ),
@@ -319,14 +224,14 @@ class _PredictionCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: _getRiskColor(),
-                    borderRadius: BorderRadius.circular(20),
+                    color: _getRiskColor(context),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     prediction.riskText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white,
+                      color: context.colors.surface,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -344,7 +249,7 @@ class _PredictionCard extends StatelessWidget {
                 // Timeline
                 Row(
                   children: [
-                    Icon(Icons.schedule, size: 18, color: Colors.grey[600]),
+                    Icon(Icons.schedule, size: 18, color: context.colors.muted),
                     const SizedBox(width: 8),
                     Text(
                       'prediction.favourable_days'.tr(
@@ -356,7 +261,7 @@ class _PredictionCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
+                        color: context.colors.text,
                       ),
                     ),
                   ],
@@ -381,7 +286,7 @@ class _PredictionCard extends StatelessWidget {
                           width: 5,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: _getRiskColor(),
+                            color: _getRiskColor(context),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -391,7 +296,7 @@ class _PredictionCard extends StatelessWidget {
                             factor,
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.grey[700],
+                              color: context.colors.muted,
                             ),
                           ),
                         ),
@@ -406,7 +311,7 @@ class _PredictionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.green[50],
+                    color: context.colors.greenTint,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -416,7 +321,7 @@ class _PredictionCard extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.verified_user,
-                            color: Colors.green[700],
+                            color: context.colors.green,
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -425,7 +330,7 @@ class _PredictionCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: Colors.green[800],
+                              color: context.colors.green,
                             ),
                           ),
                         ],
@@ -446,7 +351,7 @@ class _PredictionCard extends StatelessWidget {
                                     width: 20,
                                     height: 20,
                                     decoration: BoxDecoration(
-                                      color: Colors.green[100],
+                                      color: context.colors.greenTint,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Center(
@@ -455,7 +360,7 @@ class _PredictionCard extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.green[800],
+                                          color: context.colors.green,
                                         ),
                                       ),
                                     ),
@@ -466,7 +371,7 @@ class _PredictionCard extends StatelessWidget {
                                       entry.value,
                                       style: TextStyle(
                                         fontSize: 13,
-                                        color: Colors.green[800],
+                                        color: context.colors.green,
                                       ),
                                     ),
                                   ),
@@ -499,8 +404,8 @@ class _PredictionCard extends StatelessWidget {
                     icon: const Icon(Icons.info_outline, size: 18),
                     label: Text('prediction.view_disease_detail'.tr()),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _getRiskColor(),
-                      side: BorderSide(color: _getRiskColor()),
+                      foregroundColor: _getRiskColor(context),
+                      side: BorderSide(color: _getRiskColor(context)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -513,19 +418,19 @@ class _PredictionCard extends StatelessWidget {
           ),
         ],
       ),
-    ).animate().fadeIn(delay: (100 * index).ms).slideY(begin: 0.1, end: 0);
+    );
   }
 
-  Color _getRiskColor() {
+  Color _getRiskColor(BuildContext context) {
     switch (prediction.riskLevel) {
       case RiskLevel.low:
-        return Colors.green[600]!;
+        return context.colors.green;
       case RiskLevel.moderate:
-        return Colors.amber[700]!;
+        return context.colors.amber;
       case RiskLevel.high:
-        return Colors.orange[700]!;
+        return context.colors.amber;
       case RiskLevel.critical:
-        return Colors.red[700]!;
+        return context.colors.red;
     }
   }
 }
@@ -546,15 +451,9 @@ class _AlertCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _getSeverityColor().withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -601,7 +500,7 @@ class _AlertCard extends StatelessWidget {
                   alert.message,
                   style: TextStyle(
                     fontSize: 13,
-                    color: Colors.grey[700],
+                    color: context.colors.muted,
                     height: 1.5,
                   ),
                 ),
@@ -619,7 +518,7 @@ class _AlertCard extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.grey[100],
+                          color: context.colors.sunk,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -628,7 +527,7 @@ class _AlertCard extends StatelessWidget {
                             Icon(
                               Icons.check_circle,
                               size: 14,
-                              color: Colors.grey[600],
+                              color: context.colors.muted,
                             ),
                             const SizedBox(width: 6),
                             Flexible(
@@ -636,7 +535,7 @@ class _AlertCard extends StatelessWidget {
                                 item,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey[700],
+                                  color: context.colors.muted,
                                 ),
                               ),
                             ),
@@ -651,23 +550,33 @@ class _AlertCard extends StatelessWidget {
                 // Timestamp
                 Row(
                   children: [
-                    Icon(Icons.access_time, size: 14, color: Colors.grey[400]),
+                    Icon(
+                      Icons.access_time,
+                      size: 14,
+                      color: context.colors.muted,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       _formatTime(alert.timestamp),
-                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.colors.muted,
+                      ),
                     ),
                     ...[
                       const SizedBox(width: 16),
                       Icon(
                         Icons.location_on,
                         size: 14,
-                        color: Colors.grey[400],
+                        color: context.colors.muted,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         location,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.colors.muted,
+                        ),
                       ),
                     ],
                   ],
@@ -677,7 +586,7 @@ class _AlertCard extends StatelessWidget {
           ),
         ],
       ),
-    ).animate().fadeIn(delay: (80 * index).ms).slideX(begin: 0.05, end: 0);
+    );
   }
 
   Color _getSeverityColor() => alert.level.color;
