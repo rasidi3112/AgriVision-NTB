@@ -87,7 +87,7 @@ class AgroShop {
 
   String get fullAddress => '$address, $village, $district, $regency, NTB';
   String get ratingText =>
-      rating > 0 ? '⭐ ${rating.toStringAsFixed(1)}' : 'Belum ada rating';
+      rating > 0 ? rating.toStringAsFixed(1) : 'Belum ada rating';
   bool get hasWhatsApp => whatsapp != null && whatsapp!.isNotEmpty;
   String get whatsAppLink =>
       'https://wa.me/62${whatsapp?.replaceFirst('0', '')}';

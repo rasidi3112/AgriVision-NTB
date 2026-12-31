@@ -82,29 +82,12 @@ class OutbreakData {
     }
   }
 
-  String get statusEmoji {
-    switch (status) {
-      case OutbreakStatus.monitoring:
-        return '👁️';
-      case OutbreakStatus.active:
-        return '🟡';
-      case OutbreakStatus.spreading:
-        return '🟠';
-      case OutbreakStatus.critical:
-        return '🔴';
-      case OutbreakStatus.contained:
-        return '🟢';
-      case OutbreakStatus.resolved:
-        return '✅';
-    }
-  }
-
   int get severityColor {
     // The same limits as SeverityLevel, so map and scan agree.
-    if (averageSeverity <= 5) return 0xFF8BC34A; // Green
-    if (averageSeverity <= 20) return 0xFFFFEB3B; // Yellow
-    if (averageSeverity <= 50) return 0xFFFF9800; // Orange
-    return 0xFFE53935; // Red
+    if (averageSeverity <= 5) return 0xFF6E8F2F; // Green
+    if (averageSeverity <= 20) return 0xFFB88900; // Yellow
+    if (averageSeverity <= 50) return 0xFFC96A12; // Orange
+    return 0xFFB3261E; // Red
   }
 }
 

@@ -104,21 +104,6 @@ class ScanResult {
     }
   }
 
-  String get severityEmoji {
-    switch (severityLevel) {
-      case SeverityLevel.healthy:
-        return '✅';
-      case SeverityLevel.low:
-        return '🟡';
-      case SeverityLevel.medium:
-        return '🟠';
-      case SeverityLevel.high:
-        return '🔴';
-      case SeverityLevel.critical:
-        return '⚠️';
-    }
-  }
-
   factory ScanResult.fromJson(Map<String, dynamic> json) {
     return ScanResult(
       id: json['id'] ?? '',

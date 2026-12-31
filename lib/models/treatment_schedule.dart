@@ -126,32 +126,32 @@ class TreatmentSchedule {
     return '$daysFromToday hari lagi';
   }
 
-  /// Get emoji for treatment type
-  String get typeEmoji {
+  /// Icon for the treatment type
+  IconData get typeIcon {
     switch (treatmentType.toLowerCase()) {
       case 'pesticide':
       case 'pestisida':
-        return '🧪';
+        return Icons.science_outlined;
       case 'fungicide':
       case 'fungisida':
-        return '🍄';
+        return Icons.coronavirus_outlined;
       case 'fertilizer':
       case 'pupuk':
-        return '🌱';
+        return Icons.compost;
       case 'organic':
       case 'organik':
-        return '🌿';
+        return Icons.eco_outlined;
       case 'watering':
       case 'penyiraman':
-        return '💧';
+        return Icons.water_drop_outlined;
       case 'pruning':
       case 'pemangkasan':
-        return '✂️';
+        return Icons.content_cut;
       case 'harvesting':
       case 'panen':
-        return '🌾';
+        return Icons.agriculture_outlined;
       default:
-        return '📋';
+        return Icons.assignment_outlined;
     }
   }
 
@@ -160,27 +160,27 @@ class TreatmentSchedule {
     switch (treatmentType.toLowerCase()) {
       case 'pesticide':
       case 'pestisida':
-        return const Color(0xFFE53935); // Red
+        return const Color(0xFFC23B2E);
       case 'fungicide':
       case 'fungisida':
-        return const Color(0xFFFF9800); // Orange
+        return const Color(0xFFB36B00);
       case 'fertilizer':
       case 'pupuk':
-        return const Color(0xFF4CAF50); // Green
+        return const Color(0xFF2F8050);
       case 'organic':
       case 'organik':
-        return const Color(0xFF8BC34A); // Light Green
+        return const Color(0xFF2F8050);
       case 'watering':
       case 'penyiraman':
-        return const Color(0xFF2196F3); // Blue
+        return const Color(0xFF4F7480);
       case 'pruning':
       case 'pemangkasan':
-        return const Color(0xFF9C27B0); // Purple
+        return const Color(0xFF2F8050);
       case 'harvesting':
       case 'panen':
-        return const Color(0xFFFFEB3B); // Yellow
+        return const Color(0xFFB36B00);
       default:
-        return const Color(0xFF607D8B); // Grey
+        return const Color(0xFF4F7480);
     }
   }
 
@@ -188,13 +188,13 @@ class TreatmentSchedule {
   Color get priorityColor {
     switch (priority) {
       case SchedulePriority.low:
-        return const Color(0xFF4CAF50);
+        return const Color(0xFF2F8050);
       case SchedulePriority.medium:
-        return const Color(0xFF2196F3);
+        return const Color(0xFF4F7480);
       case SchedulePriority.high:
-        return const Color(0xFFFF9800);
+        return const Color(0xFFB36B00);
       case SchedulePriority.urgent:
-        return const Color(0xFFE53935);
+        return const Color(0xFFC23B2E);
     }
   }
 

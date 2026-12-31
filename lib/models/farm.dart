@@ -2,6 +2,8 @@
 /// Model untuk lahan pertanian petani
 library;
 
+import 'package:flutter/material.dart';
+
 class Farm {
   final String id;
   final String userId;
@@ -101,20 +103,20 @@ class Farm {
 
   String get dapText => '$daysAfterPlanting HST';
 
-  String get statusEmoji {
+  IconData get statusIcon {
     switch (status) {
       case FarmStatus.preparation:
-        return '🌱';
+        return Icons.landscape_outlined;
       case FarmStatus.growing:
-        return '🌿';
+        return Icons.eco_outlined;
       case FarmStatus.flowering:
-        return '🌸';
+        return Icons.local_florist_outlined;
       case FarmStatus.harvesting:
-        return '🌾';
+        return Icons.agriculture_outlined;
       case FarmStatus.fallow:
-        return '🏜️';
+        return Icons.hourglass_empty;
       case FarmStatus.problem:
-        return '⚠️';
+        return Icons.error_outline;
     }
   }
 
@@ -236,7 +238,7 @@ class FarmActivity {
     'image_path': imagePath,
   };
 
-  String get typeEmoji => type.emoji;
+  IconData get typeIcon => type.icon;
   String get typeText => type.label;
 }
 
@@ -250,24 +252,24 @@ enum ActivityType {
   observation,
   other;
 
-  String get emoji {
+  IconData get icon {
     switch (this) {
       case ActivityType.planting:
-        return '🌱';
+        return Icons.spa_outlined;
       case ActivityType.fertilizing:
-        return '💚';
+        return Icons.compost;
       case ActivityType.spraying:
-        return '💨';
+        return Icons.shower_outlined;
       case ActivityType.watering:
-        return '💧';
+        return Icons.water_drop_outlined;
       case ActivityType.weeding:
-        return '🌿';
+        return Icons.grass;
       case ActivityType.harvesting:
-        return '🌾';
+        return Icons.agriculture_outlined;
       case ActivityType.observation:
-        return '👁️';
+        return Icons.visibility_outlined;
       case ActivityType.other:
-        return '📝';
+        return Icons.edit_note;
     }
   }
 

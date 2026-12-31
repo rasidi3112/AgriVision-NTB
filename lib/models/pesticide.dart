@@ -2,6 +2,8 @@
 /// Database pestisida/obat yang tersedia di toko pertanian NTB
 library;
 
+import 'package:flutter/material.dart';
+
 class Pesticide {
   final String id;
   final String brandName;
@@ -87,20 +89,20 @@ class Pesticide {
 
   String get priceRange =>
       'Rp ${(priceRangeMin / 1000).toStringAsFixed(0)}rb - ${(priceRangeMax / 1000).toStringAsFixed(0)}rb';
-  String get typeEmoji {
+  IconData get typeIcon {
     switch (type) {
       case 'fungisida':
-        return '🍄';
+        return Icons.coronavirus_outlined;
       case 'insektisida':
-        return '🐛';
+        return Icons.bug_report_outlined;
       case 'bakterisida':
-        return '🦠';
+        return Icons.biotech_outlined;
       case 'herbisida':
-        return '🌿';
+        return Icons.grass;
       case 'akarisida':
-        return '🕷️';
+        return Icons.pest_control_outlined;
       default:
-        return '💊';
+        return Icons.science_outlined;
     }
   }
 

@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../config/app_theme.dart';
+
 /// Level petani berdasarkan total XP
 enum FarmerLevel {
   pemula, // 0-99 XP
@@ -45,33 +47,33 @@ extension FarmerLevelExtension on FarmerLevel {
     }
   }
 
-  String get emoji {
+  IconData get icon {
     switch (this) {
       case FarmerLevel.pemula:
-        return '🌱';
+        return Icons.spa_outlined;
       case FarmerLevel.petaniMuda:
-        return '🌿';
+        return Icons.eco_outlined;
       case FarmerLevel.petaniCakap:
-        return '🌾';
+        return Icons.grass;
       case FarmerLevel.petaniAhli:
-        return '🏆';
+        return Icons.workspace_premium_outlined;
       case FarmerLevel.petaniMaster:
-        return '👑';
+        return Icons.emoji_events_outlined;
     }
   }
 
   Color get color {
     switch (this) {
       case FarmerLevel.pemula:
-        return const Color(0xFF8BC34A); // Light Green
+        return AppTheme.primaryGreen;
       case FarmerLevel.petaniMuda:
-        return const Color(0xFF4CAF50); // Green
+        return AppTheme.primaryGreen;
       case FarmerLevel.petaniCakap:
-        return const Color(0xFF2196F3); // Blue
+        return AppTheme.primaryGreen;
       case FarmerLevel.petaniAhli:
-        return const Color(0xFF9C27B0); // Purple
+        return AppTheme.primaryGreen;
       case FarmerLevel.petaniMaster:
-        return const Color(0xFFFF9800); // Orange/Gold
+        return AppTheme.primaryGreen;
     }
   }
 
@@ -113,7 +115,7 @@ class Badge {
   final String nameEnglish;
   final String description;
   final String descriptionEnglish;
-  final String emoji;
+  final IconData icon;
   final Color color;
   final BadgeCategory category;
   final int xpReward;
@@ -126,7 +128,7 @@ class Badge {
     required this.nameEnglish,
     required this.description,
     required this.descriptionEnglish,
-    required this.emoji,
+    required this.icon,
     required this.color,
     required this.category,
     required this.xpReward,
@@ -141,7 +143,7 @@ class Badge {
       nameEnglish: nameEnglish,
       description: description,
       descriptionEnglish: descriptionEnglish,
-      emoji: emoji,
+      icon: icon,
       color: color,
       category: category,
       xpReward: xpReward,
@@ -333,8 +335,8 @@ class AvailableBadges {
       nameEnglish: 'Beginner Detective',
       description: 'Lakukan scan pertama Anda',
       descriptionEnglish: 'Complete your first scan',
-      emoji: '🔍',
-      color: Color(0xFF4CAF50),
+      icon: Icons.search,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.scanning,
       xpReward: 10,
     ),
@@ -344,8 +346,8 @@ class AvailableBadges {
       nameEnglish: 'Active Scanner',
       description: 'Lakukan 10 kali scan',
       descriptionEnglish: 'Complete 10 scans',
-      emoji: '📸',
-      color: Color(0xFF2196F3),
+      icon: Icons.photo_camera_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.scanning,
       xpReward: 25,
     ),
@@ -355,8 +357,8 @@ class AvailableBadges {
       nameEnglish: 'Eagle Eye',
       description: 'Lakukan 50 kali scan',
       descriptionEnglish: 'Complete 50 scans',
-      emoji: '🦅',
-      color: Color(0xFF9C27B0),
+      icon: Icons.visibility_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.scanning,
       xpReward: 50,
     ),
@@ -366,8 +368,8 @@ class AvailableBadges {
       nameEnglish: 'Disease Detective',
       description: 'Lakukan 100 kali scan',
       descriptionEnglish: 'Complete 100 scans',
-      emoji: '🏅',
-      color: Color(0xFFFF9800),
+      icon: Icons.workspace_premium_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.scanning,
       xpReward: 100,
     ),
@@ -377,8 +379,8 @@ class AvailableBadges {
       nameEnglish: 'Consistent Farmer',
       description: 'Scan 7 hari berturut-turut',
       descriptionEnglish: 'Scan for 7 consecutive days',
-      emoji: '🔥',
-      color: Color(0xFFE91E63),
+      icon: Icons.local_fire_department_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.scanning,
       xpReward: 50,
     ),
@@ -390,8 +392,8 @@ class AvailableBadges {
       nameEnglish: 'Eager Learner',
       description: 'Baca detail penyakit pertama',
       descriptionEnglish: 'Read your first disease detail',
-      emoji: '📚',
-      color: Color(0xFF3F51B5),
+      icon: Icons.menu_book_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.learning,
       xpReward: 10,
     ),
@@ -401,8 +403,8 @@ class AvailableBadges {
       nameEnglish: 'Diligent Student',
       description: 'Pelajari 10 jenis penyakit',
       descriptionEnglish: 'Learn about 10 diseases',
-      emoji: '🎓',
-      color: Color(0xFF00BCD4),
+      icon: Icons.school_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.learning,
       xpReward: 30,
     ),
@@ -412,8 +414,8 @@ class AvailableBadges {
       nameEnglish: 'Knowledge Expert',
       description: 'Pelajari 30 jenis penyakit',
       descriptionEnglish: 'Learn about 30 diseases',
-      emoji: '🧠',
-      color: Color(0xFF673AB7),
+      icon: Icons.psychology_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.learning,
       xpReward: 75,
     ),
@@ -425,8 +427,8 @@ class AvailableBadges {
       nameEnglish: 'Beginning Planner',
       description: 'Buat jadwal perawatan pertama',
       descriptionEnglish: 'Create your first treatment schedule',
-      emoji: '📅',
-      color: Color(0xFF009688),
+      icon: Icons.event_available_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.schedule,
       xpReward: 15,
     ),
@@ -436,8 +438,8 @@ class AvailableBadges {
       nameEnglish: 'Organized Farmer',
       description: 'Selesaikan 5 jadwal perawatan',
       descriptionEnglish: 'Complete 5 treatment schedules',
-      emoji: '✅',
-      color: Color(0xFF4CAF50),
+      icon: Icons.task_alt,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.schedule,
       xpReward: 35,
     ),
@@ -447,8 +449,8 @@ class AvailableBadges {
       nameEnglish: 'Care Maestro',
       description: 'Selesaikan 20 jadwal perawatan',
       descriptionEnglish: 'Complete 20 treatment schedules',
-      emoji: '🌟',
-      color: Color(0xFFFFEB3B),
+      icon: Icons.star_outline,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.schedule,
       xpReward: 80,
     ),
@@ -460,8 +462,8 @@ class AvailableBadges {
       nameEnglish: 'Sharing is Caring',
       description: 'Bagikan laporan scan pertama',
       descriptionEnglish: 'Share your first scan report',
-      emoji: '🤝',
-      color: Color(0xFFE91E63),
+      icon: Icons.handshake_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.community,
       xpReward: 15,
     ),
@@ -471,8 +473,8 @@ class AvailableBadges {
       nameEnglish: 'Farmer Guide',
       description: 'Bagikan 10 laporan scan',
       descriptionEnglish: 'Share 10 scan reports',
-      emoji: '📢',
-      color: Color(0xFFFF5722),
+      icon: Icons.campaign_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.community,
       xpReward: 40,
     ),
@@ -484,8 +486,8 @@ class AvailableBadges {
       nameEnglish: 'Welcome!',
       description: 'Bergabung dengan AgriVision NTB',
       descriptionEnglish: 'Join AgriVision NTB',
-      emoji: '🎉',
-      color: Color(0xFF4CAF50),
+      icon: Icons.celebration_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.milestone,
       xpReward: 10,
     ),
@@ -495,8 +497,8 @@ class AvailableBadges {
       nameEnglish: 'Level Up!',
       description: 'Mencapai level Petani Muda',
       descriptionEnglish: 'Reach Young Farmer level',
-      emoji: '⬆️',
-      color: Color(0xFF4CAF50),
+      icon: Icons.trending_up,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.milestone,
       xpReward: 20,
     ),
@@ -506,8 +508,8 @@ class AvailableBadges {
       nameEnglish: 'Talented Farmer',
       description: 'Mencapai level Petani Cakap',
       descriptionEnglish: 'Reach Skilled Farmer level',
-      emoji: '🌾',
-      color: Color(0xFF2196F3),
+      icon: Icons.grass,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.milestone,
       xpReward: 30,
     ),
@@ -517,8 +519,8 @@ class AvailableBadges {
       nameEnglish: 'Agriculture Expert',
       description: 'Mencapai level Petani Ahli',
       descriptionEnglish: 'Reach Expert Farmer level',
-      emoji: '🏆',
-      color: Color(0xFF9C27B0),
+      icon: Icons.emoji_events_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.milestone,
       xpReward: 50,
     ),
@@ -528,8 +530,8 @@ class AvailableBadges {
       nameEnglish: 'Farming Legend',
       description: 'Mencapai level Petani Master',
       descriptionEnglish: 'Reach Master Farmer level',
-      emoji: '👑',
-      color: Color(0xFFFF9800),
+      icon: Icons.military_tech_outlined,
+      color: AppTheme.primaryGreen,
       category: BadgeCategory.milestone,
       xpReward: 100,
     ),

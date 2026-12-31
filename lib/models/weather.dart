@@ -219,17 +219,6 @@ class FarmingRecommendation {
     required this.warnings,
     required this.recommendations,
   });
-
-  String get statusEmoji {
-    final possible = [
-      canSpray,
-      canHarvest,
-      canPlant,
-      canFertilize,
-    ].where((can) => can).length;
-    if (possible == 4) return '✅';
-    return possible >= 2 ? '⚠️' : '❌';
-  }
 }
 
 // Data cuaca musim di NTB
@@ -332,19 +321,6 @@ class SeasonInfo {
     required this.avgTemp,
     required this.plantingRecommendation,
   });
-
-  String get seasonEmoji {
-    switch (season) {
-      case 'hujan':
-        return '🌧️';
-      case 'kemarau':
-        return '☀️';
-      case 'peralihan':
-        return '⛅';
-      default:
-        return '🌤️';
-    }
-  }
 
   String get seasonName {
     switch (season) {
