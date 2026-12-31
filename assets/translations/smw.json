@@ -621,6 +621,8 @@
         "kmh": "km/jam"
     },
     "weather_dash": {
+        "yes": "Bisa",
+        "wait": "Tunda",
         "humidity": "Kelembaban",
         "wind": "Angin",
         "rainfall": "Ujan",

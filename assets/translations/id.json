@@ -108,16 +108,16 @@
         "quick_ask_organic": "Adakah alternatif penanganan organik?",
         "powered_by": "Didukung oleh Groq",
         "typing": "Mengetik...",
-        "welcome": "Selamat datang di Konsultasi AgriVision! 🌱\n\nTanyakan tentang perawatan tanaman, penyakit, atau pemupukan.\n\nContoh:\n• Bagaimana cara mengatasi blas padi?\n• Kapan waktu terbaik menyemprot?",
+        "welcome": "Selamat datang di Konsultasi AgriVision!\n\nTanyakan tentang perawatan tanaman, penyakit, atau pemupukan.\n\nContoh:\n• Bagaimana cara mengatasi blas padi?\n• Kapan waktu terbaik menyemprot?",
         "welcome_scan": "Hasil scan {plant} Anda menunjukkan dugaan {disease}, dengan sekitar {severity}% bagian daun bergejala. Saya siapkan sarannya.",
         "first_question": "Tanaman {plant} saya diduga terkena {disease}. Apa yang harus saya lakukan?",
-        "error_unreachable": "⚠️ Server tidak dapat dihubungi. Periksa koneksi internet Anda.",
-        "error_rate_limited": "⚠️ Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi satu menit lagi.",
-        "error_not_configured": "⚠️ Konsultasi AI belum aktif. Isi API key Groq di menu Profil.",
-        "error_service": "⚠️ Layanan konsultasi sedang bermasalah. Coba lagi nanti.",
+        "error_unreachable": "Server tidak dapat dihubungi. Periksa koneksi internet Anda.",
+        "error_rate_limited": "Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi satu menit lagi.",
+        "error_not_configured": "Konsultasi AI belum aktif. Isi API key Groq di menu Profil.",
+        "error_service": "Layanan konsultasi sedang bermasalah. Coba lagi nanti.",
         "from_encyclopedia": "Sementara itu, ini informasi dari ensiklopedia di aplikasi:",
         "offline_general": "Saran umum:\n1. Pisahkan tanaman yang sakit dari yang sehat\n2. Siram bagian pangkal, jangan membasahi daun\n3. Jaga sirkulasi udara di sekitar tanaman\n4. Hubungi penyuluh pertanian (PPL) setempat",
-        "error_invalid_key": "⚠️ Groq menolak API key. Periksa kembali di menu Profil.",
+        "error_invalid_key": "Groq menolak API key. Periksa kembali di menu Profil.",
         "welcome_scan_short": "Hasil scan {plant} Anda menunjukkan dugaan {disease}. Saya siapkan sarannya."
     },
     "map": {
@@ -666,6 +666,8 @@
         "kmh": "km/jam"
     },
     "weather_dash": {
+        "yes": "Bisa",
+        "wait": "Tunda",
         "humidity": "Kelembaban",
         "wind": "Angin",
         "rainfall": "Curah Hujan",
