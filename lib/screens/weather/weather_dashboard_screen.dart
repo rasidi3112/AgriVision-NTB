@@ -2,10 +2,10 @@
 // Dashboard cuaca dan rekomendasi pertanian
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
+import '../../widgets/common_widgets.dart';
 import '../../models/weather.dart';
 import '../../models/prediction.dart';
 import '../../providers/field_provider.dart';
@@ -36,7 +36,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
     final report = field.weather;
     if (report == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF0F4F8),
+        backgroundColor: context.colors.background,
         appBar: AppBar(
           backgroundColor: AppTheme.primaryGreen,
           foregroundColor: Colors.white,
@@ -63,188 +63,99 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
     final seasonInfo = NTBSeasonalData.getCurrentSeason();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F4F8),
+      backgroundColor: context.colors.background,
       body: CustomScrollView(
         slivers: [
           // Weather Header
-          SliverAppBar(
-            expandedHeight: 400,
-            floating: false,
-            pinned: true,
-            backgroundColor: _getWeatherColor(),
-            elevation: 0,
-            leading: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-                color: Colors.white,
-                onPressed: () => Navigator.pop(context),
-                tooltip: 'Kembali',
-              ),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      _getWeatherColor(),
-                      _getWeatherColor().withValues(alpha: 0.8),
-                    ],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 60, 24, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              color: Colors.white.withValues(alpha: 0.9),
-                              size: 18,
-                            ),
-                            const SizedBox(width: 6),
-                            GestureDetector(
-                              onTap: () => showDistrictPicker(context),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        report.district.regency,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Kec. ${report.district.name}',
-                                        style: TextStyle(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.8,
-                                          ),
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    Icons.keyboard_arrow_down,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    _getSeasonIcon(seasonInfo.season),
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    seasonInfo.seasonName,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              _getWeatherIcon(_currentWeather.condition),
-                              size: 80,
-                              color: Colors.white,
-                            ).animate().scale(delay: 300.ms),
-                            const SizedBox(width: 16),
-                            Column(
+          SliverAppBar(pinned: true, title: Text('more_features.weather'.tr())),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: () => showDistrictPicker(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${_currentWeather.temperature.toInt()}°',
+                                  'Kec. ${report.district.name}',
                                   style: const TextStyle(
-                                    fontSize: 64,
-                                    fontWeight: FontWeight.w200,
-                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
-                                  _currentWeather.conditionText,
+                                  report.district.regency,
                                   style: TextStyle(
-                                    fontSize: 18,
-                                    color: Colors.white.withValues(alpha: 0.9),
+                                    fontSize: 15,
+                                    color: context.colors.muted,
                                   ),
                                 ),
                               ],
                             ),
-                          ],
+                          ),
+                          const Icon(Icons.expand_more),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
+                    child: Row(
+                      children: [
+                        Text(
+                          '${_currentWeather.temperature.toInt()}°',
+                          style: const TextStyle(
+                            fontSize: 72,
+                            height: 1,
+                            fontWeight: FontWeight.w300,
+                          ),
                         ),
-                        const SizedBox(height: 20),
-                        // Weather Stats
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(16),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            _currentWeather.conditionText,
+                            style: const TextStyle(fontSize: 18),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              _buildWeatherStat(
-                                Icons.water_drop_outlined,
-                                '${_currentWeather.humidity.toInt()}%',
-                                'weather_dash.humidity'.tr(),
-                              ),
-                              _buildWeatherStat(
-                                Icons.air,
-                                '${_currentWeather.windSpeed.toStringAsFixed(0)} km/jam',
-                                'weather_dash.wind'.tr(),
-                              ),
-                              _buildWeatherStat(
-                                Icons.umbrella_outlined,
-                                today.rainText,
-                                'weather_dash.rainfall'.tr(),
-                              ),
-                            ],
-                          ),
+                        ),
+                        Icon(
+                          _getWeatherIcon(_currentWeather.condition),
+                          size: 56,
+                          color: context.colors.green,
                         ),
                       ],
                     ),
                   ),
-                ),
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Row(
+                      children: [
+                        _buildWeatherStat(
+                          '${_currentWeather.humidity.toInt()}%',
+                          'weather_dash.humidity'.tr(),
+                        ),
+                        _buildWeatherStat(
+                          '${_currentWeather.windSpeed.toStringAsFixed(0)} km/jam',
+                          'weather_dash.wind'.tr(),
+                        ),
+                        _buildWeatherStat(
+                          today.rainText,
+                          'weather_dash.rainfall'.tr(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -255,26 +166,15 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 15,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.colors.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Text(
-                        recommendation.statusEmoji,
-                        style: const TextStyle(fontSize: 24),
-                      ),
-                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'weather_dash.today_recommendation'.tr(),
@@ -291,7 +191,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                     recommendation.message,
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey[700],
+                      color: context.colors.muted,
                       height: 1.5,
                     ),
                   ),
@@ -300,22 +200,22 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                   Row(
                     children: [
                       _buildActivityIndicator(
-                        '💨',
+                        Icons.shower_outlined,
                         'weather_dash.spray'.tr(),
                         recommendation.canSpray,
                       ),
                       _buildActivityIndicator(
-                        '🌾',
+                        Icons.agriculture_outlined,
                         'weather_dash.harvest'.tr(),
                         recommendation.canHarvest,
                       ),
                       _buildActivityIndicator(
-                        '🌱',
+                        Icons.spa_outlined,
                         'weather_dash.plant'.tr(),
                         recommendation.canPlant,
                       ),
                       _buildActivityIndicator(
-                        '💚',
+                        Icons.compost,
                         'weather_dash.fertilize'.tr(),
                         recommendation.canFertilize,
                       ),
@@ -326,14 +226,14 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.amber[50],
+                        color: context.colors.amberTint,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.info_outline,
-                            color: Colors.amber[800],
+                            color: context.colors.amber,
                             size: 20,
                           ),
                           const SizedBox(width: 10),
@@ -342,7 +242,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                               recommendation.warnings.first,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.amber[900],
+                                color: context.colors.amber,
                               ),
                             ),
                           ),
@@ -352,7 +252,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                   ],
                 ],
               ),
-            ).animate().fadeIn().slideY(begin: 0.1, end: 0),
+            ),
           ),
 
           if (report.isStale)
@@ -368,7 +268,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                       ).format(report.fetchedAt),
                     },
                   ),
-                  style: TextStyle(color: Colors.orange[800], fontSize: 13),
+                  style: TextStyle(color: context.colors.amber, fontSize: 13),
                 ),
               ),
             ),
@@ -406,9 +306,9 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.red[50],
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.red[200]!),
+                  color: context.colors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: context.colors.line),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,8 +317,8 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                       children: [
                         Icon(
                           Icons.warning_amber,
-                          color: Colors.red[700],
-                          size: 22,
+                          color: context.colors.amber,
+                          size: 24,
                         ),
                         const SizedBox(width: 10),
                         Text(
@@ -426,7 +326,6 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.red[800],
                           ),
                         ),
                       ],
@@ -453,17 +352,16 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                       Text(
                                         risk.diseaseName,
                                         style: TextStyle(
-                                          fontSize: 14,
+                                          fontSize: 15,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.red[800],
                                         ),
                                       ),
                                       Text(
                                         '${risk.riskText}. '
                                         '${risk.contributingFactors.join(', ')}',
                                         style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.red[700],
+                                          fontSize: 14,
+                                          color: context.colors.muted,
                                         ),
                                       ),
                                     ],
@@ -475,7 +373,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                         ),
                   ],
                 ),
-              ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1, end: 0),
+              ),
             ),
 
           // 7-Day Forecast
@@ -489,7 +387,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                     children: [
                       Icon(
                         Icons.calendar_month,
-                        color: Colors.grey[700],
+                        color: context.colors.muted,
                         size: 20,
                       ),
                       const SizedBox(width: 10),
@@ -527,16 +425,9 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppTheme.primaryGreen.withValues(alpha: 0.1),
-                    AppTheme.primaryGreen.withValues(alpha: 0.05),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppTheme.primaryGreen.withValues(alpha: 0.2),
-                ),
+                color: context.colors.greenTint,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.colors.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -546,7 +437,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                       Icon(
                         _getSeasonIcon(seasonInfo.season),
                         size: 28,
-                        color: AppTheme.primaryGreen,
+                        color: context.colors.green,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -564,7 +455,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                               '${'weather.avg_rainfall'.tr()}: ${seasonInfo.avgRain}mm',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[600],
+                                color: context.colors.muted,
                               ),
                             ),
                           ],
@@ -576,14 +467,14 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.colors.surface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.tips_and_updates,
-                          color: Colors.amber[700],
+                          color: context.colors.amber,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -592,7 +483,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                             seasonInfo.plantingRecommendation,
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.grey[800],
+                              color: context.colors.muted,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -614,7 +505,11 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                 children: [
                   Row(
                     children: [
-                      const Text('💡', style: TextStyle(fontSize: 20)),
+                      Icon(
+                        Icons.tips_and_updates_outlined,
+                        size: 22,
+                        color: context.colors.green,
+                      ),
                       const SizedBox(width: 10),
                       Text(
                         'weather.tips_today'.tr(),
@@ -636,14 +531,9 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 8,
-                              ),
-                            ],
+                            color: context.colors.surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: context.colors.line),
                           ),
                           child: Row(
                             children: [
@@ -651,9 +541,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryGreen.withValues(
-                                    alpha: 0.1,
-                                  ),
+                                  color: context.colors.greenTint,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Center(
@@ -661,7 +549,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                     '${entry.key + 1}',
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      color: AppTheme.primaryGreen,
+                                      color: context.colors.green,
                                     ),
                                   ),
                                 ),
@@ -672,13 +560,13 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                                   entry.value,
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Colors.grey[700],
+                                    color: context.colors.muted,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ).animate().fadeIn(delay: (100 * entry.key).ms);
+                        );
                       }),
                 ],
               ),
@@ -691,21 +579,21 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 100),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue[50],
+                color: context.colors.greenTint,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue[100]!),
+                border: Border.all(color: context.colors.line),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.blue[100],
+                      color: context.colors.greenTint,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       Icons.verified,
-                      color: Colors.blue[700],
+                      color: context.colors.green,
                       size: 20,
                     ),
                   ),
@@ -719,7 +607,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue[800],
+                            color: context.colors.green,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -727,7 +615,7 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
                           'BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.blue[700],
+                            color: context.colors.green,
                           ),
                         ),
                       ],
@@ -740,25 +628,6 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
         ],
       ),
     );
-  }
-
-  Color _getWeatherColor() {
-    switch (_currentWeather.condition) {
-      case 'sunny':
-        return const Color(0xFFFFA726);
-      case 'partly_cloudy':
-        return const Color(0xFF42A5F5);
-      case 'cloudy':
-        return const Color(0xFF78909C);
-      case 'light_rain':
-      case 'rain':
-        return const Color(0xFF5C6BC0);
-      case 'heavy_rain':
-      case 'thunderstorm':
-        return const Color(0xFF455A64);
-      default:
-        return const Color(0xFF42A5F5);
-    }
   }
 
   IconData _getWeatherIcon(String condition) {
@@ -794,69 +663,45 @@ class _WeatherDashboardScreenState extends State<WeatherDashboardScreen> {
   }
 
   Color _getRiskColor(RiskLevel level) {
-    if (level.index >= RiskLevel.high.index) return Colors.red;
-    if (level == RiskLevel.moderate) return Colors.orange;
-    return Colors.green;
+    if (level.index >= RiskLevel.high.index) return context.colors.red;
+    if (level == RiskLevel.moderate) return context.colors.amber;
+    return context.colors.green;
   }
 
-  Widget _buildWeatherStat(IconData icon, String value, String label) {
-    return Column(
+  Widget _buildWeatherStat(String value, String label) => Expanded(
+    child: Column(
       children: [
-        Icon(icon, size: 18, color: Colors.white),
-        const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
+        const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.8),
-            fontSize: 10,
-          ),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: context.colors.muted),
         ),
       ],
-    );
-  }
+    ),
+  );
 
-  Widget _buildActivityIndicator(String emoji, String label, bool canDo) {
+  Widget _buildActivityIndicator(IconData icon, String label, bool canDo) {
+    final c = context.colors;
     return Expanded(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: canDo ? Colors.green[50] : Colors.red[50],
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(emoji, style: const TextStyle(fontSize: 18)),
-                const SizedBox(width: 4),
-                Icon(
-                  canDo ? Icons.check_circle : Icons.cancel,
-                  color: canDo ? Colors.green[600] : Colors.red[400],
-                  size: 14,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color: canDo ? Colors.green[800] : Colors.red[700],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
+      child: Column(
+        children: [
+          Icon(icon, size: 26, color: canDo ? c.green : c.muted),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          Text(
+            canDo ? 'weather_dash.yes'.tr() : 'weather_dash.wait'.tr(),
+            style: TextStyle(fontSize: 14, color: canDo ? c.green : c.red),
+          ),
+        ],
       ),
     );
   }
@@ -891,9 +736,9 @@ class _ForecastCard extends StatelessWidget {
           isScrollControlled: true,
           builder: (context) => Container(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            decoration: BoxDecoration(
+              color: context.colors.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -903,7 +748,7 @@ class _ForecastCard extends StatelessWidget {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: context.colors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -918,7 +763,7 @@ class _ForecastCard extends StatelessWidget {
                 Icon(
                   WeatherUIHelper.getWeatherIcon(weather.condition),
                   size: 64,
-                  color: AppTheme.primaryGreen,
+                  color: context.colors.green,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -933,7 +778,7 @@ class _ForecastCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Colors.grey[600],
+                    color: context.colors.text,
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -942,18 +787,20 @@ class _ForecastCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildDetailItem(
+                      context,
                       Icons.water_drop_outlined,
                       weather.isRainy
                           ? '${weather.rainText} · ${weather.rainyHours} jam'
                           : weather.rainText,
                       'weather_dash.rainfall'.tr(),
-                      Colors.blue,
+                      context.colors.green,
                     ),
                     _buildDetailItem(
+                      context,
                       Icons.opacity,
                       '${weather.humidity.toStringAsFixed(0)}%',
                       'weather_dash.humidity'.tr(),
-                      Colors.teal,
+                      context.colors.green,
                     ),
                   ],
                 ),
@@ -967,14 +814,9 @@ class _ForecastCard extends StatelessWidget {
         margin: const EdgeInsets.only(right: 10),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
-          color: isToday ? AppTheme.primaryGreen : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-            ),
-          ],
+          color: isToday ? AppTheme.primaryGreen : context.colors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.colors.line),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -985,14 +827,14 @@ class _ForecastCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: isToday ? Colors.white : Colors.grey[600],
+                color: isToday ? Colors.white : context.colors.muted,
               ),
             ),
             const SizedBox(height: 6),
             Icon(
               WeatherUIHelper.getWeatherIcon(weather.condition),
               size: 32,
-              color: isToday ? Colors.white : Colors.amber[700],
+              color: isToday ? Colors.white : context.colors.amber,
             ),
             const SizedBox(height: 6),
             Text(
@@ -1000,7 +842,7 @@ class _ForecastCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: isToday ? Colors.white : Colors.black87,
+                color: isToday ? Colors.white : context.colors.text,
               ),
             ),
             if (weather.isRainy)
@@ -1010,13 +852,13 @@ class _ForecastCard extends StatelessWidget {
                   Icon(
                     Icons.water_drop,
                     size: 10,
-                    color: isToday ? Colors.white70 : Colors.blue[300],
+                    color: isToday ? Colors.white70 : context.colors.green,
                   ),
                   Text(
                     '${weather.rainyHours} jam',
                     style: TextStyle(
                       fontSize: 9,
-                      color: isToday ? Colors.white70 : Colors.blue[400],
+                      color: isToday ? Colors.white70 : context.colors.green,
                     ),
                   ),
                 ],
@@ -1028,6 +870,7 @@ class _ForecastCard extends StatelessWidget {
   }
 
   Widget _buildDetailItem(
+    BuildContext context,
     IconData icon,
     String value,
     String label,
@@ -1048,7 +891,10 @@ class _ForecastCard extends StatelessWidget {
           value,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+        Text(
+          label,
+          style: TextStyle(color: context.colors.muted, fontSize: 12),
+        ),
       ],
     );
   }
