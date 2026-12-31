@@ -1,3 +1,4 @@
+import 'package:agrivision_ntb/config/app_theme.dart';
 import 'package:agrivision_ntb/models/disease.dart';
 import 'package:agrivision_ntb/models/pesticide.dart';
 import 'package:agrivision_ntb/models/scan_result.dart';
@@ -122,8 +123,8 @@ void main() {
                 localizationsDelegates: context.localizationDelegates,
                 supportedLocales: context.supportedLocales,
                 locale: context.locale,
-                theme: ThemeData(fontFamily: 'Roboto'),
-                // Poppins, the font of the app, is about a tenth wider.
+                theme: AppTheme.lightTheme,
+                // Many phones are set to slightly larger text.
                 builder: (context, child) => MediaQuery(
                   data: MediaQuery.of(
                     context,
