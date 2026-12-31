@@ -1,238 +1,273 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// AgriVision NTB - Application Theme
-/// Tema aplikasi dengan nuansa hijau pertanian yang modern dan premium
-
+/// Colours and component styles of AgriVision NTB.
+///
+/// One paddy green for the app, rice yellow for the main action, amber and red
+/// only for warnings. Surfaces are flat with a thin line, so they stay readable
+/// in full sun. Text uses the font of the phone, which works without a network.
 class AppTheme {
-  // Brand Colors - Agriculture Green Palette
-  static const Color primaryGreen = Color(0xFF2E7D32); // Forest Green
-  static const Color secondaryGreen = Color(0xFF66BB6A); // Light Green
-  static const Color accentGreen = Color(0xFF81C784); // Mint Green
-  static const Color darkGreen = Color(0xFF1B5E20); // Deep Green
+  AppTheme._();
 
-  // Gradient Colors
-  static const Color gradientStart = Color(0xFF43A047);
-  static const Color gradientEnd = Color(0xFF1B5E20);
+  // Fixed colours, for fills that look the same in light and dark mode
+  static const Color primaryGreen = Color(0xFF1F5B35);
+  static const Color darkGreen = Color(0xFF17472A);
+  static const Color riceYellow = Color(0xFFF4BC3C);
+  static const Color onRice = Color(0xFF231A00);
 
-  // Status Colors
-  static const Color warningOrange = Color(0xFFFF9800);
-  static const Color dangerRed = Color(0xFFE53935);
-  static const Color successGreen = Color(0xFF4CAF50);
-  static const Color infoBlue = Color(0xFF2196F3);
+  // Status colours that are readable on both light and dark surfaces
+  static const Color successGreen = Color(0xFF2F8050);
+  static const Color warningOrange = Color(0xFFB36B00);
+  static const Color dangerRed = Color(0xFFC23B2E);
+  static const Color infoBlue = Color(0xFF4F7480);
 
-  // Neutral Colors
-  static const Color backgroundLight = Color(0xFFF5F7F5);
-  static const Color backgroundDark = Color(0xFF121212);
-  static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color cardDark = Color(0xFF1E1E1E);
-  static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFF757575);
-  static const Color textLight = Color(0xFFFFFFFF);
+  // Disease severity, from mild to critical
+  static const Color severityLow = Color(0xFF6E8F2F);
+  static const Color severityMedium = Color(0xFFB88900);
+  static const Color severityHigh = Color(0xFFC96A12);
+  static const Color severityCritical = Color(0xFFB3261E);
 
-  // Disease Severity Colors
-  static const Color severityLow = Color(0xFF8BC34A); // Ringan
-  static const Color severityMedium = Color(0xFFFFEB3B); // Sedang
-  static const Color severityHigh = Color(0xFFFF9800); // Parah
-  static const Color severityCritical = Color(0xFFE53935); // Kritis
+  // Corners
+  static const double radiusSmall = 8;
+  static const double radiusMedium = 12;
+  static const double radiusLarge = 16;
 
-  // Gradients
-  static const LinearGradient primaryGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [gradientStart, gradientEnd],
-  );
+  static final ThemeData lightTheme = _build(AppColors.light, Brightness.light);
+  static final ThemeData darkTheme = _build(AppColors.dark, Brightness.dark);
 
-  static const LinearGradient cardGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF43A047), Color(0xFF2E7D32)],
-  );
+  static ThemeData _build(AppColors c, Brightness brightness) {
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: primaryGreen,
+          brightness: brightness,
+        ).copyWith(
+          primary: c.green,
+          onPrimary: brightness == Brightness.light
+              ? Colors.white
+              : const Color(0xFF0B2414),
+          surface: c.surface,
+          onSurface: c.text,
+          onSurfaceVariant: c.muted,
+          outline: c.muted,
+          outlineVariant: c.line,
+          error: c.red,
+        );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radiusMedium),
+    );
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: c.background,
+      extensions: [c],
+    );
+    final field = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(radiusMedium),
+      borderSide: BorderSide(color: c.line),
+    );
 
-  static const LinearGradient sunsetGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFF7043), Color(0xFFFFB74D), Color(0xFF81C784)],
-  );
+    final text = base.textTheme.apply(bodyColor: c.text, displayColor: c.text);
 
-  // Box Shadows
-  static List<BoxShadow> cardShadow = [
-    BoxShadow(
-      color: Colors.black.withAlpha(25),
-      blurRadius: 20,
-      offset: const Offset(0, 10),
-    ),
-  ];
-
-  static List<BoxShadow> buttonShadow = [
-    BoxShadow(
-      color: primaryGreen.withAlpha(80),
-      blurRadius: 15,
-      offset: const Offset(0, 8),
-    ),
-  ];
-
-  // Border Radius
-  static const double radiusSmall = 8.0;
-  static const double radiusMedium = 16.0;
-  static const double radiusLarge = 24.0;
-  static const double radiusXLarge = 32.0;
-
-  // Light Theme
-  static ThemeData lightTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.light,
-    primaryColor: primaryGreen,
-    scaffoldBackgroundColor: backgroundLight,
-    colorScheme: const ColorScheme.light(
-      primary: primaryGreen,
-      secondary: secondaryGreen,
-      surface: cardLight,
-      error: dangerRed,
-    ),
-    textTheme: GoogleFonts.poppinsTextTheme().copyWith(
-      displayLarge: GoogleFonts.poppins(
-        fontSize: 32,
-        fontWeight: FontWeight.bold,
-        color: textPrimary,
-      ),
-      displayMedium: GoogleFonts.poppins(
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
-        color: textPrimary,
-      ),
-      headlineLarge: GoogleFonts.poppins(
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
-        color: textPrimary,
-      ),
-      headlineMedium: GoogleFonts.poppins(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: textPrimary,
-      ),
-      titleLarge: GoogleFonts.poppins(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: textPrimary,
-      ),
-      titleMedium: GoogleFonts.poppins(
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-        color: textPrimary,
-      ),
-      bodyLarge: GoogleFonts.poppins(
-        fontSize: 16,
-        fontWeight: FontWeight.normal,
-        color: textPrimary,
-      ),
-      bodyMedium: GoogleFonts.poppins(
-        fontSize: 14,
-        fontWeight: FontWeight.normal,
-        color: textSecondary,
-      ),
-      labelLarge: GoogleFonts.poppins(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: textLight,
-      ),
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      titleTextStyle: GoogleFonts.poppins(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: textPrimary,
-      ),
-      iconTheme: const IconThemeData(color: textPrimary),
-    ),
-    cardTheme: CardThemeData(
-      color: cardLight,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(radiusMedium),
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: primaryGreen,
-        foregroundColor: textLight,
+    return base.copyWith(
+      textTheme: text,
+      dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.surface,
+        foregroundColor: c.text,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radiusMedium),
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        shape: Border(bottom: BorderSide(color: c.line)),
+        titleTextStyle: text.titleLarge?.copyWith(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
         ),
-        textStyle: GoogleFonts.poppins(
-          fontSize: 16,
+      ),
+      cardTheme: CardThemeData(
+        color: c.surface,
+        elevation: 0,
+        shape: shape.copyWith(side: BorderSide(color: c.line)),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryGreen,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: shape,
+          textStyle: text.labelLarge?.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primaryGreen,
+          foregroundColor: Colors.white,
+          shape: shape,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.green,
+          side: BorderSide(color: c.green),
+          shape: shape,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c.surface,
+        hintStyle: TextStyle(color: c.muted),
+        border: field,
+        enabledBorder: field,
+        focusedBorder: field.copyWith(
+          borderSide: BorderSide(color: c.green, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: c.surface,
+        selectedColor: c.greenTint,
+        side: BorderSide(color: c.line),
+        labelStyle: text.bodyMedium,
+        secondaryLabelStyle: text.bodyMedium,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusSmall),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: c.green,
+        unselectedLabelColor: c.muted,
+        indicatorColor: c.green,
+        dividerColor: c.line,
+        labelStyle: text.titleSmall?.copyWith(
+          fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
+        unselectedLabelStyle: text.titleSmall?.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+        ),
       ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: cardLight,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: BorderSide.none,
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: c.greenTint,
+        elevation: 0,
+        height: 68,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? c.green : c.muted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected) ? c.green : c.muted,
+          ),
+        ),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: BorderSide(color: Colors.grey.shade200),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: riceYellow,
+        foregroundColor: onRice,
+        elevation: 1,
+        highlightElevation: 1,
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: const BorderSide(color: primaryGreen, width: 2),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: cardLight,
-      selectedItemColor: primaryGreen,
-      unselectedItemColor: textSecondary,
-      type: BottomNavigationBarType.fixed,
-      elevation: 20,
-    ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+    );
+  }
+}
+
+/// Colours that change between light and dark mode. Read them with
+/// `context.colors`.
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  final Color background;
+  final Color surface;
+  final Color sunk;
+  final Color line;
+  final Color text;
+  final Color muted;
+  final Color green;
+  final Color greenTint;
+  final Color amber;
+  final Color amberTint;
+  final Color red;
+  final Color redTint;
+  final Color info;
+
+  const AppColors({
+    required this.background,
+    required this.surface,
+    required this.sunk,
+    required this.line,
+    required this.text,
+    required this.muted,
+    required this.green,
+    required this.greenTint,
+    required this.amber,
+    required this.amberTint,
+    required this.red,
+    required this.redTint,
+    required this.info,
+  });
+
+  static const light = AppColors(
+    background: Color(0xFFF4F6F3),
+    surface: Color(0xFFFFFFFF),
+    sunk: Color(0xFFEDF0EB),
+    line: Color(0xFFDBE1D9),
+    text: Color(0xFF18221B),
+    muted: Color(0xFF57645A),
+    green: AppTheme.primaryGreen,
+    greenTint: Color(0xFFE4EEE6),
+    amber: Color(0xFF8A5300),
+    amberTint: Color(0xFFFFF1D2),
+    red: Color(0xFFB3261E),
+    redTint: Color(0xFFFBE9E7),
+    info: Color(0xFF3F616C),
   );
 
-  // Dark Theme
-  static ThemeData darkTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    primaryColor: secondaryGreen,
-    scaffoldBackgroundColor: backgroundDark,
-    colorScheme: const ColorScheme.dark(
-      primary: secondaryGreen,
-      secondary: accentGreen,
-      surface: cardDark,
-      error: dangerRed,
-    ),
-    textTheme: GoogleFonts.poppinsTextTheme(ThemeData.dark().textTheme),
-    appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      titleTextStyle: GoogleFonts.poppins(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: textLight,
-      ),
-      iconTheme: const IconThemeData(color: textLight),
-    ),
-    cardTheme: CardThemeData(
-      color: cardDark,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(radiusMedium),
-      ),
-    ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: cardDark,
-      selectedItemColor: secondaryGreen,
-      unselectedItemColor: textSecondary,
-      type: BottomNavigationBarType.fixed,
-      elevation: 20,
-    ),
+  static const dark = AppColors(
+    background: Color(0xFF101511),
+    surface: Color(0xFF181F1A),
+    sunk: Color(0xFF212A23),
+    line: Color(0xFF2E3A31),
+    text: Color(0xFFEAF0EA),
+    muted: Color(0xFFA5B2A8),
+    green: Color(0xFF86C79B),
+    greenTint: Color(0xFF213628),
+    amber: Color(0xFFF2BE5C),
+    amberTint: Color(0xFF362A12),
+    red: Color(0xFFF2948B),
+    redTint: Color(0xFF3B1F1C),
+    info: Color(0xFF9EBDC8),
   );
+
+  @override
+  AppColors copyWith() => this;
+
+  @override
+  AppColors lerp(AppColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+extension AppColorsContext on BuildContext {
+  AppColors get colors =>
+      Theme.of(this).extension<AppColors>() ?? AppColors.light;
 }
