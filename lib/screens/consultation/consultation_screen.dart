@@ -2,7 +2,6 @@
 // Layar konsultasi dengan AI Agronomist
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -291,8 +290,6 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('consultation.title'.tr()),
-        backgroundColor: AppTheme.primaryGreen,
-        foregroundColor: Colors.white,
         actions: [
           // Language selector
           PopupMenuButton<String>(
@@ -372,7 +369,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               child: Row(
                 children: [
                   _buildQuickAction(
-                    '💊 ${'consultation.medicine_recommendation'.tr()}',
+                    'consultation.medicine_recommendation'.tr(),
                     () => _sendQuickQuestion(
                       'consultation.quick_ask_medicine'.tr(),
                     ),
@@ -401,16 +398,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           // Input area
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(12),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
+            decoration: BoxDecoration(color: context.colors.surface),
             child: SafeArea(
               top: false,
               child: Row(
@@ -421,11 +409,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             decoration: BoxDecoration(
-                              color: Colors.red.withAlpha(20),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: Colors.red.withAlpha(50),
-                              ),
+                              color: context.colors.redTint,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: context.colors.line),
                             ),
                             child: Row(
                               children: [
@@ -434,28 +420,28 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.red.shade700,
+                                    color: context.colors.red,
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
                                   'Mendengarkan...',
                                   style: TextStyle(
-                                    color: Colors.red.shade700,
+                                    color: context.colors.red,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                          ).animate().fadeIn(duration: 300.ms)
+                          )
                         : TextField(
                             controller: _questionController,
                             decoration: InputDecoration(
                               hintText: 'consultation.placeholder'.tr(),
                               filled: true,
-                              fillColor: Colors.grey.shade100,
+                              fillColor: context.colors.sunk,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide.none,
                               ),
                               contentPadding: const EdgeInsets.symmetric(
@@ -489,20 +475,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                               height: 48,
                               decoration: BoxDecoration(
                                 color: _isListening
-                                    ? Colors.red
-                                    : AppTheme.secondaryGreen,
+                                    ? AppTheme.dangerRed
+                                    : AppTheme.primaryGreen,
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        (_isListening
-                                                ? Colors.red
-                                                : AppTheme.secondaryGreen)
-                                            .withAlpha(100),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
                               ),
                               child: Icon(
                                 _isListening ? Icons.stop : Icons.mic,
@@ -520,7 +495,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                     width: 48,
                     height: 48,
                     decoration: const BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
+                      color: AppTheme.primaryGreen,
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
@@ -551,10 +526,14 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
+                color: AppTheme.primaryGreen,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.smart_toy, color: Colors.white, size: 20),
+              child: const Icon(
+                Icons.eco_outlined,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
           ],
@@ -570,22 +549,24 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                     color: message.isUser
                         ? AppTheme.primaryGreen
                         : message.isError
-                        ? AppTheme.dangerRed.withAlpha(20)
-                        : Colors.grey.shade100,
+                        ? context.colors.redTint
+                        : context.colors.sunk,
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(20),
-                      topRight: const Radius.circular(20),
+                      topLeft: const Radius.circular(16),
+                      topRight: const Radius.circular(16),
                       bottomLeft: Radius.circular(message.isUser ? 20 : 4),
                       bottomRight: Radius.circular(message.isUser ? 4 : 20),
                     ),
                     border: message.isError
-                        ? Border.all(color: AppTheme.dangerRed.withAlpha(50))
+                        ? Border.all(color: context.colors.line)
                         : null,
                   ),
                   child: Text(
                     message.content,
                     style: TextStyle(
-                      color: message.isUser ? Colors.white : Colors.black87,
+                      color: message.isUser
+                          ? Colors.white
+                          : context.colors.text,
                       height: 1.5,
                     ),
                   ),
@@ -610,9 +591,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey.shade300),
+                          color: context.colors.sunk,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: context.colors.line),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -620,14 +601,14 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                             Icon(
                               Icons.volume_up_rounded,
                               size: 16,
-                              color: AppTheme.primaryGreen,
+                              color: context.colors.green,
                             ),
                             const SizedBox(width: 6),
                             Text(
                               'voice.speak_button'.tr(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppTheme.primaryGreen,
+                                color: context.colors.green,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -645,15 +626,15 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.grey.shade200,
+                color: context.colors.sunk,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.person, color: Colors.grey, size: 20),
+              child: Icon(Icons.person, color: context.colors.muted, size: 20),
             ),
           ],
         ],
       ),
-    ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1);
+    );
   }
 
   Widget _buildTypingIndicator() {
@@ -665,20 +646,24 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
+              color: AppTheme.primaryGreen,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.smart_toy, color: Colors.white, size: 20),
+            child: const Icon(
+              Icons.eco_outlined,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: context.colors.sunk,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-                bottomRight: Radius.circular(20),
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+                bottomRight: Radius.circular(16),
                 bottomLeft: Radius.circular(4),
               ),
             ),
@@ -700,20 +685,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
 
   Widget _buildDot(int index) {
     return Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: AppTheme.primaryGreen.withAlpha(150),
-            shape: BoxShape.circle,
-          ),
-        )
-        .animate(onPlay: (controller) => controller.repeat())
-        .fadeIn(
-          delay: Duration(milliseconds: index * 200),
-          duration: 400.ms,
-        )
-        .then()
-        .fadeOut(delay: 400.ms, duration: 400.ms);
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(
+        color: context.colors.greenTint,
+        shape: BoxShape.circle,
+      ),
+    );
   }
 
   Widget _buildQuickAction(String text, VoidCallback onTap) {
@@ -721,18 +699,18 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       padding: const EdgeInsets.only(right: 8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.primaryGreen.withAlpha(20),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.primaryGreen.withAlpha(50)),
+            color: context.colors.greenTint,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: context.colors.line),
           ),
           child: Text(
             text,
-            style: const TextStyle(
-              color: AppTheme.primaryGreen,
+            style: TextStyle(
+              color: context.colors.green,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -781,10 +759,10 @@ class _TreatmentScheduleSheetState extends State<_TreatmentScheduleSheet> {
 
   final List<Map<String, String>> _treatmentTypes = [
     {'value': 'pestisida', 'label': 'Pestisida'},
-    {'value': 'fungisida', 'label': '🍄 Fungisida'},
+    {'value': 'fungisida', 'label': 'Fungisida'},
     {'value': 'pupuk', 'label': 'Pupuk'},
     {'value': 'organik', 'label': 'Organik'},
-    {'value': 'penyiraman', 'label': '💧 Penyiraman'},
+    {'value': 'penyiraman', 'label': 'Penyiraman'},
   ];
 
   @override
@@ -796,9 +774,9 @@ class _TreatmentScheduleSheetState extends State<_TreatmentScheduleSheet> {
         top: 24,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -810,7 +788,7 @@ class _TreatmentScheduleSheetState extends State<_TreatmentScheduleSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: context.colors.line,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -870,9 +848,9 @@ class _TreatmentScheduleSheetState extends State<_TreatmentScheduleSheet> {
               title: Text('common.date'.tr()),
               subtitle: Text(
                 '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryGreen,
+                  color: context.colors.green,
                 ),
               ),
               trailing: const Icon(Icons.calendar_today),
@@ -904,7 +882,7 @@ class _TreatmentScheduleSheetState extends State<_TreatmentScheduleSheet> {
             const SizedBox(height: 24),
 
             // Create button
-            GradientButton(
+            PrimaryButton(
               text: 'consultation.create_schedule'.tr(),
               onPressed: () {
                 if (_nameController.text.isEmpty) {
