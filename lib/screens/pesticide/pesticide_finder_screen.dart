@@ -2,10 +2,10 @@
 // Pencari obat pertanian
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../models/pesticide.dart';
 import 'pesticide_detail_screen.dart';
+import '../../config/app_theme.dart';
 
 class PesticideFinderScreen extends StatefulWidget {
   const PesticideFinderScreen({super.key});
@@ -21,11 +21,11 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
   String _searchQuery = '';
 
   final List<Map<String, dynamic>> _typeFilters = [
-    {'id': 'semua', 'label': 'Semua', 'emoji': '📦'},
-    {'id': 'fungisida', 'label': 'Fungisida', 'emoji': '🍄'},
-    {'id': 'insektisida', 'label': 'Insektisida', 'emoji': '🐛'},
-    {'id': 'bakterisida', 'label': 'Bakterisida', 'emoji': '🦠'},
-    {'id': 'herbisida', 'label': 'Herbisida', 'emoji': '🌿'},
+    {'id': 'semua', 'label': 'Semua'},
+    {'id': 'fungisida', 'label': 'Fungisida'},
+    {'id': 'insektisida', 'label': 'Insektisida'},
+    {'id': 'bakterisida', 'label': 'Bakterisida'},
+    {'id': 'herbisida', 'label': 'Herbisida'},
   ];
 
   final List<Map<String, dynamic>> _categoryFilters = [
@@ -72,88 +72,32 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7F5),
+      backgroundColor: context.colors.background,
       body: CustomScrollView(
         slivers: [
           // Header
           SliverAppBar(
-            expandedHeight: 120,
-            floating: false,
             pinned: true,
-            backgroundColor: const Color(0xFF5C6BC0),
-            elevation: 0,
-            leading: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(50),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-                color: Colors.white,
-                onPressed: () => Navigator.pop(context),
-                tooltip: 'Kembali',
-              ),
-            ),
-            title: Row(
-              children: [
-                Icon(
-                  Icons.medication_rounded,
-                  color: Colors.white.withAlpha(230),
-                  size: 24,
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Pestisida & Obat',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
+            title: Text('more_features.pesticide'.tr()),
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(60),
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+              preferredSize: const Size.fromHeight(64),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (v) => setState(() => _searchQuery = v),
+                  onChanged: (value) => setState(() => _searchQuery = value),
                   decoration: InputDecoration(
-                    hintText: 'home.search_placeholder'.tr(),
-                    hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: Colors.grey[400],
-                      size: 22,
-                    ),
+                    hintText: 'pesticide.search_placeholder'.tr(),
+                    prefixIcon: const Icon(Icons.search),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, size: 20),
+                            icon: const Icon(Icons.clear),
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
                           )
                         : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
                   ),
                 ),
               ),
@@ -175,28 +119,14 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            filter['emoji'],
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(filter['label']),
-                        ],
-                      ),
+                      label: Text(filter['label']),
                       selected: isSelected,
                       onSelected: (s) =>
                           setState(() => _selectedType = filter['id']),
-                      backgroundColor: Colors.white,
-                      selectedColor: const Color(
-                        0xFF5C6BC0,
-                      ).withValues(alpha: 0.15),
                       labelStyle: TextStyle(
                         color: isSelected
-                            ? const Color(0xFF5C6BC0)
-                            : Colors.grey[700],
+                            ? context.colors.green
+                            : context.colors.muted,
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.normal,
@@ -204,8 +134,8 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                       ),
                       side: BorderSide(
                         color: isSelected
-                            ? const Color(0xFF5C6BC0)
-                            : Colors.grey[300]!,
+                            ? context.colors.green
+                            : context.colors.line,
                       ),
                     ),
                   );
@@ -233,20 +163,22 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? _getCategoryColor(filter['id'])
+                              ? AppTheme.primaryGreen
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected
-                                ? _getCategoryColor(filter['id'])
-                                : Colors.grey[300]!,
+                                ? AppTheme.primaryGreen
+                                : context.colors.line,
                           ),
                         ),
                         child: Text(
                           filter['label'],
                           style: TextStyle(
                             fontSize: 13,
-                            color: isSelected ? Colors.white : Colors.grey[600],
+                            color: isSelected
+                                ? Colors.white
+                                : context.colors.muted,
                             fontWeight: isSelected
                                 ? FontWeight.w600
                                 : FontWeight.normal,
@@ -271,7 +203,7 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                     '${_filteredPesticides.length} produk',
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.grey[600],
+                      color: context.colors.muted,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -279,13 +211,13 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                     onTap: () => _showOrganicInfo(context),
                     child: Row(
                       children: [
-                        Icon(Icons.eco, size: 16, color: Colors.green[600]),
+                        Icon(Icons.eco, size: 16, color: context.colors.green),
                         const SizedBox(width: 4),
                         Text(
                           'Pilihan organik',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.green[600],
+                            color: context.colors.green,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -322,28 +254,15 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
     );
   }
 
-  Color _getCategoryColor(String category) {
-    switch (category) {
-      case 'kimia':
-        return Colors.blue[600]!;
-      case 'hayati':
-        return Colors.green[600]!;
-      case 'organik':
-        return Colors.orange[600]!;
-      default:
-        return Colors.grey[600]!;
-    }
-  }
-
   void _showOrganicInfo(BuildContext context) {
     final organics = Pesticide.getOrganicOptions();
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -353,7 +272,7 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: context.colors.line,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -366,7 +285,7 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                     children: [
                       Icon(
                         Icons.eco_rounded,
-                        color: Colors.green[700],
+                        color: context.colors.green,
                         size: 24,
                       ),
                       const SizedBox(width: 10),
@@ -382,7 +301,7 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Alternatif ramah lingkungan untuk pertanian berkelanjutan',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 13, color: context.colors.muted),
                   ),
                   const SizedBox(height: 16),
                   ...organics
@@ -394,13 +313,14 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: Colors.green[50],
+                              color: context.colors.greenTint,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Center(
-                              child: Text(
-                                p.typeEmoji,
-                                style: const TextStyle(fontSize: 20),
+                              child: Icon(
+                                p.typeIcon,
+                                size: 20,
+                                color: context.colors.green,
                               ),
                             ),
                           ),
@@ -412,12 +332,12 @@ class _PesticideFinderScreenState extends State<PesticideFinderScreen> {
                             p.activeIngredient,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[500],
+                              color: context.colors.muted,
                             ),
                           ),
-                          trailing: const Icon(
+                          trailing: Icon(
                             Icons.chevron_right,
-                            color: Colors.grey,
+                            color: context.colors.muted,
                           ),
                           onTap: () {
                             Navigator.pop(context);
@@ -456,170 +376,165 @@ class _PesticideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        // Icon
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: _getTypeColor().withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Center(
-                            child: Text(
-                              pesticide.typeEmoji,
-                              style: const TextStyle(fontSize: 26),
-                            ),
-                          ),
+                    // Icon
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: _getTypeColor(context).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          pesticide.typeIcon,
+                          size: 26,
+                          color: context.colors.green,
                         ),
-                        const SizedBox(width: 14),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
 
-                        // Content
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    // Content
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      pesticide.brandName,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  pesticide.brandName,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: _getCategoryColor().withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      pesticide.category.toUpperCase(),
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: _getCategoryColor(),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                pesticide.activeIngredient,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey[500],
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _getCategoryColor(
+                                    context,
+                                  ).withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  pesticide.category.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: _getCategoryColor(context),
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // Info Row
-                    Row(
-                      children: [
-                        _buildInfoChip(Icons.water_drop, pesticide.dosage),
-                        const Spacer(),
-                        Text(
-                          pesticide.priceRange,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[800],
+                          const SizedBox(height: 3),
+                          Text(
+                            pesticide.activeIngredient,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: context.colors.muted,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
+
+                const SizedBox(height: 12),
+
+                // Info Row
+                Row(
+                  children: [
+                    _buildInfoChip(context, Icons.water_drop, pesticide.dosage),
+                    const Spacer(),
+                    Text(
+                      pesticide.priceRange,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: context.colors.text,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        )
-        .animate()
-        .fadeIn(duration: 300.ms, delay: (40 * index).ms)
-        .slideX(begin: 0.03, end: 0);
+        ),
+      ),
+    );
   }
 
-  Widget _buildInfoChip(IconData icon, String text) {
+  Widget _buildInfoChip(BuildContext context, IconData icon, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: context.colors.sunk,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: Colors.grey[600]),
+          Icon(icon, size: 14, color: context.colors.muted),
           const SizedBox(width: 5),
-          Text(text, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
+          Text(
+            text,
+            style: TextStyle(fontSize: 12, color: context.colors.muted),
+          ),
         ],
       ),
     );
   }
 
-  Color _getTypeColor() {
+  Color _getTypeColor(BuildContext context) {
     switch (pesticide.type) {
       case 'fungisida':
-        return Colors.purple[400]!;
+        return context.colors.green;
       case 'insektisida':
-        return Colors.red[400]!;
+        return context.colors.red;
       case 'bakterisida':
-        return Colors.teal[400]!;
+        return context.colors.green;
       case 'herbisida':
-        return Colors.green[400]!;
+        return context.colors.green;
       case 'akarisida':
-        return Colors.orange[400]!;
+        return context.colors.amber;
       default:
         return Colors.grey[400]!;
     }
   }
 
-  Color _getCategoryColor() {
+  Color _getCategoryColor(BuildContext context) {
     switch (pesticide.category) {
       case 'kimia':
-        return Colors.blue[600]!;
+        return context.colors.green;
       case 'hayati':
-        return Colors.green[600]!;
+        return context.colors.green;
       case 'organik':
-        return Colors.orange[600]!;
+        return context.colors.amber;
       default:
         return Colors.grey[600]!;
     }

@@ -3,12 +3,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../models/pesticide.dart';
 import '../../models/disease.dart';
 import '../../models/agro_shop.dart';
 import '../../services/content_service.dart';
+import '../../config/app_theme.dart';
 
 class PesticideDetailScreen extends StatefulWidget {
   final Pesticide pesticide;
@@ -81,93 +81,48 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: context.colors.background,
       body: CustomScrollView(
         slivers: [
           // Header - Simplified to prevent overflow
           SliverAppBar(
-            expandedHeight: 160,
             pinned: true,
-            backgroundColor: _getTypeColor(),
-            leading: IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(50),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.arrow_back, color: Colors.white),
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              collapseMode: CollapseMode.pin,
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [_getTypeColor(), _getTypeColor().withAlpha(220)],
+            title: Text('more_features.pesticide'.tr()),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+              child: Row(
+                children: [
+                  Icon(
+                    pesticide.typeIcon,
+                    size: 40,
+                    color: context.colors.green,
                   ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 50, 24, 16),
+                  const SizedBox(width: 16),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              pesticide.typeEmoji,
-                              style: const TextStyle(fontSize: 40),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withAlpha(50),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      pesticide.category.toUpperCase(),
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    pesticide.brandName,
-                                    style: const TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                        Text(
+                          pesticide.brandName,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '${toBeginningOfSentenceCase(pesticide.type)}, '
+                          '${pesticide.category}',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: context.colors.muted,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -178,15 +133,9 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 15,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.colors.line),
               ),
               child: Row(
                 children: [
@@ -198,7 +147,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                           'Perkiraan Harga',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[500],
+                            color: context.colors.muted,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -214,7 +163,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                           'per ${pesticide.packaging}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[600],
+                            color: context.colors.muted,
                           ),
                         ),
                       ],
@@ -226,7 +175,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                     icon: const Icon(Icons.store, size: 18),
                     label: Text('common.find_store'.tr()),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _getTypeColor(),
+                      backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -239,7 +188,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                   ),
                 ],
               ),
-            ).animate().fadeIn().slideY(begin: 0.1, end: 0),
+            ),
           ),
 
           // Content
@@ -258,7 +207,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                             _localizedDescription ?? pesticide.description,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[700],
+                              color: context.colors.muted,
                               height: 1.6,
                             ),
                           ),
@@ -273,17 +222,17 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                     child: Column(
                       children: [
                         _buildUsageRow(
-                          '💧 Dosis',
+                          'Dosis',
                           _localizedDosage ?? pesticide.dosage,
                         ),
                         _buildUsageRow(
-                          '🎯 Cara Aplikasi',
+                          'Cara Aplikasi',
                           _localizedApplicationMethod ??
                               pesticide.applicationMethod,
                         ),
-                        _buildUsageRow('📅 Frekuensi', pesticide.frequency),
+                        _buildUsageRow('Frekuensi', pesticide.frequency),
                         _buildUsageRow(
-                          '⏰ Sebelum Panen',
+                          'Sebelum Panen',
                           '${pesticide.harvestInterval} hari',
                         ),
                       ],
@@ -310,16 +259,16 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.red[50],
+                              color: context.colors.redTint,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.red[200]!),
+                              border: Border.all(color: context.colors.line),
                             ),
                             child: Text(
                               disease?.nameIndonesia ??
                                   diseaseId.replaceAll('_', ' '),
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.red[700],
+                                color: context.colors.red,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -346,23 +295,24 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.orange[50],
+                              color: context.colors.amberTint,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.orange[200]!),
+                              border: Border.all(color: context.colors.line),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  '🐛',
-                                  style: TextStyle(fontSize: 14),
+                                Icon(
+                                  Icons.coronavirus_outlined,
+                                  size: 14,
+                                  color: context.colors.green,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   pest,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.orange[800],
+                                    color: context.colors.amber,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -381,9 +331,9 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.red[50],
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.red[200]!),
+                        color: context.colors.redTint,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.colors.line),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,7 +342,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                             children: [
                               Icon(
                                 Icons.warning_amber,
-                                color: Colors.red[700],
+                                color: context.colors.red,
                                 size: 22,
                               ),
                               const SizedBox(width: 10),
@@ -401,7 +351,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.red[700],
+                                  color: context.colors.red,
                                 ),
                               ),
                             ],
@@ -418,7 +368,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                     width: 6,
                                     height: 6,
                                     decoration: BoxDecoration(
-                                      color: Colors.red[600],
+                                      color: AppTheme.dangerRed,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -428,7 +378,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                       w,
                                       style: TextStyle(
                                         fontSize: 13,
-                                        color: Colors.red[800],
+                                        color: context.colors.red,
                                         height: 1.4,
                                       ),
                                     ),
@@ -448,13 +398,17 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.green[50],
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.green[200]!),
+                        color: context.colors.greenTint,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.colors.line),
                       ),
                       child: Row(
                         children: [
-                          const Text('🌿', style: TextStyle(fontSize: 28)),
+                          Icon(
+                            Icons.eco_outlined,
+                            size: 28,
+                            color: context.colors.green,
+                          ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -465,7 +419,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green[800],
+                                    color: context.colors.green,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -473,7 +427,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                   'Pertimbangkan ${pesticide.organicAlternative} sebagai pilihan ramah lingkungan',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Colors.green[700],
+                                    color: context.colors.green,
                                   ),
                                 ),
                               ],
@@ -501,14 +455,9 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-          ),
-        ],
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,7 +492,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
             width: 120,
             child: Text(
               label,
-              style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 13, color: context.colors.muted),
             ),
           ),
           Expanded(
@@ -565,9 +514,9 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.7,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           children: [
@@ -576,7 +525,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: context.colors.line,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -584,7 +533,11 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  const Text('🏪', style: TextStyle(fontSize: 26)),
+                  Icon(
+                    Icons.storefront_outlined,
+                    size: 26,
+                    color: context.colors.green,
+                  ),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
@@ -607,7 +560,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 'shop.sample_notice'.tr(),
-                style: TextStyle(color: Colors.orange[900], fontSize: 13),
+                style: TextStyle(color: context.colors.amber, fontSize: 13),
               ),
             ),
             Padding(
@@ -637,8 +590,8 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(14),
+                      color: context.colors.sunk,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -661,7 +614,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.blue[50],
+                                  color: context.colors.greenTint,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Row(
@@ -670,14 +623,14 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                                     Icon(
                                       Icons.verified,
                                       size: 12,
-                                      color: Colors.blue[600],
+                                      color: context.colors.green,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       'Terverifikasi',
                                       style: TextStyle(
                                         fontSize: 10,
-                                        color: Colors.blue[600],
+                                        color: context.colors.green,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -691,7 +644,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                           shop.fullAddress,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[600],
+                            color: context.colors.muted,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -706,7 +659,7 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
                               shop.openHours,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[600],
+                                color: context.colors.muted,
                               ),
                             ),
                           ],
@@ -726,17 +679,17 @@ class _PesticideDetailScreenState extends State<PesticideDetailScreen> {
   Color _getTypeColor() {
     switch (pesticide.type) {
       case 'fungisida':
-        return const Color(0xFF7B1FA2);
+        return context.colors.green;
       case 'insektisida':
-        return const Color(0xFFE53935);
+        return context.colors.red;
       case 'bakterisida':
-        return const Color(0xFF00897B);
+        return context.colors.green;
       case 'herbisida':
-        return const Color(0xFF43A047);
+        return context.colors.green;
       case 'akarisida':
-        return const Color(0xFFFF7043);
+        return context.colors.amber;
       default:
-        return const Color(0xFF5C6BC0);
+        return context.colors.green;
     }
   }
 }
