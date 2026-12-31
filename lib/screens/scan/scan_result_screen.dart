@@ -4,7 +4,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../config/app_theme.dart';
@@ -23,13 +22,13 @@ class ScanResultScreen extends StatelessWidget {
 
   const ScanResultScreen({super.key, required this.scanResult});
 
-  Color _getSeverityColor() {
+  Color _getSeverityColor(BuildContext context) {
     if (scanResult.isPending || scanResult.isUncertain) {
-      return AppTheme.warningOrange;
+      return context.colors.amber;
     }
     switch (scanResult.severityLevel) {
       case SeverityLevel.healthy:
-        return AppTheme.successGreen;
+        return context.colors.green;
       case SeverityLevel.low:
         return AppTheme.severityLow;
       case SeverityLevel.medium:
@@ -58,14 +57,14 @@ class ScanResultScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildNotice(String message) {
+  Widget _buildNotice(BuildContext context, String message) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.warningOrange.withAlpha(25),
+        color: context.colors.amberTint,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.warningOrange.withAlpha(90)),
+        border: Border.all(color: context.colors.line),
       ),
       child: Text(message, style: const TextStyle(height: 1.5)),
     );
@@ -80,92 +79,15 @@ class ScanResultScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           // Image Header
-          SliverAppBar(
-            expandedHeight: 300,
-            pinned: true,
-            backgroundColor: AppTheme.primaryGreen,
-            leading: IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withAlpha(50),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.arrow_back, color: Colors.white),
+          SliverAppBar(pinned: true, title: Text('scan.result'.tr())),
+          if (File(scanResult.imagePath).existsSync())
+            SliverToBoxAdapter(
+              child: Image.file(
+                File(scanResult.imagePath),
+                height: 260,
+                fit: BoxFit.cover,
               ),
             ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Image
-                  if (File(scanResult.imagePath).existsSync())
-                    Image.file(File(scanResult.imagePath), fit: BoxFit.cover)
-                  else
-                    Container(
-                      color: AppTheme.primaryGreen.withAlpha(50),
-                      child: const Icon(
-                        Icons.eco,
-                        size: 100,
-                        color: AppTheme.primaryGreen,
-                      ),
-                    ),
-                  // Gradient overlay
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withAlpha(150),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Result badge
-                  Positioned(
-                    bottom: 20,
-                    left: 20,
-                    right: 20,
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _getSeverityColor(),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _getSeverityIcon(),
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                scanStatusText(scanResult),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
           // Content
           SliverToBoxAdapter(
@@ -174,6 +96,12 @@ class ScanResultScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  StatusBadge(
+                    text: scanStatusText(scanResult),
+                    color: _getSeverityColor(context),
+                    icon: _getSeverityIcon(),
+                  ),
+                  const SizedBox(height: 8),
                   // Disease Name or Healthy status
                   Text(
                     scanTitle(scanResult),
@@ -181,7 +109,7 @@ class ScanResultScreen extends StatelessWidget {
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
-                  ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.2),
+                  ),
 
                   if (disease != null) ...[
                     const SizedBox(height: 4),
@@ -189,7 +117,7 @@ class ScanResultScreen extends StatelessWidget {
                       disease.name,
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.grey.shade600,
+                        color: context.colors.muted,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -197,6 +125,7 @@ class ScanResultScreen extends StatelessWidget {
                   if (scanResult.isPending || scanResult.isUncertain) ...[
                     const SizedBox(height: 16),
                     _buildNotice(
+                      context,
                       scanResult.isPending
                           ? 'scan.pending_message'.tr()
                           : 'scan.uncertain_message'.tr(),
@@ -210,23 +139,25 @@ class ScanResultScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildInfoCard(
+                          context,
                           title: 'scan.confidence'.tr(),
                           value: scanResult.confidenceText,
                           icon: Icons.analytics,
-                          color: AppTheme.infoBlue,
+                          color: context.colors.info,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildInfoCard(
+                          context,
                           title: 'scan.severity'.tr(),
                           value: scanResult.severityPercentText,
                           icon: Icons.speed,
-                          color: _getSeverityColor(),
+                          color: _getSeverityColor(context),
                         ),
                       ),
                     ],
-                  ).animate().fadeIn(delay: 200.ms, duration: 500.ms),
+                  ),
 
                   const SizedBox(height: 16),
 
@@ -235,89 +166,93 @@ class ScanResultScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildInfoCard(
+                          context,
                           title: 'history.sort_plant'.tr(),
                           value: scanResult.plantType,
                           icon: Icons.eco,
-                          color: AppTheme.primaryGreen,
+                          color: context.colors.green,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildInfoCard(
+                          context,
                           title: 'common.location'.tr(),
                           value: scanResult.locationName ?? 'NTB',
                           icon: Icons.location_on,
-                          color: AppTheme.warningOrange,
+                          color: context.colors.amber,
                           isSmallText: true,
                         ),
                       ),
                     ],
-                  ).animate().fadeIn(delay: 300.ms, duration: 500.ms),
+                  ),
 
                   if (disease != null) ...[
                     const SizedBox(height: 32),
 
                     // Disease Description
                     _buildSection(
+                      context,
                       title: 'disease_section.about_disease'.tr(),
                       content: disease.description,
-                    ).animate().fadeIn(delay: 400.ms, duration: 500.ms),
+                    ),
 
                     const SizedBox(height: 24),
 
                     // Symptoms
                     _buildSection(
+                      context,
                       title: 'disease.symptoms'.tr(),
                       content: disease.symptoms,
-                    ).animate().fadeIn(delay: 500.ms, duration: 500.ms),
+                    ),
 
                     const SizedBox(height: 24),
 
                     // Causes
                     _buildSection(
+                      context,
                       title: 'disease.causes'.tr(),
                       content: disease.causes,
-                    ).animate().fadeIn(delay: 600.ms, duration: 500.ms),
+                    ),
 
                     const SizedBox(height: 24),
 
                     // Affected Plants
                     if (disease.affectedPlants.isNotEmpty)
-                      _buildAffectedPlants(
-                        disease.affectedPlants,
-                      ).animate().fadeIn(delay: 700.ms, duration: 500.ms),
+                      _buildAffectedPlants(disease.affectedPlants),
                   ] else if (isHealthy) ...[
                     const SizedBox(height: 32),
                     // Healthy plant message
-                    GlassCard(
-                          margin: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              const Text('🎉', style: TextStyle(fontSize: 64)),
-                              const SizedBox(height: 16),
-                              Text(
-                                'scan.congratulations'.tr(),
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.successGreen,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'scan.healthy_message'.tr().replaceAll(
-                                  '{plant}',
-                                  scanResult.plantType,
-                                ),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey.shade600),
-                              ),
-                            ],
+                    AppCard(
+                      margin: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.task_alt,
+                            size: 48,
+                            color: context.colors.green,
                           ),
-                        )
-                        .animate()
-                        .fadeIn(delay: 400.ms, duration: 500.ms)
-                        .scale(begin: const Offset(0.9, 0.9)),
+                          const SizedBox(height: 16),
+                          Text(
+                            'scan.congratulations'.tr(),
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: context.colors.green,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'scan.healthy_message'.tr().replaceAll(
+                              '{plant}',
+                              scanResult.plantType,
+                            ),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: context.colors.muted),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
 
                   const SizedBox(height: 32),
@@ -367,33 +302,22 @@ class ScanResultScreen extends StatelessWidget {
                               );
                             });
                           },
-                          icon: const Icon(Icons.volume_up, size: 24),
+                          icon: const Icon(Icons.volume_up_outlined, size: 24),
                           label: Text(
                             'voice.speak_button'.tr(),
                             style: const TextStyle(fontSize: 16),
                           ),
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            foregroundColor: AppTheme.primaryGreen,
-                            backgroundColor: AppTheme.primaryGreen.withAlpha(
-                              20,
-                            ),
-                            side: const BorderSide(
-                              color: AppTheme.primaryGreen,
-                              width: 2,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
+                            minimumSize: const Size.fromHeight(52),
                           ),
                         ),
-                      ).animate().fadeIn(delay: 750.ms, duration: 500.ms);
+                      );
                     },
                   ),
 
                   // Action Buttons
                   if (!isHealthy)
-                    GradientButton(
+                    PrimaryButton(
                       text: 'consultation.title'.tr(),
                       icon: Icons.chat,
                       onPressed: () {
@@ -408,7 +332,7 @@ class ScanResultScreen extends StatelessWidget {
                           ),
                         );
                       },
-                    ).animate().fadeIn(delay: 800.ms, duration: 500.ms),
+                    ),
 
                   const SizedBox(height: 16),
 
@@ -423,11 +347,11 @@ class ScanResultScreen extends StatelessWidget {
                             final severityText = scanResult.severityPercentText;
                             final shareText =
                                 '''
-🌿 Hasil Scan AgriVision NTB
+Hasil Scan AgriVision NTB
 
-📋 Penyakit: $diseaseText
-📊 Tingkat Keparahan: $severityText
-📅 Tanggal: ${scanResult.scanDate.day}/${scanResult.scanDate.month}/${scanResult.scanDate.year}
+Penyakit: $diseaseText
+Tingkat Keparahan: $severityText
+Tanggal: ${scanResult.scanDate.day}/${scanResult.scanDate.month}/${scanResult.scanDate.year}
 
 ${scanResult.detectedDisease?.description ?? ''}
 
@@ -459,12 +383,10 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                           label: Text('common.share'.tr()),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            foregroundColor: AppTheme.primaryGreen,
-                            side: const BorderSide(
-                              color: AppTheme.primaryGreen,
-                            ),
+                            foregroundColor: context.colors.green,
+                            side: BorderSide(color: context.colors.green),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                         ),
@@ -478,9 +400,9 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                             showDialog(
                               context: context,
                               barrierDismissible: false,
-                              builder: (ctx) => const Center(
+                              builder: (ctx) => Center(
                                 child: CircularProgressIndicator(
-                                  color: AppTheme.primaryGreen,
+                                  color: context.colors.green,
                                 ),
                               ),
                             );
@@ -503,10 +425,10 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                                 backgroundColor: Colors.transparent,
                                 builder: (ctx) => Container(
                                   padding: const EdgeInsets.all(24),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
+                                  decoration: BoxDecoration(
+                                    color: context.colors.surface,
                                     borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(24),
+                                      top: Radius.circular(16),
                                     ),
                                   ),
                                   child: Column(
@@ -516,17 +438,17 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                                         width: 40,
                                         height: 4,
                                         decoration: BoxDecoration(
-                                          color: Colors.grey.shade300,
+                                          color: context.colors.line,
                                           borderRadius: BorderRadius.circular(
                                             2,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(height: 20),
-                                      const Icon(
+                                      Icon(
                                         Icons.picture_as_pdf,
                                         size: 48,
-                                        color: Colors.red,
+                                        color: context.colors.red,
                                       ),
                                       const SizedBox(height: 12),
                                       Text(
@@ -534,14 +456,14 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.grey.shade800,
+                                          color: context.colors.text,
                                         ),
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
                                         'pdf.pdf_action'.tr(),
                                         style: TextStyle(
-                                          color: Colors.grey.shade600,
+                                          color: context.colors.muted,
                                         ),
                                       ),
                                       const SizedBox(height: 24),
@@ -601,7 +523,8 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                                               icon: const Icon(Icons.share),
                                               label: Text('common.share'.tr()),
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.blue,
+                                                backgroundColor:
+                                                    AppTheme.primaryGreen,
                                                 foregroundColor: Colors.white,
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -625,22 +548,22 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text('pdf.pdf_failed'.tr()),
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: AppTheme.dangerRed,
                                 ),
                               );
                             }
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.picture_as_pdf,
-                            color: Colors.red,
+                            color: context.colors.red,
                           ),
                           label: const Text('PDF'),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            foregroundColor: Colors.red,
-                            side: const BorderSide(color: Colors.red),
+                            foregroundColor: context.colors.red,
+                            side: BorderSide(color: context.colors.red),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                         ),
@@ -656,18 +579,16 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
                           label: Text('common.scan_again'.tr()),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            foregroundColor: AppTheme.primaryGreen,
-                            side: const BorderSide(
-                              color: AppTheme.primaryGreen,
-                            ),
+                            foregroundColor: context.colors.green,
+                            side: BorderSide(color: context.colors.green),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                         ),
                       ),
                     ],
-                  ).animate().fadeIn(delay: 900.ms, duration: 500.ms),
+                  ),
 
                   const SizedBox(height: 40),
                 ],
@@ -679,14 +600,15 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
     );
   }
 
-  Widget _buildInfoCard({
+  Widget _buildInfoCard(
+    BuildContext context, {
     required String title,
     required String value,
     required IconData icon,
     required Color color,
     bool isSmallText = false,
   }) {
-    return GlassCard(
+    return AppCard(
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -699,7 +621,7 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12),
                 ),
               ),
             ],
@@ -720,7 +642,11 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
     );
   }
 
-  Widget _buildSection({required String title, required String content}) {
+  Widget _buildSection(
+    BuildContext context, {
+    required String title,
+    required String content,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -729,11 +655,11 @@ Hasil ini perkiraan awal. Pastikan dengan penyuluh pertanian setempat.
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        GlassCard(
+        AppCard(
           margin: EdgeInsets.zero,
           child: Text(
             content,
-            style: TextStyle(color: Colors.grey.shade700, height: 1.5),
+            style: TextStyle(color: context.colors.muted, height: 1.5),
           ),
         ),
       ],

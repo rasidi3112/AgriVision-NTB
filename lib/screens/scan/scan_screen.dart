@@ -266,7 +266,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 height: 280,
                 decoration: BoxDecoration(
                   border: Border.all(color: AppTheme.primaryGreen, width: 3),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Stack(
                   children: [
@@ -322,7 +322,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.black.withAlpha(100),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         'scan.title'.tr(),
@@ -367,7 +367,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.black.withAlpha(150),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     'scan.tip_1'.tr(),
@@ -420,7 +420,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                                   color: isSelected
                                       ? AppTheme.primaryGreen
                                       : Colors.white.withAlpha(30),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: isSelected
                                         ? AppTheme.primaryGreen
@@ -476,14 +476,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                               height: 80,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: AppTheme.primaryGradient,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppTheme.primaryGreen.withAlpha(100),
-                                    blurRadius: 20,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
+                                color: AppTheme.riceYellow,
                               ),
                               child: const Icon(
                                 Icons.camera,
@@ -533,15 +526,15 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         border: Border(
           top: isBottom
               ? BorderSide.none
-              : const BorderSide(color: AppTheme.secondaryGreen, width: 4),
+              : const BorderSide(color: AppTheme.riceYellow, width: 4),
           bottom: isBottom
-              ? const BorderSide(color: AppTheme.secondaryGreen, width: 4)
+              ? const BorderSide(color: AppTheme.riceYellow, width: 4)
               : BorderSide.none,
           left: isRight
               ? BorderSide.none
-              : const BorderSide(color: AppTheme.secondaryGreen, width: 4),
+              : const BorderSide(color: AppTheme.riceYellow, width: 4),
           right: isRight
-              ? const BorderSide(color: AppTheme.secondaryGreen, width: 4)
+              ? const BorderSide(color: AppTheme.riceYellow, width: 4)
               : BorderSide.none,
         ),
       ),
@@ -554,9 +547,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -565,7 +558,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: context.colors.line,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -575,10 +568,26 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
-            _buildTipItem('☀️', 'scan.tip_2'.tr(), 'scan.tip_1'.tr()),
-            _buildTipItem('🎯', 'scan.tip_3'.tr(), 'scan.take_photo'.tr()),
-            _buildTipItem('📏', 'scan.tip_4'.tr(), 'scan.tip_1'.tr()),
-            _buildTipItem('🖼️', 'scan.tip_5'.tr(), 'scan.result'.tr()),
+            _buildTipItem(
+              Icons.wb_sunny_outlined,
+              'scan.tip_2'.tr(),
+              'scan.tip_1'.tr(),
+            ),
+            _buildTipItem(
+              Icons.center_focus_strong,
+              'scan.tip_3'.tr(),
+              'scan.take_photo'.tr(),
+            ),
+            _buildTipItem(
+              Icons.straighten,
+              'scan.tip_4'.tr(),
+              'scan.tip_1'.tr(),
+            ),
+            _buildTipItem(
+              Icons.photo_outlined,
+              'scan.tip_5'.tr(),
+              'scan.result'.tr(),
+            ),
             const SizedBox(height: 16),
           ],
         ),
@@ -586,12 +595,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildTipItem(String emoji, String title, String subtitle) {
+  Widget _buildTipItem(IconData icon, String title, String subtitle) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 28)),
+          Icon(icon, size: 26, color: context.colors.green),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -606,7 +615,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 ),
                 Text(
                   subtitle,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  style: TextStyle(color: context.colors.muted, fontSize: 12),
                 ),
               ],
             ),
