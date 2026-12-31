@@ -132,15 +132,6 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                           color: Color(outbreak.severityColor),
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(
-                                outbreak.severityColor,
-                              ).withAlpha(100),
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                            ),
-                          ],
                         ),
                         child: Center(
                           child: Text(
@@ -167,85 +158,33 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
               child: Column(
                 children: [
                   // Header card
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.primaryGreen.withAlpha(80),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
+                  AppCard(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                     child: Row(
                       children: [
-                        if (Navigator.canPop(context)) ...[
+                        if (Navigator.canPop(context))
                           IconButton(
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              color: Colors.white,
-                            ),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            style: IconButton.styleFrom(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
+                            icon: const Icon(Icons.arrow_back),
                           ),
-                          const SizedBox(width: 12),
-                        ],
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(40),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.map_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'map.title'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
-                                ),
-                              ),
-                              Text(
-                                'map.subtitle'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
+                          child: Text(
+                            'map.title'.tr(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 17,
+                            ),
                           ),
                         ),
                         TextButton.icon(
                           onPressed: community == null
                               ? () => field.loadOutbreaks()
                               : () => setState(() => _showOwn = !_showOwn),
-                          style: TextButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.primaryGreen,
-                          ),
                           icon: Icon(
-                            showOwn ? Icons.person : Icons.groups,
-                            size: 18,
+                            showOwn
+                                ? Icons.person_outline
+                                : Icons.groups_outlined,
+                            size: 20,
                           ),
                           label: Text(
                             showOwn
@@ -322,16 +261,16 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 48),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: AppTheme.cardShadow,
+                  color: context.colors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: context.colors.line),
                 ),
                 child: Text(
                   community == null
                       ? 'map.empty_offline'.tr()
                       : 'map.empty'.tr(),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.black87, height: 1.5),
+                  style: TextStyle(color: context.colors.text, height: 1.5),
                 ),
               ),
             ),
@@ -343,9 +282,9 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: AppTheme.cardShadow,
+                border: Border.all(color: context.colors.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,9 +335,9 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: AppTheme.buttonShadow,
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.colors.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,10 +345,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                 children: [
                   Text(
                     'home.statistics'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   _buildStatRow('map.areas'.tr(), '${_outbreaks.length}'),
@@ -447,8 +383,8 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                 _mapController.camera.zoom + 1,
               );
             },
-            backgroundColor: Colors.white,
-            child: const Icon(Icons.add, color: AppTheme.primaryGreen),
+            backgroundColor: context.colors.surface,
+            child: Icon(Icons.add, color: context.colors.green),
           ),
           const SizedBox(height: 8),
           FloatingActionButton.small(
@@ -459,8 +395,8 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                 _mapController.camera.zoom - 1,
               );
             },
-            backgroundColor: Colors.white,
-            child: const Icon(Icons.remove, color: AppTheme.primaryGreen),
+            backgroundColor: context.colors.surface,
+            child: Icon(Icons.remove, color: context.colors.green),
           ),
           const SizedBox(height: 8),
           FloatingActionButton.small(
@@ -491,12 +427,12 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: isSelected ? AppTheme.primaryGreen : Colors.white,
-        borderRadius: BorderRadius.circular(25),
+        color: isSelected ? AppTheme.primaryGreen : context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
         elevation: 2,
         shadowColor: Colors.black26,
         child: InkWell(
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             setState(() {
               _selectedFilter = value;
@@ -510,7 +446,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                 Text(
                   label,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.grey.shade700,
+                    color: isSelected ? Colors.white : context.colors.muted,
                     fontWeight: FontWeight.w500,
                     fontSize: 13,
                   ),
@@ -524,13 +460,13 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? Colors.white.withAlpha(50)
-                        : AppTheme.primaryGreen.withAlpha(30),
+                        : context.colors.greenTint,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '$count',
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppTheme.primaryGreen,
+                      color: isSelected ? Colors.white : context.colors.green,
                       fontWeight: FontWeight.bold,
                       fontSize: 11,
                     ),
@@ -570,16 +506,12 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
         children: [
           Text(
             label,
-            style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 12),
+            style: TextStyle(color: context.colors.muted, fontSize: 13),
           ),
           const SizedBox(width: 16),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
         ],
       ),
@@ -587,7 +519,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
   }
 
   Widget _buildOutbreakDetail(OutbreakData outbreak) {
-    return GlassCard(
+    return AppCard(
       margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,9 +532,10 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                   color: Color(outbreak.severityColor).withAlpha(30),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  outbreak.statusEmoji,
-                  style: const TextStyle(fontSize: 28),
+                child: Icon(
+                  Icons.place_outlined,
+                  size: 28,
+                  color: Color(outbreak.severityColor),
                 ),
               ),
               const SizedBox(width: 16),
@@ -621,7 +554,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                     Text(
                       '${outbreak.locationName}, ${outbreak.regency}',
                       style: TextStyle(
-                        color: Colors.grey.shade600,
+                        color: context.colors.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -671,8 +604,8 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
                   icon: const Icon(Icons.info_outline),
                   label: Text('common.detail'.tr()),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.primaryGreen,
-                    side: const BorderSide(color: AppTheme.primaryGreen),
+                    foregroundColor: context.colors.green,
+                    side: BorderSide(color: context.colors.green),
                   ),
                 ),
               ),
@@ -701,7 +634,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
   Widget _buildDetailStat(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: AppTheme.primaryGreen),
+        Icon(icon, color: context.colors.green),
         const SizedBox(height: 4),
         Text(
           value,
@@ -709,7 +642,7 @@ class _OutbreakMapScreenState extends State<OutbreakMapScreen> {
         ),
         Text(
           label,
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+          style: TextStyle(color: context.colors.muted, fontSize: 11),
         ),
       ],
     );
