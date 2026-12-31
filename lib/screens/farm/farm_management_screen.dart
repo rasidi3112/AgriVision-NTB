@@ -2,7 +2,6 @@
 // Layar untuk mengelola lahan pertanian
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -14,6 +13,7 @@ import '../../data/ntb_regions.dart';
 import '../scan/scan_screen.dart';
 import '../calendar/calendar_screen.dart';
 import 'farm_activity_screen.dart';
+import '../../config/app_theme.dart';
 
 class FarmManagementScreen extends StatefulWidget {
   const FarmManagementScreen({super.key});
@@ -70,8 +70,8 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFFF5F7F5),
+      return Scaffold(
+        backgroundColor: context.colors.background,
         body: Center(child: CircularProgressIndicator()),
       );
     }
@@ -79,92 +79,11 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
     final stats = FarmStats.fromFarms(_farms);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7F5),
+      backgroundColor: context.colors.background,
       body: CustomScrollView(
         slivers: [
           // Header
-          SliverAppBar(
-            expandedHeight: 220,
-            floating: false,
-            pinned: true,
-            backgroundColor: const Color(0xFF2E7D32),
-            leading: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF2E7D32), Color(0xFF1B5E20)],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 60, 24, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withAlpha(50),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Text(
-                                '🌾',
-                                style: TextStyle(fontSize: 28),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'farm.title'.tr(),
-                                    style: TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${stats.totalFarms} ${'farm.total_farms'.tr().toLowerCase().replaceAll('total ', '')} • ${stats.totalArea.toStringAsFixed(1)} ${'units.hectare'.tr()}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.white.withAlpha(200),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          SliverAppBar(pinned: true, title: Text('farm.title'.tr())),
 
           // Summary Cards
           SliverToBoxAdapter(
@@ -174,29 +93,29 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                 children: [
                   Expanded(
                     child: _buildSummaryCard(
-                      icon: '📍',
+                      icon: Icons.place_outlined,
                       label: 'farm.total_farms'.tr(),
                       value: '${stats.totalFarms}',
-                      color: Colors.blue,
+                      color: context.colors.green,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildSummaryCard(
-                      icon: '📐',
+                      icon: Icons.square_foot,
                       label: 'farm.total_area'.tr(),
                       value:
                           '${stats.totalArea.toStringAsFixed(1)} ${'units.hectare'.tr()}',
-                      color: Colors.green,
+                      color: context.colors.green,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildSummaryCard(
-                      icon: '🌱',
+                      icon: Icons.eco_outlined,
                       label: 'farm.active'.tr(),
                       value: '${stats.activeFarms}',
-                      color: Colors.orange,
+                      color: context.colors.amber,
                     ),
                   ),
                 ],
@@ -232,8 +151,8 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddFarm(context),
-        backgroundColor: const Color(0xFF2E7D32),
-        icon: const Icon(Icons.add, color: Colors.white),
+        backgroundColor: AppTheme.primaryGreen,
+        icon: Icon(Icons.add, color: Colors.white),
         label: Text(
           'farm.add_farm'.tr(),
           style: const TextStyle(color: Colors.white),
@@ -243,7 +162,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
   }
 
   Widget _buildSummaryCard({
-    required String icon,
+    required IconData icon,
     required String label,
     required String value,
     required Color color,
@@ -251,15 +170,13 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withAlpha(10), blurRadius: 10),
-        ],
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         children: [
-          Text(icon, style: const TextStyle(fontSize: 22)),
+          Icon(icon, size: 24, color: context.colors.green),
           const SizedBox(height: 6),
           Text(
             value,
@@ -269,10 +186,13 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
               color: color,
             ),
           ),
-          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11, color: context.colors.muted),
+          ),
         ],
       ),
-    ).animate().fadeIn().scale(begin: const Offset(0.9, 0.9));
+    );
   }
 
   void _showFarmDetail(BuildContext context, Farm farm) {
@@ -282,9 +202,9 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.75,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +216,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                 height: 4,
                 margin: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: context.colors.line,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -310,13 +230,17 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: _getPlantColor(farm.plantType).withAlpha(30),
-                      borderRadius: BorderRadius.circular(16),
+                      color: _getPlantColor(
+                        context,
+                        farm.plantType,
+                      ).withAlpha(30),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
-                      child: Text(
-                        farm.statusEmoji,
-                        style: const TextStyle(fontSize: 28),
+                      child: Icon(
+                        farm.statusIcon,
+                        size: 28,
+                        color: context.colors.green,
                       ),
                     ),
                   ),
@@ -337,7 +261,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                             Icon(
                               Icons.location_on,
                               size: 14,
-                              color: Colors.grey[500],
+                              color: context.colors.muted,
                             ),
                             const SizedBox(width: 4),
                             Expanded(
@@ -345,7 +269,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                                 farm.fullLocation,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey[600],
+                                  color: context.colors.muted,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -356,7 +280,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -375,14 +299,14 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                       children: [
                         Expanded(
                           child: _buildInfoTile(
-                            '🌱',
+                            Icons.eco_outlined,
                             'farm.crop_type'.tr(),
                             _getPlantName(farm.plantType),
                           ),
                         ),
                         Expanded(
                           child: _buildInfoTile(
-                            '📐',
+                            Icons.square_foot,
                             'farm.area'.tr(),
                             '${farm.area} ${'units.hectare'.tr()}',
                           ),
@@ -394,14 +318,14 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                       children: [
                         Expanded(
                           child: _buildInfoTile(
-                            '📅',
+                            Icons.event_outlined,
                             'farm.hst'.tr(),
                             farm.dapText,
                           ),
                         ),
                         Expanded(
                           child: _buildInfoTile(
-                            '🔄',
+                            Icons.autorenew,
                             'farm.status'.tr(),
                             farm.statusText,
                           ),
@@ -414,8 +338,8 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.green[50],
-                        borderRadius: BorderRadius.circular(14),
+                        color: context.colors.greenTint,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,7 +348,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                             children: [
                               Icon(
                                 Icons.trending_up,
-                                color: Colors.green[700],
+                                color: context.colors.green,
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -433,7 +357,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.green[800],
+                                  color: context.colors.green,
                                 ),
                               ),
                             ],
@@ -444,15 +368,15 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
-                              color: Colors.green[700],
+                              color: context.colors.green,
                             ),
                           ),
                           const SizedBox(height: 8),
                           LinearProgressIndicator(
                             value: _getGrowthProgress(farm),
-                            backgroundColor: Colors.green[100],
+                            backgroundColor: context.colors.greenTint,
                             valueColor: AlwaysStoppedAnimation(
-                              Colors.green[600],
+                              context.colors.green,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -460,7 +384,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                             '${'farm.days_after_planting'.tr()}: ${farm.daysAfterPlanting}',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.green[600],
+                              color: context.colors.green,
                             ),
                           ),
                         ],
@@ -484,7 +408,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           child: _buildActionButton(
                             icon: Icons.camera_alt,
                             label: 'farm.scan'.tr(),
-                            color: Colors.green,
+                            color: context.colors.green,
                             onTap: () {
                               Navigator.pop(context);
                               Navigator.push(
@@ -501,7 +425,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           child: _buildActionButton(
                             icon: Icons.calendar_today,
                             label: 'farm.schedule'.tr(),
-                            color: Colors.blue,
+                            color: context.colors.green,
                             onTap: () {
                               Navigator.pop(context);
                               Navigator.push(
@@ -518,7 +442,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           child: _buildActionButton(
                             icon: Icons.receipt_long,
                             label: 'activity.title'.tr(),
-                            color: Colors.orange,
+                            color: context.colors.amber,
                             onTap: () {
                               Navigator.pop(context);
                               Navigator.push(
@@ -543,20 +467,23 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
     );
   }
 
-  Widget _buildInfoTile(String emoji, String label, String value) {
+  Widget _buildInfoTile(IconData icon, String label, String value) {
     return Container(
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.only(right: 6),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: context.colors.sunk,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 18)),
+          Icon(icon, size: 18, color: context.colors.green),
           const SizedBox(height: 6),
-          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[500])),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11, color: context.colors.muted),
+          ),
           Text(
             value,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
@@ -599,20 +526,20 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
     );
   }
 
-  Color _getPlantColor(String plantType) {
+  Color _getPlantColor(BuildContext context, String plantType) {
     switch (plantType) {
       case 'padi':
-        return Colors.amber;
+        return context.colors.amber;
       case 'jagung':
-        return Colors.yellow;
+        return context.colors.amber;
       case 'cabai':
-        return Colors.red;
+        return context.colors.red;
       case 'bawang':
-        return Colors.purple;
+        return context.colors.green;
       case 'tomat':
-        return Colors.orange;
+        return context.colors.amber;
       default:
-        return Colors.green;
+        return context.colors.green;
     }
   }
 
@@ -703,9 +630,9 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
       builder: (modalContext) => StatefulBuilder(
         builder: (modalContext, setModalState) => Container(
           height: MediaQuery.of(context).size.height * 0.85,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: Column(
             children: [
@@ -716,7 +643,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                   height: 4,
                   margin: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: context.colors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -736,7 +663,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                     ),
                     if (isEditing)
                       IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
+                        icon: Icon(Icons.delete, color: context.colors.red),
                         onPressed: () {
                           Navigator.pop(context);
                           _confirmDeleteFarm(context, existingFarm);
@@ -762,7 +689,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.agriculture),
+                          prefixIcon: Icon(Icons.agriculture),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -775,7 +702,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.eco),
+                          prefixIcon: Icon(Icons.eco),
                         ),
                         items: plantTypes
                             .map(
@@ -802,7 +729,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.square_foot),
+                          prefixIcon: Icon(Icons.square_foot),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -815,7 +742,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.location_city),
+                          prefixIcon: Icon(Icons.location_city),
                         ),
                         items: NTBRegions.regencies
                             .map(
@@ -845,7 +772,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.location_on),
+                          prefixIcon: Icon(Icons.location_on),
                         ),
                         items: NTBRegions.districtsOf(selectedKabupaten)
                             .map(
@@ -870,7 +797,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.home),
+                          prefixIcon: Icon(Icons.home),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -896,7 +823,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            prefixIcon: const Icon(Icons.calendar_today),
+                            prefixIcon: Icon(Icons.calendar_today),
                           ),
                           child: Text(
                             '${plantingDate.day}/${plantingDate.month}/${plantingDate.year}',
@@ -913,7 +840,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.info),
+                          prefixIcon: Icon(Icons.info),
                         ),
                         items: statuses
                             .map(
@@ -939,7 +866,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          prefixIcon: const Icon(Icons.notes),
+                          prefixIcon: Icon(Icons.notes),
                         ),
                       ),
                     ],
@@ -956,7 +883,7 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                       if (nameController.text.isEmpty ||
                           areaController.text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text('Nama dan luas lahan wajib diisi'),
                           ),
                         );
@@ -1000,13 +927,13 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
                                   ? 'Lahan berhasil diperbarui'
                                   : 'Lahan berhasil ditambahkan',
                             ),
-                            backgroundColor: Colors.green,
+                            backgroundColor: AppTheme.primaryGreen,
                           ),
                         );
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
+                      backgroundColor: AppTheme.primaryGreen,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -1030,12 +957,12 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Hapus Lahan?'),
+        title: Text('Hapus Lahan?'),
         content: Text('Apakah Anda yakin ingin menghapus "${farm.name}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
+            child: Text('Batal'),
           ),
           TextButton(
             onPressed: () async {
@@ -1044,14 +971,14 @@ class _FarmManagementScreenState extends State<FarmManagementScreen> {
               await _deleteFarm(farm.id);
               if (mounted) {
                 messenger.showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text('Lahan berhasil dihapus'),
-                    backgroundColor: Colors.red,
+                    backgroundColor: AppTheme.dangerRed,
                   ),
                 );
               }
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+            child: Text('Hapus', style: TextStyle(color: context.colors.red)),
           ),
         ],
       ),
@@ -1104,21 +1031,15 @@ class _FarmCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(10),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -1130,13 +1051,17 @@ class _FarmCard extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: _getPlantColor(farm.plantType).withAlpha(30),
-                        borderRadius: BorderRadius.circular(14),
+                        color: _getPlantColor(
+                          context,
+                          farm.plantType,
+                        ).withAlpha(30),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
-                        child: Text(
-                          farm.statusEmoji,
-                          style: const TextStyle(fontSize: 28),
+                        child: Icon(
+                          farm.statusIcon,
+                          size: 28,
+                          color: context.colors.green,
                         ),
                       ),
                     ),
@@ -1159,7 +1084,7 @@ class _FarmCard extends StatelessWidget {
                               Icon(
                                 Icons.location_on,
                                 size: 12,
-                                color: Colors.grey[400],
+                                color: context.colors.muted,
                               ),
                               const SizedBox(width: 4),
                               Expanded(
@@ -1167,7 +1092,7 @@ class _FarmCard extends StatelessWidget {
                                   farm.fullLocation,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey[500],
+                                    color: context.colors.muted,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -1179,7 +1104,7 @@ class _FarmCard extends StatelessWidget {
                     ),
                     // Actions
                     IconButton(
-                      icon: Icon(Icons.more_vert, color: Colors.grey[400]),
+                      icon: Icon(Icons.more_vert, color: context.colors.muted),
                       onPressed: onEdit,
                     ),
                   ],
@@ -1192,17 +1117,29 @@ class _FarmCard extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.grey[50],
+                    color: context.colors.sunk,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildStat('🌱', _getPlantName(farm.plantType)),
-                      Container(width: 1, height: 24, color: Colors.grey[300]),
-                      _buildStat('📐', '${farm.area} ha'),
-                      Container(width: 1, height: 24, color: Colors.grey[300]),
-                      _buildStat('📅', farm.dapText),
+                      _buildStat(
+                        context,
+                        Icons.eco_outlined,
+                        _getPlantName(farm.plantType),
+                      ),
+                      Container(
+                        width: 1,
+                        height: 24,
+                        color: context.colors.line,
+                      ),
+                      _buildStat(context, Icons.square_foot, '${farm.area} ha'),
+                      Container(
+                        width: 1,
+                        height: 24,
+                        color: context.colors.line,
+                      ),
+                      _buildStat(context, Icons.event_outlined, farm.dapText),
                     ],
                   ),
                 ),
@@ -1211,19 +1148,19 @@ class _FarmCard extends StatelessWidget {
           ),
         ),
       ),
-    ).animate().fadeIn(delay: (80 * index).ms).slideX(begin: 0.05, end: 0);
+    );
   }
 
-  Widget _buildStat(String emoji, String text) {
+  Widget _buildStat(BuildContext context, IconData icon, String text) {
     return Row(
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 14)),
+        Icon(icon, size: 14, color: context.colors.green),
         const SizedBox(width: 6),
         Text(
           text,
           style: TextStyle(
             fontSize: 12,
-            color: Colors.grey[700],
+            color: context.colors.muted,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -1231,20 +1168,20 @@ class _FarmCard extends StatelessWidget {
     );
   }
 
-  Color _getPlantColor(String plantType) {
+  Color _getPlantColor(BuildContext context, String plantType) {
     switch (plantType) {
       case 'padi':
-        return Colors.amber;
+        return context.colors.amber;
       case 'jagung':
-        return Colors.yellow;
+        return context.colors.amber;
       case 'cabai':
-        return Colors.red;
+        return context.colors.red;
       case 'bawang':
-        return Colors.purple;
+        return context.colors.green;
       case 'tomat':
-        return Colors.orange;
+        return context.colors.amber;
       default:
-        return Colors.green;
+        return context.colors.green;
     }
   }
 

@@ -43,11 +43,7 @@ class _FarmActivityScreenState extends State<FarmActivityScreen> {
       (sum, activity) => sum + (activity.cost ?? 0),
     );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.farm.name),
-        backgroundColor: AppTheme.primaryGreen,
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: Text(widget.farm.name)),
       body: activities == null
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -65,10 +61,10 @@ class _FarmActivityScreenState extends State<FarmActivityScreen> {
                       : null,
                   trailing: Text(
                     formatRupiah(total),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryGreen,
+                      color: context.colors.green,
                     ),
                   ),
                 ),
@@ -87,8 +83,6 @@ class _FarmActivityScreenState extends State<FarmActivityScreen> {
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _add,
-        backgroundColor: AppTheme.primaryGreen,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: Text('activity.add'.tr()),
       ),
@@ -101,7 +95,7 @@ class _FarmActivityScreenState extends State<FarmActivityScreen> {
       getSafeDateLocale(context),
     ).format(activity.date);
     return ListTile(
-      leading: Text(activity.typeEmoji, style: const TextStyle(fontSize: 24)),
+      leading: Icon(activity.typeIcon, size: 24, color: context.colors.green),
       title: Text(
         activity.description.isEmpty ? activity.typeText : activity.description,
       ),
@@ -198,10 +192,7 @@ class _ActivityFormState extends State<_ActivityForm> {
               decoration: InputDecoration(labelText: 'activity.type'.tr()),
               items: [
                 for (final type in ActivityType.values)
-                  DropdownMenuItem(
-                    value: type,
-                    child: Text('${type.emoji} ${type.label}'),
-                  ),
+                  DropdownMenuItem(value: type, child: Text(type.label)),
               ],
               onChanged: (type) => setState(() => _type = type!),
             ),

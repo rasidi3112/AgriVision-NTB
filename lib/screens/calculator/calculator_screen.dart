@@ -19,12 +19,7 @@ class CalculatorScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('calculator.title'.tr()),
-          backgroundColor: AppTheme.primaryGreen,
-          foregroundColor: Colors.white,
           bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
             tabs: [
               Tab(text: 'calculator.fertilizer'.tr()),
               Tab(text: 'calculator.spray'.tr()),
@@ -82,10 +77,7 @@ class _FertilizerTabState extends State<_FertilizerTab> {
           decoration: InputDecoration(labelText: 'calculator.plant'.tr()),
           items: [
             for (final plant in Plant.ntbPlants)
-              DropdownMenuItem(
-                value: plant,
-                child: Text('${plant.iconEmoji} ${plant.name}'),
-              ),
+              DropdownMenuItem(value: plant, child: Text(plant.name)),
           ],
           onChanged: (plant) => setState(() => _plant = plant!),
         ),
@@ -286,10 +278,10 @@ class _ResultRow extends StatelessWidget {
         subtitle: detail == null ? null : Text(detail!),
         trailing: Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppTheme.primaryGreen,
+            color: context.colors.green,
           ),
         ),
       ),
