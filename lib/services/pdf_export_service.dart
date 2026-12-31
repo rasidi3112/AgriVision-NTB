@@ -240,7 +240,7 @@ class PdfExportService {
                       : result.isDiseased
                       ? _getSeverityColor(result.severityLevel)
                       : PdfColors.orange700,
-                  borderRadius: pw.BorderRadius.circular(20),
+                  borderRadius: pw.BorderRadius.circular(12),
                 ),
                 child: pw.Text(
                   _verdict(result, t),
@@ -568,7 +568,6 @@ class PdfExportService {
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('⚠️ ', style: pw.TextStyle(fontSize: 14)),
           pw.Expanded(
             child: pw.Text(
               t['disclaimer']!,

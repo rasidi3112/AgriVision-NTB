@@ -31,9 +31,9 @@ extension AlertLevelExtension on AlertLevel {
   Color get color {
     switch (this) {
       case AlertLevel.info:
-        return const Color(0xFF2196F3); // Blue
+        return const Color(0xFF4F7480);
       case AlertLevel.warning:
-        return const Color(0xFFFF9800); // Orange
+        return const Color(0xFFB36B00);
       case AlertLevel.danger:
         return const Color(0xFFF44336); // Red
     }
@@ -47,17 +47,6 @@ extension AlertLevelExtension on AlertLevel {
         return Icons.warning_amber_rounded;
       case AlertLevel.danger:
         return Icons.dangerous_rounded;
-    }
-  }
-
-  String get emoji {
-    switch (this) {
-      case AlertLevel.info:
-        return 'ℹ️';
-      case AlertLevel.warning:
-        return '⚠️';
-      case AlertLevel.danger:
-        return '🚨';
     }
   }
 }
@@ -123,23 +112,6 @@ class WeatherAlert {
     this.affectedPlants = const [],
     this.metadata,
   });
-
-  String get emoji {
-    return '${level.emoji} ${_getCategoryEmoji()}';
-  }
-
-  String _getCategoryEmoji() {
-    switch (category) {
-      case AlertCategory.disease:
-        return '🦠';
-      case AlertCategory.weather:
-        return '🌦️';
-      case AlertCategory.activity:
-        return '🌾';
-      case AlertCategory.seasonal:
-        return '📅';
-    }
-  }
 }
 
 /// Membuat peringatan dari prakiraan BMKG dan laporan wabah di sekitar.

@@ -218,7 +218,7 @@ class NotificationService {
     try {
       // Main notification at exact time
       String title = _getTitleForPriority(schedule);
-      String body = '${schedule.typeEmoji} ${schedule.treatmentName}';
+      String body = schedule.treatmentName;
       if (schedule.dosage.isNotEmpty) {
         body += ' - ${schedule.dosage}';
       }
@@ -250,8 +250,8 @@ class NotificationService {
         if (minutesBefore.isAfter(DateTime.now())) {
           await _notifications.zonedSchedule(
             notificationId(schedule.id, 'minutes'),
-            '⏰ ${schedule.reminderMinutesBefore} menit lagi!',
-            '${schedule.typeEmoji} ${schedule.treatmentName} akan dimulai',
+            '${schedule.reminderMinutesBefore} menit lagi!',
+            '${schedule.treatmentName} akan dimulai',
             tz.TZDateTime.from(minutesBefore, tz.local),
             details,
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -274,7 +274,7 @@ class NotificationService {
         if (reminderTime.isAfter(DateTime.now())) {
           await _notifications.zonedSchedule(
             notificationId(schedule.id, 'days'),
-            '📅 Pengingat: ${schedule.treatmentName}',
+            'Pengingat: ${schedule.treatmentName}',
             'Jadwal perawatan dalam ${schedule.reminderDaysBefore} hari lagi',
             tz.TZDateTime.from(reminderTime, tz.local),
             details,
@@ -297,13 +297,13 @@ class NotificationService {
   String _getTitleForPriority(TreatmentSchedule schedule) {
     switch (schedule.priority) {
       case SchedulePriority.urgent:
-        return '🚨 MENDESAK: Perawatan Sekarang!';
+        return 'Mendesak: rawat tanaman sekarang';
       case SchedulePriority.high:
-        return '⚠️ Penting: Waktunya Perawatan!';
+        return 'Penting: Waktunya Perawatan!';
       case SchedulePriority.medium:
-        return '🌱 Waktunya Perawatan Tanaman';
+        return 'Waktunya Perawatan Tanaman';
       case SchedulePriority.low:
-        return '💡 Pengingat Perawatan';
+        return 'Pengingat Perawatan';
     }
   }
 
@@ -325,7 +325,7 @@ class NotificationService {
     );
 
     String title = _getTitleForPriority(schedule);
-    String body = '${schedule.typeEmoji} ${schedule.treatmentName}';
+    String body = schedule.treatmentName;
     if (schedule.dosage.isNotEmpty) {
       body += ' - ${schedule.dosage}';
     }
@@ -373,8 +373,8 @@ class NotificationService {
 
     await _notifications.show(
       notificationId(schedule.id, 'overdue'),
-      '⏰ Jadwal Terlewat!',
-      '${schedule.typeEmoji} ${schedule.treatmentName} sudah melewati waktu yang dijadwalkan',
+      'Jadwal Terlewat!',
+      '${schedule.treatmentName} sudah melewati waktu yang dijadwalkan',
       details,
       payload: schedule.id,
     );
@@ -412,7 +412,7 @@ class NotificationService {
 
     await _notifications.show(
       DateTime.now().millisecondsSinceEpoch.remainder(100000),
-      '🌧️ Peringatan Cuaca',
+      'Peringatan Cuaca',
       'Jadwal "$treatmentName" mungkin perlu ditunda karena $weatherCondition',
       details,
     );
@@ -448,8 +448,8 @@ class NotificationService {
 
     await _notifications.show(
       0,
-      '🧪 Test Notifikasi AgriVision',
-      'Notifikasi berfungsi dengan baik! Selamat berkebun! 🌱',
+      'Test Notifikasi AgriVision',
+      'Notifikasi berfungsi dengan baik! Selamat bertani.',
       details,
     );
 
@@ -526,7 +526,7 @@ class NotificationService {
 
     await _notifications.show(
       DateTime.now().millisecondsSinceEpoch.remainder(100000),
-      '⚠️ Penyakit Terdeteksi!',
+      'Penyakit Terdeteksi!',
       '$diseaseName - Keparahan: $severity',
       details,
     );
@@ -559,7 +559,7 @@ class NotificationService {
 
     await _notifications.show(
       DateTime.now().millisecondsSinceEpoch.remainder(100000),
-      '✅ $title',
+      title,
       body,
       details,
     );
