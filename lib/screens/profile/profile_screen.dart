@@ -2,7 +2,6 @@
 // Layar profil pengguna dengan fitur edit
 
 import 'package:flutter/material.dart' hide Badge;
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_config.dart';
@@ -124,123 +123,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
             slivers: [
               // Header with profile
               SliverAppBar(
-                expandedHeight: 280,
                 pinned: true,
-                backgroundColor: AppTheme.primaryGreen,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                    ),
-                    child: SafeArea(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 40),
-                          // Profile avatar
-                          Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 4),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withAlpha(50),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.person,
-                                size: 50,
-                                color: AppTheme.primaryGreen,
-                              ),
-                            ),
-                          ).animate().scale(
-                            duration: 500.ms,
-                            curve: Curves.elasticOut,
-                          ),
-                          const SizedBox(height: 16),
-                          // Name
-                          Text(
-                            user.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ).animate().fadeIn(delay: 200.ms),
-                          const SizedBox(height: 4),
-                          // Location
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.location_on,
-                                color: Colors.white70,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${user.regency}, NTB',
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ).animate().fadeIn(delay: 300.ms),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                title: Text('nav.profile'.tr()),
                 actions: [
                   IconButton(
                     onPressed: () => _showEditProfile(context, user, provider),
-                    icon: const Icon(Icons.edit, color: Colors.white),
+                    tooltip: 'profile.edit_profile'.tr(),
+                    icon: const Icon(Icons.edit_outlined),
                   ),
                 ],
               ),
-
-              // Stats cards
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildStatCard(
-                          icon: Icons.camera_alt,
-                          value: '${user.totalScans}',
-                          label: 'profile.total_scan'.tr(),
-                          color: AppTheme.infoBlue,
+                      Text(
+                        user.name,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildStatCard(
-                          icon: Icons.coronavirus,
-                          value: '${user.diseasesDetected}',
-                          label: 'profile.diseases'.tr(),
-                          color: AppTheme.warningOrange,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildStatCard(
-                          icon: Icons.calendar_month,
-                          value: '${provider.schedules.length}',
-                          label: 'profile.schedule'.tr(),
-                          color: AppTheme.primaryGreen,
+                      Text(
+                        'Kec. ${user.district}, ${user.regency}',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: context.colors.muted,
                         ),
                       ),
                     ],
-                  ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2),
+                  ),
+                ),
+              ),
+
+              SliverToBoxAdapter(
+                child: AppCard(
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Row(
+                    children: [
+                      _buildStat(
+                        '${user.totalScans}',
+                        'profile.total_scan'.tr(),
+                      ),
+                      _buildStat(
+                        '${user.diseasesDetected}',
+                        'profile.diseases'.tr(),
+                      ),
+                      _buildStat(
+                        '${provider.schedules.length}',
+                        'profile.schedule'.tr(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
@@ -255,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       LevelProgressCard(
                         data: _gamificationData,
                         onTap: () => _showBadgesSheet(context),
-                      ).animate().fadeIn(delay: 500.ms).slideY(begin: 0.2),
+                      ),
                       const SizedBox(height: 20),
 
                       // Badges Section
@@ -267,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade800,
+                              color: context.colors.text,
                             ),
                           ),
                           TextButton(
@@ -275,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Text(
                               'Lihat Semua',
                               style: TextStyle(
-                                color: AppTheme.primaryGreen,
+                                color: context.colors.green,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -447,8 +384,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ? Icons.cloud_done
                               : Icons.cloud_off,
                           color: provider.isOnline
-                              ? AppTheme.successGreen
-                              : AppTheme.warningOrange,
+                              ? context.colors.green
+                              : context.colors.amber,
                         ),
                       ),
                       _buildSettingsTile(
@@ -474,19 +411,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () =>
                               _showLogoutConfirmation(context, provider),
-                          icon: const Icon(
-                            Icons.logout,
-                            color: AppTheme.dangerRed,
-                          ),
+                          icon: Icon(Icons.logout, color: context.colors.red),
                           label: Text(
                             'profile.logout'.tr(),
-                            style: const TextStyle(color: AppTheme.dangerRed),
+                            style: TextStyle(color: context.colors.red),
                           ),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            side: const BorderSide(color: AppTheme.dangerRed),
+                            side: BorderSide(color: context.colors.red),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                         ),
@@ -504,35 +438,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStatCard({
-    required IconData icon,
-    required String value,
-    required String label,
-    required Color color,
-  }) {
-    return GlassCard(
-      margin: EdgeInsets.zero,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Column(
-        children: [
-          Icon(icon, size: 28, color: color),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildStat(String value, String label) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+        ),
+        Text(
+          label,
+          style: TextStyle(fontSize: 14, color: context.colors.muted),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildInfoTile({
     required IconData icon,
@@ -547,10 +466,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppTheme.primaryGreen.withAlpha(20),
+              color: context.colors.greenTint,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: AppTheme.primaryGreen, size: 20),
+            child: Icon(icon, color: context.colors.green, size: 20),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -559,7 +478,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Text(
                   title,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: 12, color: context.colors.muted),
                 ),
                 Text(
                   value,
@@ -583,7 +502,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Widget? trailing,
     VoidCallback? onTap,
   }) {
-    return GlassCard(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: EdgeInsets.zero,
       onTap: onTap,
@@ -592,15 +511,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppTheme.primaryGreen.withAlpha(20),
+            color: context.colors.greenTint,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: AppTheme.primaryGreen, size: 20),
+          child: Icon(icon, color: context.colors.green, size: 20),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
         subtitle: Text(
           subtitle,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: TextStyle(fontSize: 12, color: context.colors.muted),
         ),
         trailing: trailing ?? const Icon(Icons.chevron_right),
       ),
@@ -611,7 +530,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final currentLocale = context.locale;
     final currentLang = AppLanguages.getByCode(currentLocale.languageCode);
 
-    return GlassCard(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: EdgeInsets.zero,
       onTap: () => LanguageSelectorDialog.show(context),
@@ -620,14 +539,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppTheme.primaryGreen.withAlpha(20),
+            color: context.colors.greenTint,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(
-            Icons.language,
-            color: AppTheme.primaryGreen,
-            size: 20,
-          ),
+          child: Icon(Icons.language, color: context.colors.green, size: 20),
         ),
         title: Text(
           'profile.language'.tr(),
@@ -635,18 +550,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         subtitle: Text(
           '${currentLang.nativeName} (${currentLang.region})',
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: TextStyle(fontSize: 12, color: context.colors.muted),
         ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: AppTheme.primaryGreen.withAlpha(20),
+            color: context.colors.greenTint,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             currentLang.code.toUpperCase(),
-            style: const TextStyle(
-              color: AppTheme.primaryGreen,
+            style: TextStyle(
+              color: context.colors.green,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -694,9 +609,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             top: 24,
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -708,7 +623,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: context.colors.line,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -795,7 +710,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                GradientButton(
+                PrimaryButton(
                   text: 'common.save'.tr(),
                   onPressed: () async {
                     final updatedUser = user.copyWith(
@@ -882,7 +797,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.eco, size: 32, color: AppTheme.primaryGreen),
+            Icon(Icons.eco, size: 32, color: context.colors.green),
             const SizedBox(width: 12),
             Text('app_name'.tr()),
           ],
@@ -899,17 +814,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             Text(
               'about.developed_for'.tr(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontStyle: FontStyle.italic,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'about.powered_by'.tr(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: AppTheme.primaryGreen,
+                color: context.colors.green,
               ),
             ),
           ],
@@ -939,8 +854,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(16),
+          color: context.colors.sunk,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Center(
           child: Column(
@@ -948,12 +863,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icon(
                 Icons.emoji_events_outlined,
                 size: 48,
-                color: Colors.grey.shade400,
+                color: context.colors.muted,
               ),
               const SizedBox(height: 12),
               Text(
                 'Mulai scan untuk dapat badge!',
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.colors.muted),
               ),
             ],
           ),
@@ -983,9 +898,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         height: MediaQuery.of(context).size.height * 0.85,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Column(
           children: [
@@ -995,7 +910,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: context.colors.line,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -1004,7 +919,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  const Icon(Icons.emoji_events, color: Colors.amber, size: 28),
+                  Icon(
+                    Icons.emoji_events,
+                    color: context.colors.amber,
+                    size: 28,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -1021,7 +940,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           '$unlockedCount / ${allBadges.length} terbuka',
                           style: TextStyle(
                             fontSize: 14,
-                            color: Colors.grey.shade600,
+                            color: context.colors.muted,
                           ),
                         ),
                       ],
@@ -1079,7 +998,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Row(
           children: [
-            Icon(category.icon, size: 20, color: AppTheme.primaryGreen),
+            Icon(category.icon, size: 20, color: context.colors.green),
             const SizedBox(width: 8),
             Text(
               category.name,
@@ -1089,14 +1008,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                color: context.colors.greenTint,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 '$unlockedInCategory/${categoryBadges.length}',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.primaryGreen,
+                  color: context.colors.green,
                   fontWeight: FontWeight.w600,
                 ),
               ),
