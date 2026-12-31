@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../config/app_theme.dart';
@@ -68,21 +67,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background gradient
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  _pages[_currentPage].color.withAlpha(30),
-                  Colors.white,
-                ],
-              ),
-            ),
-          ),
-
           // Page content
           SafeArea(
             child: Column(
@@ -96,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       _currentPage == _pages.length - 1
                           ? ''
                           : 'onboarding.skip'.tr(),
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.colors.muted),
                     ),
                   ),
                 ),
@@ -130,7 +114,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       decoration: BoxDecoration(
                         color: _currentPage == index
                             ? _pages[index].color
-                            : Colors.grey.shade300,
+                            : context.colors.line,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -142,14 +126,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 // Next/Start button
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: GradientButton(
+                  child: PrimaryButton(
                     text: _currentPage == _pages.length - 1
                         ? 'onboarding.start_now'.tr()
                         : 'onboarding.next'.tr(),
-                    gradientColors: [
-                      _pages[_currentPage].color,
-                      _pages[_currentPage].color.withAlpha(200),
-                    ],
                     onPressed: () {
                       if (_currentPage == _pages.length - 1) {
                         _goToRegistration();
@@ -178,34 +158,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Icon
-          Container(
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              color: data.color.withAlpha(30),
-              shape: BoxShape.circle,
-            ),
-            child: Center(child: Icon(data.icon, size: 70, color: data.color)),
-          ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+          Icon(data.icon, size: 72, color: context.colors.green),
           const SizedBox(height: 48),
           // Title
           Text(
             data.title,
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
-          ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
+          ),
           const SizedBox(height: 16),
           // Subtitle
           Text(
             data.subtitle,
             style: TextStyle(
               fontSize: 16,
-              color: Colors.grey.shade600,
+              color: context.colors.muted,
               height: 1.5,
             ),
             textAlign: TextAlign.center,
-          ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2),
+          ),
         ],
       ),
     );
@@ -264,229 +235,198 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppTheme.primaryGreen.withAlpha(30), Colors.white],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
 
-                  // Header
-                  Center(
-                    child: Container(
-                      width: 100,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryGreen.withAlpha(30),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.agriculture_rounded,
-                        size: 50,
-                        color: AppTheme.primaryGreen,
-                      ),
+                Center(
+                  child: Text(
+                    'auth.farmer_data'.tr(),
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Center(
+                ),
+                Center(
+                  child: Text(
+                    'auth.farmer_data_desc'.tr(),
+                    style: TextStyle(color: context.colors.muted),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                // Name field
+                _buildFormField(
+                  controller: _nameController,
+                  icon: Icons.person,
+                  label: 'profile.name'.tr(),
+                  hint: 'profile.name'
+                      .tr(), // Reuse key or use specific hint key
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return '${'profile.name'.tr()} ${'common.required'.tr()}';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Phone field
+                _buildFormField(
+                  controller: _phoneController,
+                  icon: Icons.phone,
+                  label: 'profile.phone'.tr(),
+                  hint: '08xxxxxxxxxx',
+                  keyboardType: TextInputType.phone,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return '${'profile.phone'.tr()} ${'common.required'.tr()}';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Regency dropdown
+                DropdownButtonFormField<String>(
+                  value: _selectedRegency,
+                  decoration: InputDecoration(
+                    labelText: 'profile.regency'.tr(),
+                    prefixIcon: Icon(
+                      Icons.location_city,
+                      color: context.colors.green,
+                    ),
+                    filled: true,
+                    fillColor: context.colors.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: context.colors.line),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: context.colors.line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: context.colors.green,
+                        width: 2,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                  ),
+                  items: NTBRegions.regencies.map((regency) {
+                    return DropdownMenuItem(
+                      value: regency,
+                      child: Text(regency),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedRegency = value!;
+                      _selectedDistrict = NTBRegions.districtsOf(value).first;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // District dropdown
+                DropdownButtonFormField<String>(
+                  key: ValueKey('district_$_selectedRegency'),
+                  value: _selectedDistrict,
+                  decoration: InputDecoration(
+                    labelText: 'profile.district'.tr(),
+                    prefixIcon: Icon(Icons.map, color: context.colors.green),
+                    filled: true,
+                    fillColor: context.colors.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  items: [
+                    for (final name in NTBRegions.districtsOf(_selectedRegency))
+                      DropdownMenuItem(value: name, child: Text(name)),
+                  ],
+                  onChanged: (value) =>
+                      setState(() => _selectedDistrict = value!),
+                ),
+                const SizedBox(height: 16),
+
+                // Village field
+                _buildFormField(
+                  controller: _villageController,
+                  icon: Icons.home,
+                  label: 'profile.village'.tr(),
+                  hint: 'profile.village'.tr(),
+                ),
+                const SizedBox(height: 24),
+
+                // Farm types
+                Text(
+                  'profile.farm_types'.tr(),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _farmTypeOptions.map((type) {
+                    final isSelected = _selectedFarmTypes.contains(type);
+                    return FilterChip(
+                      key: ValueKey('farm_$type'),
+                      label: Text(type),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedFarmTypes.add(type);
+                          } else {
+                            _selectedFarmTypes.remove(type);
+                          }
+                        });
+                      },
+                      selectedColor: context.colors.greenTint,
+                      checkmarkColor: context.colors.green,
+                      labelStyle: TextStyle(
+                        color: isSelected
+                            ? context.colors.green
+                            : context.colors.muted,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 32),
+
+                // Submit button
+                PrimaryButton(
+                  text: 'onboarding.start'.tr(),
+                  isLoading: _isLoading,
+                  onPressed: _submitForm,
+                ),
+                const SizedBox(height: 16),
+
+                // Skip option
+                Center(
+                  child: TextButton(
+                    onPressed: _skipRegistration,
                     child: Text(
-                      'auth.farmer_data'.tr(),
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'onboarding.skip'.tr(),
+                      style: TextStyle(color: context.colors.muted),
                     ),
                   ),
-                  Center(
-                    child: Text(
-                      'auth.farmer_data_desc'.tr(),
-                      style: TextStyle(color: Colors.grey.shade600),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Name field
-                  _buildFormField(
-                    controller: _nameController,
-                    icon: Icons.person,
-                    label: 'profile.name'.tr(),
-                    hint: 'profile.name'
-                        .tr(), // Reuse key or use specific hint key
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '${'profile.name'.tr()} ${'common.required'.tr()}';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Phone field
-                  _buildFormField(
-                    controller: _phoneController,
-                    icon: Icons.phone,
-                    label: 'profile.phone'.tr(),
-                    hint: '08xxxxxxxxxx',
-                    keyboardType: TextInputType.phone,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '${'profile.phone'.tr()} ${'common.required'.tr()}';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Regency dropdown
-                  DropdownButtonFormField<String>(
-                    value: _selectedRegency,
-                    decoration: InputDecoration(
-                      labelText: 'profile.regency'.tr(),
-                      prefixIcon: const Icon(
-                        Icons.location_city,
-                        color: AppTheme.primaryGreen,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: Colors.grey.shade200),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: Colors.grey.shade200),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: AppTheme.primaryGreen,
-                          width: 2,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
-                    ),
-                    items: NTBRegions.regencies.map((regency) {
-                      return DropdownMenuItem(
-                        value: regency,
-                        child: Text(regency),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedRegency = value!;
-                        _selectedDistrict = NTBRegions.districtsOf(value).first;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  // District dropdown
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('district_$_selectedRegency'),
-                    value: _selectedDistrict,
-                    decoration: InputDecoration(
-                      labelText: 'profile.district'.tr(),
-                      prefixIcon: const Icon(
-                        Icons.map,
-                        color: AppTheme.primaryGreen,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    items: [
-                      for (final name in NTBRegions.districtsOf(
-                        _selectedRegency,
-                      ))
-                        DropdownMenuItem(value: name, child: Text(name)),
-                    ],
-                    onChanged: (value) =>
-                        setState(() => _selectedDistrict = value!),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Village field
-                  _buildFormField(
-                    controller: _villageController,
-                    icon: Icons.home,
-                    label: 'profile.village'.tr(),
-                    hint: 'profile.village'.tr(),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Farm types
-                  Text(
-                    'profile.farm_types'.tr(),
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _farmTypeOptions.map((type) {
-                      final isSelected = _selectedFarmTypes.contains(type);
-                      return FilterChip(
-                        key: ValueKey('farm_$type'),
-                        label: Text(type),
-                        selected: isSelected,
-                        onSelected: (selected) {
-                          setState(() {
-                            if (selected) {
-                              _selectedFarmTypes.add(type);
-                            } else {
-                              _selectedFarmTypes.remove(type);
-                            }
-                          });
-                        },
-                        selectedColor: AppTheme.primaryGreen.withAlpha(50),
-                        checkmarkColor: AppTheme.primaryGreen,
-                        labelStyle: TextStyle(
-                          color: isSelected
-                              ? AppTheme.primaryGreen
-                              : Colors.grey.shade700,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Submit button
-                  GradientButton(
-                    text: 'onboarding.start'.tr(),
-                    isLoading: _isLoading,
-                    onPressed: _submitForm,
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Skip option
-                  Center(
-                    child: TextButton(
-                      onPressed: _skipRegistration,
-                      child: Text(
-                        'onboarding.skip'.tr(),
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -509,28 +449,28 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: Icon(icon, color: AppTheme.primaryGreen),
+        prefixIcon: Icon(icon, color: context.colors.green),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: context.colors.surface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.colors.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.colors.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppTheme.primaryGreen, width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.colors.green, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppTheme.dangerRed),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.colors.red),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppTheme.dangerRed, width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: context.colors.red, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

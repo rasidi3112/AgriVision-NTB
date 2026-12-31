@@ -19,7 +19,7 @@ class DistrictBar extends StatelessWidget {
     return Material(
       color: Theme.of(context).cardColor,
       child: ListTile(
-        leading: const Icon(Icons.location_on, color: AppTheme.primaryGreen),
+        leading: Icon(Icons.location_on, color: context.colors.green),
         title: Text('Kec. ${district.name}'),
         subtitle: Text(district.regency),
         trailing: const Icon(Icons.keyboard_arrow_down),
@@ -88,7 +88,7 @@ class _DistrictListState extends State<_DistrictList> {
                 title: Text(district.name),
                 subtitle: Text(district.regency),
                 selected: isSelected,
-                selectedColor: AppTheme.primaryGreen,
+                selectedColor: context.colors.green,
                 trailing: isSelected ? const Icon(Icons.check_circle) : null,
                 onTap: () => Navigator.pop(context, district),
               );
@@ -114,7 +114,7 @@ class WeatherUnavailableView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 64, color: Colors.grey[400]),
+            Icon(Icons.cloud_off, size: 64, color: context.colors.muted),
             const SizedBox(height: 16),
             Text(
               'weather_dash.unavailable'.tr(),

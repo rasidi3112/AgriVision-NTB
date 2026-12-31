@@ -88,7 +88,7 @@ class LanguageSwitcherButton extends StatelessWidget {
         context.setLocale(Locale(langCode));
       },
       offset: const Offset(0, 50),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       itemBuilder: (BuildContext context) {
         return AppLanguages.supported.map((lang) {
           final isSelected = currentLocale.languageCode == lang.code;
@@ -105,7 +105,7 @@ class LanguageSwitcherButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? AppTheme.primaryGreen
-                          : Colors.grey.shade100,
+                          : context.colors.sunk,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Center(
@@ -116,7 +116,7 @@ class LanguageSwitcherButton extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: isSelected
                               ? Colors.white
-                              : Colors.grey.shade700,
+                              : context.colors.muted,
                         ),
                       ),
                     ),
@@ -134,8 +134,8 @@ class LanguageSwitcherButton extends StatelessWidget {
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                             color: isSelected
-                                ? AppTheme.primaryGreen
-                                : Colors.black87,
+                                ? context.colors.green
+                                : context.colors.text,
                             fontSize: 14,
                           ),
                         ),
@@ -143,7 +143,7 @@ class LanguageSwitcherButton extends StatelessWidget {
                           lang.region,
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey.shade600,
+                            color: context.colors.muted,
                           ),
                         ),
                       ],
@@ -151,9 +151,9 @@ class LanguageSwitcherButton extends StatelessWidget {
                   ),
                   // Check icon for selected
                   if (isSelected)
-                    const Icon(
+                    Icon(
                       Icons.check_circle,
-                      color: AppTheme.primaryGreen,
+                      color: context.colors.green,
                       size: 20,
                     ),
                 ],
@@ -166,7 +166,7 @@ class LanguageSwitcherButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white.withAlpha(30),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -212,9 +212,9 @@ class LanguageSelectorDialog extends StatelessWidget {
     final currentLocale = context.locale;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -225,7 +225,7 @@ class LanguageSelectorDialog extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: context.colors.line,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -238,12 +238,12 @@ class LanguageSelectorDialog extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryGreen.withAlpha(30),
+                    color: context.colors.greenTint,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.language_rounded,
-                    color: AppTheme.primaryGreen,
+                    color: context.colors.green,
                     size: 24,
                   ),
                 ),
@@ -263,7 +263,7 @@ class LanguageSelectorDialog extends StatelessWidget {
                         '5 Bahasa Tersedia',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: context.colors.muted,
                         ),
                       ),
                     ],
@@ -287,8 +287,9 @@ class LanguageSelectorDialog extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  gradient: isSelected ? AppTheme.primaryGradient : null,
-                  color: isSelected ? null : Colors.grey.shade100,
+                  color: isSelected
+                      ? AppTheme.primaryGreen
+                      : context.colors.sunk,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -297,7 +298,7 @@ class LanguageSelectorDialog extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : Colors.grey.shade700,
+                      color: isSelected ? Colors.white : context.colors.muted,
                     ),
                   ),
                 ),
@@ -306,12 +307,14 @@ class LanguageSelectorDialog extends StatelessWidget {
                 lang.nativeName,
                 style: TextStyle(
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? AppTheme.primaryGreen : Colors.black87,
+                  color: isSelected
+                      ? context.colors.green
+                      : context.colors.text,
                 ),
               ),
               subtitle: Text(
                 '${lang.name} - ${lang.region}',
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                style: TextStyle(color: context.colors.muted, fontSize: 12),
               ),
               trailing: isSelected
                   ? Container(
@@ -329,7 +332,7 @@ class LanguageSelectorDialog extends StatelessWidget {
                   : Icon(
                       Icons.arrow_forward_ios,
                       size: 14,
-                      color: Colors.grey.shade400,
+                      color: context.colors.muted,
                     ),
             );
           }),

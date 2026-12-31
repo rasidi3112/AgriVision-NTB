@@ -92,7 +92,7 @@ class _VoiceButtonState extends State<VoiceButton>
       return const SizedBox.shrink();
     }
 
-    final color = widget.color ?? AppTheme.primaryGreen;
+    final color = widget.color ?? context.colors.green;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -117,19 +117,10 @@ class _VoiceButtonState extends State<VoiceButton>
                   shape: BoxShape.circle,
                   color: _isSpeaking ? color : color.withAlpha(30),
                   border: Border.all(color: color, width: 2),
-                  boxShadow: _isSpeaking
-                      ? [
-                          BoxShadow(
-                            color: color.withAlpha(100),
-                            blurRadius: 12,
-                            spreadRadius: 2,
-                          ),
-                        ]
-                      : null,
                 ),
                 child: Icon(
                   _isSpeaking ? Icons.stop : Icons.volume_up,
-                  color: _isSpeaking ? Colors.white : color,
+                  color: _isSpeaking ? context.colors.surface : color,
                   size: widget.size * 0.5,
                 ),
               ),
@@ -197,13 +188,13 @@ class _VoiceButtonCompactState extends State<VoiceButtonCompact> {
       return const SizedBox.shrink();
     }
 
-    final color = widget.color ?? AppTheme.primaryGreen;
+    final color = widget.color ?? context.colors.green;
 
     return IconButton(
       onPressed: _toggleSpeak,
       icon: Icon(
         _isSpeaking ? Icons.stop_circle : Icons.volume_up_rounded,
-        color: _isSpeaking ? AppTheme.dangerRed : color,
+        color: _isSpeaking ? context.colors.red : color,
         size: widget.size,
       ),
       tooltip: _isSpeaking ? 'Berhenti bicara' : 'Bacakan',
@@ -247,15 +238,9 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(12),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,12 +250,12 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryGreen.withAlpha(30),
+                  color: context.colors.greenTint,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.record_voice_over,
-                  color: AppTheme.primaryGreen,
+                  color: context.colors.green,
                 ),
               ),
               const SizedBox(width: 12),
@@ -289,7 +274,7 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
                       'Bacakan hasil scan & rekomendasi',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -320,10 +305,10 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.slow_motion_video,
                   size: 20,
-                  color: Colors.grey,
+                  color: context.colors.muted,
                 ),
                 Expanded(
                   child: Slider(
@@ -344,14 +329,14 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
                     activeColor: AppTheme.primaryGreen,
                   ),
                 ),
-                const Icon(Icons.speed, size: 20, color: Colors.grey),
+                Icon(Icons.speed, size: 20, color: context.colors.muted),
               ],
             ),
             const SizedBox(height: 8),
             Center(
               child: Text(
                 _getSpeechRateLabel(_speechRate),
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                style: TextStyle(color: context.colors.muted, fontSize: 12),
               ),
             ),
             const SizedBox(height: 16),
@@ -367,7 +352,7 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
                 icon: const Icon(Icons.play_arrow),
                 label: const Text('Tes Suara'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryGreen,
+                  foregroundColor: context.colors.green,
                 ),
               ),
             ),
