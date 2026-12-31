@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../config/app_theme.dart';
+import '../../widgets/crop_icon.dart';
 import '../../models/disease.dart';
 import '../../models/pesticide.dart';
 import '../../models/plant.dart';
@@ -26,16 +27,11 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryGreen,
-        foregroundColor: Colors.white,
         title: TextField(
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          cursorColor: Colors.white,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: 'search.hint'.tr(),
-            hintStyle: const TextStyle(color: Colors.white70),
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -84,10 +80,7 @@ class _SearchScreenState extends State<SearchScreen> {
         if (plants.isNotEmpty) _header('search.plants'.tr()),
         for (final plant in plants)
           ListTile(
-            leading: Text(
-              plant.iconEmoji,
-              style: const TextStyle(fontSize: 24),
-            ),
+            leading: CropIcon(plant.id, size: 36),
             title: Text(plant.name),
             subtitle: Text(plant.localName),
             onTap: () => _open(PlantDetailScreen(plant: plant)),
@@ -125,9 +118,9 @@ class _SearchScreenState extends State<SearchScreen> {
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.bold,
-        color: AppTheme.primaryGreen,
+        color: context.colors.green,
       ),
     ),
   );

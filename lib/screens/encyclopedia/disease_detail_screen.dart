@@ -2,7 +2,6 @@
 // Detail penyakit tanaman
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
 import '../../models/disease.dart';
@@ -84,89 +83,11 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
     final treatments = Pesticide.getByDisease(disease.id);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: context.colors.background,
       body: CustomScrollView(
         slivers: [
           // Header
-          SliverAppBar(
-            expandedHeight: 280,
-            pinned: true,
-            backgroundColor: _getSeverityColor(),
-            leading: IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.arrow_back, color: Colors.white),
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      _getSeverityColor(),
-                      _getSeverityColor().withValues(alpha: 0.85),
-                    ],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 60, 24, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Icon(
-                            _getDiseaseIcon(),
-                            size: 36,
-                            color: Colors.white,
-                          ),
-                        ).animate().scale(delay: 200.ms),
-                        const SizedBox(height: 12),
-                        Flexible(
-                          child: Text(
-                            disease.nameIndonesia,
-                            style: TextStyle(
-                              fontSize: disease.nameIndonesia.length > 25
-                                  ? 22
-                                  : 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          disease.name,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontStyle: FontStyle.italic,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          SliverAppBar(pinned: true, title: Text('encyclopedia.title'.tr())),
 
           // Content
           SliverToBoxAdapter(
@@ -175,6 +96,25 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    disease.nameIndonesia,
+                    style: const TextStyle(
+                      fontSize: 26,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    disease.name,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: context.colors.muted,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
                   // Deskripsi
                   _buildSection(
                     title: 'disease_section.about_disease'.tr(),
@@ -185,7 +125,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                             _localizedDescription ?? disease.description,
                             style: TextStyle(
                               fontSize: 15,
-                              color: Colors.grey[700],
+                              color: context.colors.muted,
                               height: 1.6,
                             ),
                           ),
@@ -211,16 +151,16 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.amber[50],
+                        color: context.colors.amberTint,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber[200]!),
+                        border: Border.all(color: context.colors.line),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.biotech,
                             size: 24,
-                            color: Colors.amber[700],
+                            color: context.colors.amber,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -229,7 +169,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.amber[900],
+                                color: context.colors.amber,
                                 fontStyle: FontStyle.italic,
                               ),
                             ),
@@ -255,13 +195,9 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+                            color: context.colors.greenTint,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppTheme.primaryGreen.withValues(
-                                alpha: 0.3,
-                              ),
-                            ),
+                            border: Border.all(color: context.colors.line),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -269,7 +205,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                               Icon(
                                 Icons.grass,
                                 size: 18,
-                                color: AppTheme.primaryGreen,
+                                color: context.colors.green,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -277,7 +213,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  color: AppTheme.primaryGreen,
+                                  color: context.colors.green,
                                 ),
                               ),
                             ],
@@ -295,16 +231,16 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                       children: [
                         Icon(
                           Icons.medical_services_outlined,
-                          color: AppTheme.primaryGreen,
+                          color: context.colors.green,
                           size: 22,
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'disease_detail.recommended_treatment'.tr(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1A1A1A),
+                            color: context.colors.text,
                           ),
                         ),
                       ],
@@ -338,16 +274,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
       // Bottom Action
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
+        decoration: BoxDecoration(color: context.colors.surface),
         child: SafeArea(
           child: ElevatedButton.icon(
             onPressed: () {
@@ -361,7 +288,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
               ),
               elevation: 0,
             ),
@@ -379,29 +306,23 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.grey[600], size: 20),
+              Icon(icon, color: context.colors.muted, size: 20),
               const SizedBox(width: 10),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: context.colors.text,
                 ),
               ),
             ],
@@ -410,7 +331,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
           child,
         ],
       ),
-    ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.05, end: 0);
+    );
   }
 
   Widget _buildBulletPoints(List<String> points) {
@@ -437,7 +358,7 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
                   point.trim(),
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[700],
+                    color: context.colors.muted,
                     height: 1.5,
                   ),
                 ),
@@ -454,29 +375,13 @@ class _DiseaseDetailScreenState extends State<DiseaseDetailScreen> {
     if (name.contains('wilt') ||
         name.contains('virus') ||
         name.contains('tungro')) {
-      return const Color(0xFFE53935);
+      return context.colors.red;
     } else if (name.contains('blight') || name.contains('rot')) {
-      return const Color(0xFFFF7043);
+      return context.colors.amber;
     } else if (name.contains('spot') || name.contains('rust')) {
-      return const Color(0xFFFFB300);
+      return context.colors.amber;
     }
-    return AppTheme.primaryGreen;
-  }
-
-  IconData _getDiseaseIcon() {
-    final name = disease.name.toLowerCase();
-    if (name.contains('blast') || name.contains('blight')) {
-      return Icons.local_fire_department;
-    }
-    if (name.contains('rust')) return Icons.blur_on;
-    if (name.contains('virus') || name.contains('mosaic')) {
-      return Icons.coronavirus;
-    }
-    if (name.contains('wilt')) return Icons.trending_down;
-    if (name.contains('rot')) return Icons.warning_amber;
-    if (name.contains('mildew')) return Icons.cloud;
-    if (name.contains('spot')) return Icons.lens_blur;
-    return Icons.bug_report;
+    return context.colors.green;
   }
 }
 
@@ -491,15 +396,15 @@ class _PesticideCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey[200]!),
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -508,13 +413,14 @@ class _PesticideCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: _getTypeColor().withValues(alpha: 0.1),
+                    color: _getTypeColor(context).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Text(
-                      pesticide.typeEmoji,
-                      style: const TextStyle(fontSize: 22),
+                    child: Icon(
+                      pesticide.typeIcon,
+                      size: 22,
+                      color: context.colors.green,
                     ),
                   ),
                 ),
@@ -533,7 +439,10 @@ class _PesticideCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         pesticide.activeIngredient,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.colors.muted,
+                        ),
                       ),
                     ],
                   ),
@@ -547,14 +456,14 @@ class _PesticideCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _getTypeColor().withValues(alpha: 0.1),
+                        color: _getTypeColor(context).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         pesticide.category,
                         style: TextStyle(
                           fontSize: 11,
-                          color: _getTypeColor(),
+                          color: _getTypeColor(context),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -564,7 +473,7 @@ class _PesticideCard extends StatelessWidget {
                       pesticide.priceRange,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey[600],
+                        color: context.colors.muted,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -578,14 +487,14 @@ class _PesticideCard extends StatelessWidget {
     );
   }
 
-  Color _getTypeColor() {
+  Color _getTypeColor(BuildContext context) {
     switch (pesticide.category) {
       case 'kimia':
-        return Colors.blue[600]!;
+        return context.colors.green;
       case 'hayati':
-        return Colors.green[600]!;
+        return context.colors.green;
       case 'organik':
-        return Colors.orange[600]!;
+        return context.colors.amber;
       default:
         return Colors.grey[600]!;
     }
