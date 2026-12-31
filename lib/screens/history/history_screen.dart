@@ -2,11 +2,11 @@
 // Layar riwayat scan
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:io';
 import '../../config/app_theme.dart';
+import '../../widgets/crop_icon.dart';
 import '../../models/scan_result.dart';
 import '../../providers/app_provider.dart';
 import '../../widgets/common_widgets.dart';
@@ -57,61 +57,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             slivers: [
               // App bar
               SliverAppBar(
-                expandedHeight: 160,
                 pinned: true,
-                backgroundColor: AppTheme.primaryGreen,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 16),
-                            // Title
-                            Text(
-                              'history.title'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            // Stats row
-                            FittedBox(
-                              child: Row(
-                                children: [
-                                  _buildStatBubble(
-                                    '${provider.scanResults.length}',
-                                    'history.filter_all'.tr(),
-                                    Icons.document_scanner,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  _buildStatBubble(
-                                    '${provider.scanResults.where((r) => r.isDiseased).length}',
-                                    'home.diseased'.tr(),
-                                    Icons.bug_report,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  _buildStatBubble(
-                                    '${provider.scanResults.where((r) => r.isPending).length}',
-                                    'status.pending'.tr(),
-                                    Icons.hourglass_top,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                title: Text('history.title'.tr()),
                 actions: [
                   if (provider.scanResults.any((r) => r.isPending))
                     IconButton(
@@ -169,7 +116,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           Text(
                             '${scanResults.length} ${'history.results_found'.tr()}',
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: context.colors.muted,
                               fontSize: 14,
                             ),
                           ),
@@ -237,43 +184,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  Widget _buildStatBubble(String value, String label, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(30),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.white, size: 18),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              Text(
-                label,
-                style: TextStyle(
-                  color: Colors.white.withAlpha(200),
-                  fontSize: 10,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildFilterChip(String value, String label) {
     final isSelected = _selectedFilter == value;
     return Padding(
@@ -287,16 +197,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
             _selectedFilter = value;
           });
         },
-        backgroundColor: Colors.white,
-        selectedColor: AppTheme.primaryGreen.withAlpha(30),
-        checkmarkColor: AppTheme.primaryGreen,
+        backgroundColor: context.colors.surface,
+        selectedColor: context.colors.greenTint,
+        checkmarkColor: context.colors.green,
         labelStyle: TextStyle(
-          color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade700,
+          color: isSelected ? context.colors.green : context.colors.muted,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           fontSize: 13,
         ),
         side: BorderSide(
-          color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade300,
+          color: isSelected ? context.colors.green : context.colors.line,
         ),
       ),
     );
@@ -306,159 +216,152 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final hasDisease = result.isDiseased;
 
     return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: GlassCard(
-            margin: EdgeInsets.zero,
-            onTap: () {
-              provider.setCurrentScanResult(result);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ScanResultScreen(scanResult: result),
-                ),
-              );
-            },
-            child: Row(
-              children: [
-                // Image thumbnail
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: SizedBox(
-                    width: 70,
-                    height: 70,
-                    child: File(result.imagePath).existsSync()
-                        ? Image.file(File(result.imagePath), fit: BoxFit.cover)
-                        : Container(
-                            color: AppTheme.primaryGreen.withAlpha(30),
-                            child: const Icon(
-                              Icons.eco,
-                              color: AppTheme.primaryGreen,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                // Info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              scanTitle(result),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (result.isPending)
-                            const Icon(
-                              Icons.cloud_off,
-                              size: 16,
-                              color: AppTheme.warningOrange,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.eco,
-                            size: 14,
-                            color: Colors.grey.shade600,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            result.plantType,
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Icon(
-                            Icons.calendar_today,
-                            size: 14,
-                            color: Colors.grey.shade600,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            DateFormat(
-                              'd MMM',
-                              getSafeDateLocale(context),
-                            ).format(result.scanDate),
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (result.locationName != null) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              size: 14,
-                              color: Colors.grey.shade600,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                result.locationName!,
-                                style: TextStyle(
-                                  color: Colors.grey.shade600,
-                                  fontSize: 11,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: AppCard(
+        margin: EdgeInsets.zero,
+        onTap: () {
+          provider.setCurrentScanResult(result);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ScanResultScreen(scanResult: result),
+            ),
+          );
+        },
+        child: Row(
+          children: [
+            // Image thumbnail
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 70,
+                height: 70,
+                child: File(result.imagePath).existsSync()
+                    ? Image.file(File(result.imagePath), fit: BoxFit.cover)
+                    : ColoredBox(
+                        color: context.colors.sunk,
+                        child: Center(
+                          child: CropIcon(result.plantType, size: 44),
                         ),
-                      ],
+                      ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            // Info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          scanTitle(result),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (result.isPending)
+                        Icon(
+                          Icons.cloud_off,
+                          size: 16,
+                          color: context.colors.amber,
+                        ),
                     ],
                   ),
-                ),
-                // Severity indicator
-                Column(
-                  children: [
-                    SeverityIndicator(
-                      percentage: result.hasSeverity
-                          ? result.severityPercentage
-                          : 0,
-                      size: 50,
-                    ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        result.plantType,
+                        style: TextStyle(
+                          color: context.colors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        Icons.calendar_today,
+                        size: 14,
+                        color: context.colors.muted,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        DateFormat(
+                          'd MMM',
+                          getSafeDateLocale(context),
+                        ).format(result.scanDate),
+                        style: TextStyle(
+                          color: context.colors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (result.locationName != null) ...[
                     const SizedBox(height: 4),
-                    StatusBadge(
-                      text: scanStatusText(result),
-                      color: hasDisease
-                          ? _getSeverityColor(result.severityLevel)
-                          : result.isHealthy
-                          ? AppTheme.successGreen
-                          : AppTheme.warningOrange,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on,
+                          size: 14,
+                          color: context.colors.muted,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            result.locationName!,
+                            style: TextStyle(
+                              color: context.colors.muted,
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
+                ],
+              ),
+            ),
+            // Severity indicator
+            Column(
+              children: [
+                Text(
+                  result.hasSeverity
+                      ? '${result.severityPercentage.toStringAsFixed(0)}%'
+                      : '0%',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                StatusBadge(
+                  text: scanStatusText(result),
+                  color: hasDisease
+                      ? _getSeverityColor(result.severityLevel)
+                      : result.isHealthy
+                      ? AppTheme.successGreen
+                      : AppTheme.warningOrange,
                 ),
               ],
             ),
-          ),
-        )
-        .animate(delay: Duration(milliseconds: index * 50))
-        .fadeIn()
-        .slideX(begin: 0.1);
+          ],
+        ),
+      ),
+    );
   }
 
   Color _getSeverityColor(dynamic severityLevel) {
     switch (severityLevel.index) {
       case 0:
-        return AppTheme.successGreen;
+        return context.colors.green;
       case 1:
         return AppTheme.severityLow;
       case 2:
@@ -468,7 +371,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       case 4:
         return AppTheme.severityCritical;
       default:
-        return AppTheme.successGreen;
+        return context.colors.green;
     }
   }
 }
