@@ -2,9 +2,9 @@
 // Detail informasi tanaman
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../config/app_theme.dart';
+import '../../widgets/crop_icon.dart';
 import '../../models/plant.dart';
 import '../../models/disease.dart';
 import '../../services/content_service.dart';
@@ -76,92 +76,41 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: context.colors.background,
       body: CustomScrollView(
         slivers: [
           // Header
-          SliverAppBar(
-            expandedHeight: 220,
-            pinned: true,
-            backgroundColor: _getCategoryColor(),
-            leading: IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.arrow_back, color: Colors.white),
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      _getCategoryColor(),
-                      _getCategoryColor().withValues(alpha: 0.8),
-                    ],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 50, 24, 24),
+          SliverAppBar(pinned: true, title: Text(_localizedName ?? plant.name)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+              child: Row(
+                children: [
+                  CropIcon(plant.id, size: 76),
+                  const SizedBox(width: 20),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              plant.iconEmoji,
-                              style: const TextStyle(fontSize: 56),
-                            ).animate().scale(delay: 200.ms),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _localizedName ?? plant.name,
-                                    style: const TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    _localizedLocalName ?? plant.localName,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.9,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    plant.scientificName,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.8,
-                                      ),
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                        Text(
+                          _localizedLocalName ?? plant.localName,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          plant.scientificName,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: context.colors.muted,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -172,43 +121,38 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                  ),
-                ],
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.colors.line),
               ),
               child: Row(
                 children: [
                   _buildQuickStat(
-                    '⏱️',
+                    Icons.schedule,
                     '${plant.growthDurationDays}',
                     'plant_section.days'.tr(),
                   ),
                   _buildDivider(),
                   _buildQuickStat(
-                    '🌡️',
+                    Icons.terrain_outlined,
                     plant.plantingInfo.altitude.split(' ')[0],
                     'plant_section.altitude'.tr(),
                   ),
                   _buildDivider(),
                   _buildQuickStat(
-                    '💧',
+                    Icons.water_drop_outlined,
                     plant.plantingInfo.waterRequirement.split(' ')[0],
                     'plant_section.water'.tr(),
                   ),
                   _buildDivider(),
                   _buildQuickStat(
-                    '🦠',
+                    Icons.coronavirus_outlined,
                     '${plant.commonDiseases.length}',
                     'plant_section.common_diseases'.tr(),
                   ),
                 ],
               ),
-            ).animate().fadeIn().slideY(begin: 0.1, end: 0),
+            ),
           ),
 
           // Content
@@ -228,7 +172,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                             _localizedDescription ?? plant.description,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[700],
+                              color: context.colors.muted,
                               height: 1.6,
                             ),
                           ),
@@ -265,19 +209,19 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                     child: Column(
                       children: [
                         _buildInfoRow(
-                          '📅 Waktu Tanam',
+                          'Waktu Tanam',
                           plant.plantingInfo.bestPlantingMonths.join(', '),
                         ),
                         _buildInfoRow(
-                          '📏 Jarak Tanam',
+                          'Jarak Tanam',
                           plant.plantingInfo.plantSpacing,
                         ),
                         _buildInfoRow(
-                          '🌱 Benih/Ha',
+                          'Benih/Ha',
                           '${plant.plantingInfo.seedPerHectare} kg',
                         ),
                         _buildInfoRow(
-                          '🌍 Jenis Tanah',
+                          'Jenis Tanah',
                           plant.plantingInfo.soilType,
                         ),
                       ],
@@ -295,35 +239,39 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                         _buildNutrientBar(
                           'N (Nitrogen)',
                           plant.nutrientRequirement.nitrogen,
-                          Colors.blue,
+                          context.colors.green,
                         ),
                         _buildNutrientBar(
                           'P (Fosfor)',
                           plant.nutrientRequirement.phosphorus,
-                          Colors.orange,
+                          context.colors.amber,
                         ),
                         _buildNutrientBar(
                           'K (Kalium)',
                           plant.nutrientRequirement.potassium,
-                          Colors.purple,
+                          context.colors.green,
                         ),
                         const SizedBox(height: 8),
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.green[50],
+                            color: context.colors.greenTint,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(
                             children: [
-                              const Text('🌿', style: TextStyle(fontSize: 20)),
+                              Icon(
+                                Icons.compost,
+                                size: 20,
+                                color: context.colors.green,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   plant.nutrientRequirement.organicMatter,
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Colors.green[800],
+                                    color: context.colors.green,
                                   ),
                                 ),
                               ),
@@ -361,23 +309,24 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.red[50],
+                              color: context.colors.redTint,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.red[200]!),
+                              border: Border.all(color: context.colors.line),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  '🦠',
-                                  style: TextStyle(fontSize: 14),
+                                Icon(
+                                  Icons.coronavirus_outlined,
+                                  size: 14,
+                                  color: context.colors.green,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   disease.nameIndonesia,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.red[700],
+                                    color: context.colors.red,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -411,7 +360,11 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('📍', style: TextStyle(fontSize: 14)),
+                              Icon(
+                                Icons.place_outlined,
+                                size: 18,
+                                color: context.colors.muted,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 region,
@@ -438,24 +391,27 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     );
   }
 
-  Widget _buildQuickStat(String emoji, String value, String label) {
+  Widget _buildQuickStat(IconData icon, String value, String label) {
     return Expanded(
       child: Column(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 22)),
+          Icon(icon, size: 22, color: context.colors.green),
           const SizedBox(height: 4),
           Text(
             value,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[500])),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11, color: context.colors.muted),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildDivider() {
-    return Container(height: 40, width: 1, color: Colors.grey[200]);
+    return Container(height: 40, width: 1, color: context.colors.sunk);
   }
 
   Widget _buildCard({
@@ -466,14 +422,9 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-          ),
-        ],
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,7 +454,10 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Text(label, style: TextStyle(fontSize: 14, color: Colors.grey[600])),
+          Text(
+            label,
+            style: TextStyle(fontSize: 14, color: context.colors.muted),
+          ),
           const Spacer(),
           Text(
             value,
@@ -525,7 +479,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
             children: [
               Text(
                 label,
-                style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                style: TextStyle(fontSize: 13, color: context.colors.muted),
               ),
               Text(
                 value.split(' ')[0],
@@ -541,7 +495,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
           Container(
             height: 6,
             decoration: BoxDecoration(
-              color: Colors.grey[200],
+              color: context.colors.sunk,
               borderRadius: BorderRadius.circular(3),
             ),
             child: FractionallySizedBox(
@@ -572,11 +526,11 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   Color _getCategoryColor() {
     switch (plant.category) {
       case 'pangan':
-        return const Color(0xFFFF9800);
+        return context.colors.amber;
       case 'hortikultura':
-        return AppTheme.primaryGreen;
+        return context.colors.green;
       default:
-        return Colors.blue;
+        return context.colors.green;
     }
   }
 }
@@ -640,7 +594,7 @@ class _GrowthStageItem extends StatelessWidget {
               margin: EdgeInsets.only(bottom: isLast ? 0 : 16),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
+                color: context.colors.sunk,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -679,7 +633,7 @@ class _GrowthStageItem extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     stage.description,
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 13, color: context.colors.muted),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -687,7 +641,7 @@ class _GrowthStageItem extends StatelessWidget {
                       Icon(
                         Icons.tips_and_updates,
                         size: 14,
-                        color: Colors.amber[700],
+                        color: context.colors.amber,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -695,7 +649,7 @@ class _GrowthStageItem extends StatelessWidget {
                           stage.careInstructions,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.amber[800],
+                            color: context.colors.amber,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
