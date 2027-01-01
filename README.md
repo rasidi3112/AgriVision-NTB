@@ -19,15 +19,17 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/home_screen.png" width="250" alt="Beranda"/>
-  <img src="screenshots/weather_screen.png" width="250" alt="Cuaca BMKG"/>
-  <img src="screenshots/outbreak_map.png" width="250" alt="Peta sebaran penyakit"/>
+  <img src="screenshots/home_screen.png" width="200" alt="Beranda"/>
+  <img src="screenshots/scan_result.png" width="200" alt="Hasil scan"/>
+  <img src="screenshots/weather_screen.png" width="200" alt="Cuaca BMKG"/>
+  <img src="screenshots/outbreak_map.png" width="200" alt="Peta sebaran penyakit"/>
   <br/>
-  <img src="screenshots/calendar_screen.png" width="250" alt="Jadwal perawatan"/>
-  <img src="screenshots/history_screen.png" width="250" alt="Riwayat scan"/>
-  <img src="screenshots/profile_screen.png" width="250" alt="Profil"/>
+  <img src="screenshots/calendar_screen.png" width="200" alt="Jadwal perawatan"/>
+  <img src="screenshots/history_screen.png" width="200" alt="Riwayat scan"/>
+  <img src="screenshots/plants.png" width="200" alt="Panduan tanaman"/>
+  <img src="screenshots/profile_screen.png" width="200" alt="Profil"/>
   <br/>
-  <em>Tampilan versi 2.0. Scan dan jadwal di gambar adalah data contoh.</em>
+  <em>Tampilan versi 2.2. Scan, cuaca, dan jadwal di gambar adalah data contoh.</em>
 </p>
 
 ## Fitur
