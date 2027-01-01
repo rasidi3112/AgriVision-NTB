@@ -1,5 +1,14 @@
 # Perubahan
 
+## 2.2.0 — 1 Januari 2027
+
+- Tampilan baru: satu warna hijau, kuning gabah untuk aksi utama, dan merah hanya untuk bahaya.
+  Gradien, bayangan, dan emoji dihapus.
+- Ikon garis untuk sepuluh tanaman, dan strip motif tenun di beranda.
+- Mode gelap diperbaiki di layar utama. Sebelumnya banyak teks dan kartu tidak terbaca.
+- Aplikasi memakai huruf bawaan HP. Sebelumnya huruf diunduh saat aplikasi dibuka.
+- Isi layar langsung tampil, tanpa animasi pembuka.
+
 ## 2.1.2 — 25 Desember 2026
 
 - Bulir padi yang matang tidak lagi dihitung sebagai gejala. Keparahan hanya diukur dari foto daun

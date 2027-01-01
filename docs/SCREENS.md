@@ -6,7 +6,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-## 📱 Daftar Screens
+## Daftar Screens
 
 ### 1. Authentication Screens
 
@@ -15,7 +15,6 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 - **Deskripsi**: Layar pengenalan aplikasi untuk pengguna baru
 - **Fitur**:
   - Carousel pengenalan fitur
-  - Animasi halus
   - Tombol navigasi ke registrasi
 
 ---
@@ -58,7 +57,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 4. Encyclopedia 📚
+### 4. Encyclopedia 
 
 #### EncyclopediaScreen
 - **Path**: `lib/screens/encyclopedia/encyclopedia_screen.dart`
@@ -66,7 +65,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 - **Fitur**:
   - Pencarian penyakit
   - Filter berdasarkan tanaman
-  - Kartu penyakit informatif dengan emoji
+  - Kartu penyakit
   - Navigasi ke detail penyakit
 - **Statistik**: 82 penyakit, 10 jenis tanaman
 
@@ -74,7 +73,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 - **Path**: `lib/screens/encyclopedia/disease_detail_screen.dart`
 - **Deskripsi**: Detail lengkap penyakit tanaman
 - **Fitur**:
-  - Header dengan gradient warna tingkat keparahan
+  - Nama Indonesia dan Inggris
   - Deskripsi lengkap
   - Gejala visual
   - Penyebab penyakit
@@ -84,7 +83,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 5. Plant Guide 🌱
+### 5. Plant Guide 
 
 #### PlantGuideScreen
 - **Path**: `lib/screens/plant_guide/plant_guide_screen.dart`
@@ -92,7 +91,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 - **Fitur**:
   - Tab kategori (Pangan, Hortikultura)
   - Grid view tanaman
-  - Kartu tanaman dengan ikon dan warna kategori
+  - Kartu tanaman dengan gambar garis
   - Info durasi tanam
   - Navigasi ke detail tanaman
 
@@ -100,7 +99,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 - **Path**: `lib/screens/plant_guide/plant_detail_screen.dart`
 - **Deskripsi**: Detail lengkap tanaman
 - **Fitur**:
-  - Header dinamis dengan warna kategori
+  - Gambar garis tanaman
   - Fase pertumbuhan dengan timeline
   - Info penanaman (jarak, kedalaman, waktu)
   - Kebutuhan nutrisi dengan progress bar
@@ -109,7 +108,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 6. Pesticide Finder 💊
+### 6. Pesticide Finder 
 
 #### PesticideFinderScreen
 - **Path**: `lib/screens/pesticide/pesticide_finder_screen.dart`
@@ -126,7 +125,6 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 - **Path**: `lib/screens/pesticide/pesticide_detail_screen.dart`
 - **Deskripsi**: Detail lengkap pestisida
 - **Fitur**:
-  - Header dengan warna sesuai tipe
   - Harga dan packaging
   - Tombol cari toko terdekat
   - Cara penggunaan (dosis, aplikasi, frekuensi)
@@ -136,7 +134,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 7. Weather Dashboard 🌤️
+### 7. Weather Dashboard 
 
 #### WeatherDashboardScreen
 - **Path**: `lib/screens/weather/weather_dashboard_screen.dart`
@@ -150,7 +148,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 8. Prediction & Alerts 🔮
+### 8. Prediction & Alerts 
 
 #### PredictionAlertScreen
 - **Path**: `lib/screens/prediction/prediction_alert_screen.dart`
@@ -162,7 +160,7 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-### 9. Farm Management 🌾
+### 9. Farm Management 
 
 #### FarmManagementScreen
 - **Path**: `lib/screens/farm/farm_management_screen.dart`
@@ -206,47 +204,45 @@ AgriVision NTB memiliki berbagai layar (screens) yang dirancang untuk memberikan
 
 ---
 
-## 🎨 Design System
+## Sistem Desain
 
-### Warna Utama
-- **Primary Green**: `#2E7D32` - Warna utama aplikasi
-- **Success Green**: `#4CAF50` - Status sukses
-- **Warning Orange**: `#FF9800` - Peringatan
-- **Danger Red**: `#E53935` - Bahaya/error
-- **Info Blue**: `#2196F3` - Informasi
+Semua warna ada di `lib/config/app_theme.dart`. Warna yang berbeda di mode terang dan gelap dibaca
+lewat `context.colors`.
 
-### Komponen UI
-- **BorderRadius**: 12-20px untuk kartu
-- **Shadow**: Subtle shadow dengan opacity 4-10%
-- **Animasi**: flutter_animate untuk transisi halus
-- **Emoji**: Digunakan sebagai visual indicator
+| Nama | Terang | Kegunaan |
+|---|---|---|
+| `primaryGreen` | `#1F5B35` | Kepala beranda dan tombol |
+| `riceYellow` | `#F4BC3C` | Aksi utama (Scan Daun) dan lencana |
+| `colors.amber` | `#8A5300` | Perlu perhatian |
+| `colors.red` | `#B3261E` | Bahaya dan jadwal hari ini |
+| `colors.surface` | `#FFFFFF` | Kartu, dengan garis `#DBE1D9` |
 
-### Typography
-- **Heading**: Bold, 20-24px
-- **Body**: Regular, 14-16px
-- **Caption**: Light, 11-13px
+- **Kartu**: `AppCard`, datar, sudut 12, garis tipis, tanpa bayangan
+- **Tanaman**: `CropIcon`, gambar garis untuk 10 tanaman
+- **Motif tenun**: `TenunBand`, hanya di beranda dan layar pembuka
+- **Huruf**: bawaan HP
 
 ---
 
-## 📊 Statistik
+## Statistik
 
-| Screen Category | Jumlah Screen | Status |
-|-----------------|---------------|--------|
-| Authentication | 1 | ✅ |
-| Home | 1 | ✅ |
-| Scan | 2 | ✅ |
-| Encyclopedia | 2 | ✅ |
-| Plant Guide | 2 | ✅ |
-| Pesticide | 2 | ✅ |
-| Weather | 1 | ✅ |
-| Prediction | 1 | ✅ |
-| Farm | 2 | ✅ |
-| Other | 7 | ✅ |
-| **Total** | **21** | |
+| Screen Category | Jumlah Screen |
+|-----------------|---------------|
+| Authentication | 1 |
+| Home | 1 |
+| Scan | 2 |
+| Encyclopedia | 2 |
+| Plant Guide | 2 |
+| Pesticide | 2 |
+| Weather | 1 |
+| Prediction | 1 |
+| Farm | 2 |
+| Other | 7 |
+| **Total** | **21** |
 
 ---
 
-## 🔗 Navigasi
+## Navigasi
 
 ### Dari HomeScreen
 ```
@@ -273,4 +269,4 @@ HomeScreen
 
 ---
 
-*Diperbarui: Desember 2026*
+*Diperbarui: Januari 2027*
